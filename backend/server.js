@@ -13,6 +13,7 @@ import path from "path";
 import crypto from "crypto";
 import { fileURLToPath } from "url";
 import { checkCluesVisible } from "./visualChecks.js"; // KAN-120 visual check
+import { STAGE_CONTENT } from "./stageContent.js";
 import {
   STAGES,
   PUZZLE_TYPES,
@@ -126,7 +127,8 @@ app.post("/api/room", async (req, res) => {
     timeLimit: req.body.timeLimit || "25",
     mood: req.body.mood || "Tense",
   };
-  const facts = req.body.facts || [];
+  const stageContent = STAGE_CONTENT[stage] || {};
+  const facts = [...(stageContent.facts || []), ...(req.body.facts || [])];
   const log = { settings, stage: STAGES[stage], steps: [] };
   console.log(`\nGenerating stage ${stage} (${STAGES[stage].place}) – ${settings.difficulty}/${settings.chaos}/${settings.timeLimit}`);
 
@@ -141,8 +143,8 @@ app.post("/api/room", async (req, res) => {
     // 2. Puzzle (KAN-98) + 3. Evaluator (KAN-99): up to 3 attempts, feeding the evaluator's fix back in
     let puzzle, evaluation, feedback = [];
     for (let attempt = 1; attempt <= 3; attempt++) {
-      const type = PUZZLE_TYPES[Math.floor(Math.random() * PUZZLE_TYPES.length)];
-      const puzzlePrompt = buildPuzzlePrompt({ room, puzzleType: type, facts: [...facts, ...feedback], settings });
+      const type = stageContent.puzzleType || PUZZLE_TYPES[Math.floor(Math.random() * PUZZLE_TYPES.length)];
+      const puzzlePrompt = buildPuzzlePrompt({ room, puzzleType: type, answer: stageContent.answer, facts: [...facts, ...feedback], settings });
       const pRes = await askJSON(puzzlePrompt, "puzzle");
       puzzle = pRes.json;
       const evalPrompt = buildEvaluatorPrompt({ puzzle, room, settings });
