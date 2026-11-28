@@ -66,6 +66,11 @@
   .m.ai{border:1px solid var(--signal-300);align-self:flex-start} .m.me{border:1px solid var(--void-500);align-self:flex-end}
   #chat .chatbox{margin:0;padding:12px;border-top:1px solid var(--void-600)}
   .won h1{color:var(--toxic-500)} .lost h1{color:var(--blood-500)}
+    #inventory{position:fixed;left:16px;bottom:96px;z-index:6;display:flex;align-items:center;gap:10px;background:rgba(29,35,32,.92);border:1px solid var(--void-600);border-radius:6px;padding:8px 12px;box-shadow:0 12px 32px rgba(0,0,0,.6)}
+  #invSlots{display:flex;gap:6px}
+  .slot{width:44px;height:44px;display:grid;place-items:center;border:1px dashed var(--void-500);border-radius:2px;font-family:var(--font-mono);font-weight:700;color:var(--toxic-500);background:var(--void-900)}
+  .slot.full{border-style:solid;border-color:var(--toxic-500)}
+  .slot.full{width:auto;padding:0 10px;font-size:12px;font-family:var(--font-ui)}
 </style>
 </head>
 <body>
@@ -83,6 +88,7 @@
   <button class="btn ask" id="askBtn">Ask the AI</button>
 </div>
 <div id="chaos" class="hidden" role="alert"><b>CHAOS EVENT</b> · <span id="chaosText"></span></div>
+<div id="inventory" class="hidden" aria-label="Inventory"><span class="label">Inventory</span><div id="invSlots"></div></div>
 
 <aside id="chat" class="hidden" aria-label="AI Game Master chat">
   <div class="head"><b>AI GAME MASTER</b><button id="chatClose" aria-label="Close chat">×</button></div>
@@ -407,6 +413,17 @@ $('objectList').addEventListener('change', e => { const g = interactive[+e.targe
 /* ---------- Game: talks to the AI server (backend/server.js) through /api ---------- */
 let game = null, secondsLeft = Infinity, timerId = null, hintLevel = 0, wrong = 0, startTime = 0, chaosShown = false, totalSeconds = Infinity;
 const gm = t => { $('gmText').textContent = t; };
+/* ---------- Inventory (stages that define start / finds in LOOKS) ---------- */
+const INV_SLOTS = 6; let inventory = [];
+function renderInventory() {
+  $('invSlots').innerHTML = Array.from({ length: INV_SLOTS }, (_, i) => inventory[i]
+    ? `<div class="slot full" title="${inventory[i]}">${inventory[i]}</div>`
+    : `<div class="slot" title="Empty"></div>`).join('');
+}
+function addItem(name) {
+  if (!name || inventory.includes(name) || inventory.length >= INV_SLOTS) return;
+  inventory.push(name); renderInventory();
+}
 async function api(path, body) {
   const res = await fetch('/api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => ({ error: 'The AI server is not running (start it with: cd backend && npm start).' }));
@@ -426,6 +443,9 @@ $('generateBtn').addEventListener('click', () => generate({ stage: +$('stage').v
 
 function startGame(data, settings) {
   game = data; playing = true; startTime = Date.now();
+    const look = LOOKS[data.stage.stage];
+  inventory = [...(look.start || [])]; renderInventory();
+  if (look.start || look.finds) $('inventory').classList.remove('hidden');
   const r = data.room;
   // put the AI's objects onto the object slots
   (r.objects || []).slice(0, SLOTS.length).forEach((o, i) => { SLOTS[i].userData.name = o.name; SLOTS[i].userData.description = o.description; });
@@ -447,9 +467,26 @@ function tick() {
   if (!chaosShown && secondsLeft <= totalSeconds / 2) chaosEvent();
 }
 
+const reactedTo = new Set(); let reacting = false;
+async function reactToObject(u) {
+  if (reacting || !game || reactedTo.has(u.name)) return;
+  reactedTo.add(u.name); reacting = true;
+  try {
+    const r = await api('chat', { id: game.id, message: `I am inspecting the ${u.name}. React in one short line.` });
+    gm(r.reply); addMsg(`(inspected the ${u.name})`, 'me'); addMsg(r.reply, 'ai');
+  } catch (err) { /* keep the written description if the AI is busy */ }
+  reacting = false;
+}
 function inspect(g) {
   const u = g.userData;
-  if (!u.isPuzzle) { gm(`${u.name}: ${u.description || 'Nothing useful here.'}`); if (g === board) drawBoard(u.name, u.description || ''); return; }
+    if (!u.isPuzzle) {
+    gm(`${u.name}: ${u.description || 'Nothing useful here.'}`);
+    if (g === board) drawBoard(u.name, u.description || '');
+    const found = LOOKS[game.stage.stage].finds?.[SLOTS.indexOf(g)];
+    if (found) addItem(found);
+    if (LOOKS[game.stage.stage].aiReacts) reactToObject(u);
+    return;
+  }
   const p = game.puzzle;
   $('pzMeta').textContent = `${p.type} · ${p.difficulty || ''}`;
   $('pzTitle').textContent = u.name; $('pzQuestion').textContent = p.puzzle_text;
