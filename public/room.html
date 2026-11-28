@@ -148,7 +148,7 @@ const params = new URLSearchParams(location.search);
 
 /* ---------- Look of each stage (style guide: 3D art direction) ---------- */
 const LOOKS = {
-  1: { name: 'Brazil',     img: '/stage-brazil.jpg',     sun: 0xc8e09a, fog: 0x101a10, fogD: 0.04,  fire: 0,  particles: 'rain',   pColor: 0x9fb8c8 },
+  1: { name: 'Brazil',     img: '/stage-brazil.jpg',     canopy: true, theme: 'jungle', start: ['Half-full flare'], finds: { 0: 'Incident report', 3: 'Maintenance key' }, aiReacts: true, sun: 0xc8e09a, fog: 0x0f1f12, fogD: 0.05, fire: 3, particles: 'rain', pColor: 0x9fb8c8 },
   2: { name: 'New York',   img: '/img/nyc-sunset.jpg',   sun: 0xf5b25c, fog: 0x2a1a10, fogD: 0.035, fire: 6,  particles: 'embers', pColor: 0xff7a1a, x: -11.5, y: -1, w: 64 },
   3: { name: 'Europe',     img: '/stage-europe.jpg',     sun: 0xdfe8f0, fog: 0x1a1f24, fogD: 0.03,  fire: 0,  particles: 'snow',   pColor: 0xe9ede8 },
   4: { name: 'Antarctica', img: '/stage-antarctica.jpg', sun: 0x9fc4ff, fog: 0x1a2433, fogD: 0.045, fire: 0,  particles: 'snow',   pColor: 0xffffff }
@@ -200,13 +200,37 @@ const glass = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.9), M.glass); glass.po
 const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ fog: false, toneMapped: false, color: 0x222222 }));
 backdrop.position.z = -34; scene.add(backdrop);
 function setBackdrop(look) {
-  new THREE.TextureLoader().load(look.img, tex => {
+  const apply = tex => {
     tex.colorSpace = THREE.SRGBColorSpace;
     const w = look.w || 44, h = w * tex.image.height / tex.image.width;
     backdrop.scale.set(w, h, 1); backdrop.position.x = look.x ?? 0; backdrop.position.y = look.y ?? 2.65;
     backdrop.material.map = tex; backdrop.material.color.set(0xffffff); backdrop.material.needsUpdate = true;
-  });
+  };
+  if (look.canopy) apply(canopyTexture());
+  else new THREE.TextureLoader().load(look.img, apply);
 }
+let canopyTex = null;
+function canopyTexture() {
+  if (canopyTex) return canopyTex;
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 1024;
+  const g = c.getContext('2d');
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const sky = g.createLinearGradient(0, 0, 0, 1024);
+  sky.addColorStop(0, '#8fa97a'); sky.addColorStop(0.5, '#d3dcb0'); sky.addColorStop(0.52, '#6f8a52'); sky.addColorStop(1, '#0d1a0e');
+  g.fillStyle = sky; g.fillRect(0, 0, 2048, 1024);
+  [['#8aa56c', 0.50, 12], ['#64844a', 0.55, 16], ['#4a6c3c', 0.61, 20], ['#2f4d2d', 0.69, 24], ['#1b3320', 0.79, 28]].forEach(([col, base, n]) => {
+    g.fillStyle = col;
+    for (let i = 0; i < n * 2; i++) {
+      const x = rnd() * 2048, y = (base + (rnd() - 0.5) * 0.04) * 1024, r = 50 + rnd() * 90;
+      g.beginPath(); g.ellipse(x, y, r * 1.5, r, 0, 0, Math.PI * 2); g.fill();
+    }
+    g.fillRect(0, (base + 0.04) * 1024, 2048, 1024);
+  });
+  g.fillStyle = 'rgba(225, 235, 205, 0.14)'; g.fillRect(0, 0.46 * 1024, 2048, 0.12 * 1024);
+  canopyTex = new THREE.CanvasTexture(c);
+  return canopyTex;
+}
+
 
 /* ---------- Lights ---------- */
 scene.add(new THREE.HemisphereLight(0xffb070, 0x0b0d0c, 0.25));
@@ -286,6 +310,7 @@ function applyLook(look) {
   pMat.size = look.particles === 'rain' ? 0.04 : look.particles === 'snow' ? 0.07 : 0.06;
   pMat.blending = look.particles === 'embers' ? THREE.AdditiveBlending : THREE.NormalBlending;
   smoke.forEach(s => s.visible = look.particles === 'embers');
+  applyTheme(look.theme);
 }
 const MOODS = { Tense: { exp: 1.05, fog: 1 }, Eerie: { exp: 0.85, fog: 1.5 }, Hopeful: { exp: 1.25, fog: 0.7 }, 'Dark humour': { exp: 1.05, fog: 1 } };
 function applyMood(mood) {
@@ -293,6 +318,65 @@ function applyMood(mood) {
   renderer.toneMappingExposure = k.exp;
   scene.fog.density *= k.fog;
 }
+
+/* ---------- Brazil theme: a wooden treehouse in the Amazon canopy ---------- */
+function plankTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#5a4430'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 8; i++) {
+    g.fillStyle = i % 2 ? '#654c35' : '#52402c'; g.fillRect(i * 64 + 2, 0, 60, 512);
+    g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(i * 64, 0, 3, 512);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 4); return t;
+}
+const plank = plankTexture();
+const woodMat = mat(0x5b4330, 0.9), barkMat = mat(0x3b2a1c, 1);
+const leafDark = mat(0x2f5a2a, 0.9, 0, { flatShading: true }), leafLight = mat(0x4f8a3a, 0.9, 0, { flatShading: true });
+const jungle = new THREE.Group(); jungle.visible = false; scene.add(jungle);
+
+// the trunk and a branch seen through the open window
+const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.1, 24, 10), barkMat); trunk.position.set(-2.4, 6, -9); trunk.castShadow = true; jungle.add(trunk);
+const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.3, 8, 8), barkMat); branch.rotation.z = Math.PI / 2 - 0.2; branch.position.set(1.2, 2.2, -8); jungle.add(branch);
+// leaf clusters outside the window (they also throw dappled shadows into the room)
+[[-3.8, 3.0, -7.5, 1.6], [-1.2, 3.6, -8, 1.3], [1.4, 3.3, -7.2, 1.5], [3.6, 2.4, -8.5, 1.9], [0.2, 0.3, -8, 2.2], [-3.2, 0.4, -7, 1.8], [3.2, 0.7, -7, 1.5]].forEach(([x, y, z, r], i) => {
+  const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), i % 2 ? leafLight : leafDark); m.position.set(x, y, z); m.castShadow = true; jungle.add(m);
+});
+// hanging vines inside the room
+for (let i = 0; i < 9; i++) {
+  const len = 1.2 + (i % 3) * 0.7, vx = -4.5 + i * 1.1, vz = -5.2 + (i % 2) * 2.4;
+  const v = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, len, 5), leafDark); v.position.set(vx, H - len / 2, vz); jungle.add(v);
+  const tip = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12, 0), leafLight); tip.position.set(vx, H - len, vz); jungle.add(tip);
+}
+// supply crates and a hanging lantern
+box(0.8, 0.6, 0.8, woodMat, 4.1, 0.3, -0.9, jungle); box(0.6, 0.5, 0.6, woodMat, 4.1, 0.85, -0.9, jungle); box(0.7, 0.5, 0.7, woodMat, 3.4, 0.25, -0.3, jungle);
+const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), mat(0x553300, 0.5, 0, { emissive: 0xffaa33, emissiveIntensity: 2 })); lantern.position.set(1.5, 2.6, -4.8); jungle.add(lantern);
+const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, H - 2.6, 4), woodMat); cord.position.set(1.5, (H + 2.6) / 2, -4.8); jungle.add(cord);
+
+// switch between the lab and the treehouse
+const labLook = { wall: M.wall.color.getHex(), ceiling: M.ceiling.color.getHex(), floor: M.floor.color.getHex(), bench: M.bench.color.getHex(), benchTop: M.benchTop.color.getHex() };
+const benchWood = new Map([[labLook.bench, 0x6b5238], [labLook.benchTop, 0x2e2218]]);
+function recolorBench(group, on) {
+  group.traverse(o => {
+    if (!o.isMesh) return;
+    o.userData.origColor ??= o.material.color.getHex();
+    const wood = benchWood.get(o.userData.origColor);
+    if (wood !== undefined) o.material.color.setHex(on ? wood : o.userData.origColor);
+  });
+}
+function applyTheme(theme) {
+  const j = theme === 'jungle';
+  jungle.visible = j; glass.visible = !j; fluo.visible = !j; chair.visible = !j;
+  M.wall.color.setHex(j ? 0x5b4330 : labLook.wall);
+  M.ceiling.color.setHex(j ? 0x35441f : labLook.ceiling);
+  M.floor.color.setHex(j ? 0xffffff : labLook.floor);
+  M.floor.map = j ? plank : null; M.floor.roughness = j ? 0.85 : 0.38; M.floor.metalness = j ? 0 : 0.1; M.floor.needsUpdate = true;
+  M.bench.color.setHex(j ? 0x6b5238 : labLook.bench); M.benchTop.color.setHex(j ? 0x2e2218 : labLook.benchTop);
+  recolorBench(bench1, j);
+  fireGlow.position.set(1.5, j ? 2.4 : 0.8, j ? -4.8 : BACK + 0.8);
+}
+
 
 /* ---------- Layer 4: film look ---------- */
 const composer = new EffectComposer(renderer);
