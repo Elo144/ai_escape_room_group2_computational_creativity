@@ -125,7 +125,7 @@
     <h1 id="endTitle"></h1>
     <p id="endText"></p>
     <p class="muted" id="endStats"></p>
-    <div class="row"><button class="btn primary" onclick="location.reload()">Play again</button><a class="btn secondary" href="/">Back to archive</a></div>
+        <div class="row"><a class="btn primary hidden" id="nextStageBtn" href="/">Next stage</a><button class="btn secondary" onclick="location.reload()">Play again</button><a class="btn secondary" href="/">Back to archive</a></div>
   </div>
 </div>
 
@@ -428,6 +428,15 @@ function endGame(won) {
   $('endText').textContent = won ? game.room.endings?.escaped : game.room.endings?.failed;
   const s = Math.round((Date.now() - startTime) / 1000);
   $('endStats').textContent = `Time ${Math.floor(s / 60)}m ${s % 60}s · Wrong answers ${wrong} · Hints used ${hintLevel}`;
+    if (won) {
+    const next = game.stage.stage + 1;
+    try { localStorage.setItem('unlockedStage', String(Math.min(4, Math.max(+localStorage.getItem('unlockedStage') || 1, next)))); } catch (e) {}
+    if (next <= 4) {
+      const s = game.settings;
+      $('nextStageBtn').href = `/room.html?stage=${next}&difficulty=${encodeURIComponent(s.difficulty)}&time=${encodeURIComponent(s.timeLimit)}&chaos=${encodeURIComponent(s.chaos)}&mood=${encodeURIComponent(s.mood || 'Tense')}`;
+      $('nextStageBtn').classList.remove('hidden');
+    }
+  }
   $('endOverlay').classList.remove('hidden');
 }
 

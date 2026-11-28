@@ -347,7 +347,7 @@ function Landing({
             {/* KAN-85 / KAN-82: AI-generated 3D room (public/room.html, needs the AI server running) */}
             <a
               className="nav-button"
-              href={`/room.html?stage=2&difficulty=${encodeURIComponent(difficulty)}&time=${encodeURIComponent(time)}&chaos=${encodeURIComponent(chaos)}&mood=${encodeURIComponent(mood)}`}
+              href={`/room.html?stage=1&difficulty=${encodeURIComponent(difficulty)}&time=${encodeURIComponent(time)}&chaos=${encodeURIComponent(chaos)}&mood=${encodeURIComponent(mood)}`}
             >
               Play in 3D (AI) <Icon name="arrow" />
             </a>
@@ -818,6 +818,7 @@ const moodTone: Record<string, { intro: string; denied: string }> = {
           wrongAttempts={wrongAttempts}
           onPlayAgain={onPlayAgain}
           onChangeSettings={onChangeSettings}
+          nextHref={`/room.html?stage=2&difficulty=${encodeURIComponent(difficulty)}&time=${encodeURIComponent(duration)}&chaos=${encodeURIComponent(chaos)}&mood=${encodeURIComponent(mood)}`}
         />
       )}
     </main>
@@ -852,6 +853,7 @@ function ResultsScreen({
   wrongAttempts,
   onPlayAgain,
   onChangeSettings,
+  nextHref,
 }: {
   result: Exclude<Result, null>;
   elapsedSeconds: number;
@@ -859,6 +861,7 @@ function ResultsScreen({
   wrongAttempts: number;
   onPlayAgain: () => void;
   onChangeSettings: () => void;
+  nextHref: string;
 }) {
   const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
   const seconds = String(elapsedSeconds % 60).padStart(2, "0");
@@ -913,6 +916,11 @@ function ResultsScreen({
           <div className="result-actions">
             <button className="primary-button" onClick={onPlayAgain}>Play again <Icon name="arrow" /></button>
             <button className="secondary-button" onClick={onChangeSettings}>Change settings <Icon name="gear" /></button>
+              {result === "escaped" && (
+              <a className="primary-button" href={nextHref}>
+                Next stage <Icon name="arrow" />
+              </a>
+            )}
           </div>
         </div>
       </div>
