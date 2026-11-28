@@ -41,6 +41,25 @@ const stages = [
   },
 ];
 
+const STAGE_KEY = "unlockedStage";
+
+function getUnlockedStage(): number {
+  try {
+    const n = Number(localStorage.getItem(STAGE_KEY));
+    return n >= 1 && n <= 4 ? n : 1;
+  } catch {
+    return 1;
+  }
+}
+
+function unlockStage(n: number) {
+  try {
+    localStorage.setItem(STAGE_KEY, String(Math.min(4, Math.max(getUnlockedStage(), n))));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 const hints = [
   "The terminal rejects words. Look for a short identifier hidden in the incident report.",
   "The contaminated samples came from the Bio-Containment wing. The number repeats twice in the log.",
@@ -152,9 +171,10 @@ function Landing({
   onStart,
   onModal,
 }: {
-  onStart: () => void;
+  onStart: (stage: number) => void;
   onModal: (modal: Modal) => void;
 }) {
+  const unlocked = getUnlockedStage();
   return (
     <main className="landing scene">
       <div className="scene-image" />
@@ -182,7 +202,7 @@ function Landing({
         </h1>
         <p>The world has fallen. Your survival begins here.</p>
         <div className="hero-actions">
-          <button className="primary-button" onClick={onStart}>
+          <button className="primary-button" onClick={() => onStart(1)}>
             <span>Start your survival</span>
             <Icon name="arrow" />
           </button>
@@ -221,16 +241,16 @@ function Landing({
         <div className="stage-grid">
           {stages.map((stage, index) => (
             <button
-              className={`stage-card ${index === 0 ? "unlocked" : ""}`}
+              className={`stage-card ${index < unlocked ? "unlocked" : ""}`}
               key={stage.location}
-              onClick={index === 0 ? onStart : undefined}
-              disabled={index !== 0}
+              onClick={index < unlocked ? () => onStart(index + 1) : undefined}
+              disabled={index >= unlocked}
             >
               <div className="stage-top">
                 <span>{stage.number}</span>
                 <span className="stage-state">
-                  {index === 0 ? <span className="pulse-dot" /> : <Icon name="lock" size={14} />}
-                  {stage.status}
+                  {index < unlocked ? <span className="pulse-dot" /> : <Icon name="lock" size={14} />}
+                  {index < unlocked ? "UNLOCKED" : "LOCKED"}
                 </span>
               </div>
               <div className="stage-image">
@@ -258,12 +278,16 @@ function Landing({
 }
 
   function Config({
+  stage,
   onBack,
   onBegin,
 }: {
+  stage: number;
   onBack: () => void;
   onBegin: (difficulty: string, time: string, chaos: string, mood: string) => void;
-}) {
+}) 
+
+{
   const [difficulty, setDifficulty] = useState("Medium");
   const [time, setTime] = useState("25");
   const [chaos, setChaos] = useState("Medium");
@@ -281,7 +305,7 @@ function Landing({
       </nav>
       <section className="config-shell">
         <div className="config-intro">
-          <span className="kicker">Expedition 01 / Amazonas</span>
+                    <span className="kicker">Expedition 0{stage} / {stages[stage - 1].location}</span>
           <h1>PREPARE TO <em>SURVIVE</em></h1>
           <p>
             Calibrate the simulation. Every choice changes the station, the infected, and what the system remembers
@@ -341,13 +365,15 @@ function Landing({
               <span>Estimated survival odds</span>
               <strong>{difficulty === "Hard" || chaos === "High" ? "32%" : difficulty === "Easy" ? "78%" : "61%"}</strong>
             </div>
-            <button className="primary-button" onClick={() => onBegin(difficulty, time, chaos, mood)}>
-              Enter the facility <Icon name="arrow" />
-            </button>
+                          {stage === 1 && (
+              <button className="primary-button" onClick={() => onBegin(difficulty, time, chaos, mood)}>
+                Enter the facility <Icon name="arrow" />
+              </button>
+            )}
             {/* KAN-85 / KAN-82: AI-generated 3D room (public/room.html, needs the AI server running) */}
             <a
               className="nav-button"
-              href={`/room.html?stage=1&difficulty=${encodeURIComponent(difficulty)}&time=${encodeURIComponent(time)}&chaos=${encodeURIComponent(chaos)}&mood=${encodeURIComponent(mood)}`}
+                        href={`/room.html?stage=${stage}&difficulty=${encodeURIComponent(difficulty)}&time=${encodeURIComponent(time)}&chaos=${encodeURIComponent(chaos)}&mood=${encodeURIComponent(mood)}`}
             >
               Play in 3D (AI) <Icon name="arrow" />
             </a>
@@ -863,6 +889,9 @@ function ResultsScreen({
   onChangeSettings: () => void;
   nextHref: string;
 }) {
+    useEffect(() => {
+    if (result === "escaped") unlockStage(2);
+  }, [result]);
   const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
   const seconds = String(elapsedSeconds % 60).padStart(2, "0");
   const rating =
@@ -1000,7 +1029,7 @@ export default function App() {
   const [modal, setModal] = useState<Modal>(null);
     const [settings, setSettings] = useState({ difficulty: "Medium", time: "25", chaos: "Medium", mood: "Tense" });
   const [gameRun, setGameRun] = useState(0);
-
+  const [stage, setStage] = useState(1);
   const beginGame = (difficulty: string, time: string, chaos: string, mood: string) => {
     setSettings({ difficulty, time, chaos, mood });
     setScreen("game");
@@ -1008,8 +1037,8 @@ export default function App() {
 
   return (
     <>
-      {screen === "landing" && <Landing onStart={() => setScreen("configure")} onModal={setModal} />}
-      {screen === "configure" && <Config onBack={() => setScreen("landing")} onBegin={beginGame} />}
+      {screen === "landing" && <Landing onStart={(n) => { setStage(n); setScreen("configure"); }} onModal={setModal} />}
+      {screen === "configure" && <Config stage={stage} onBack={() => setScreen("landing")} onBegin={beginGame} />}
       {screen === "game" && (
         <Gameplay
           key={gameRun}
