@@ -1,7 +1,8 @@
 import { FormEvent, ReactNode, useEffect, useState } from "react";
+import StartScreen from "./StartScreen";
 // FormEvent doesn't exist in the react folder?
 
-type Screen = "landing" | "configure" | "game";
+type Screen = "start" | "landing" | "configure" | "game";
 type Modal = "how" | "settings" | null;
 type Feedback = "idle" | "correct" | "incorrect";
 type Result = "escaped" | "failed" | null;
@@ -167,6 +168,14 @@ function Brand({ compact = false }: { compact?: boolean }) {
   );
 }
 
+const START_KEY = "startSeen";
+function markStartSeen() {
+  try { sessionStorage.setItem(START_KEY, "1"); } catch { /* storage unavailable */ }
+}
+function startAlreadySeen(): boolean {
+  try { return sessionStorage.getItem(START_KEY) === "1"; } catch { return false; }
+}
+
 function Landing({
   onStart,
   onModal,
@@ -230,7 +239,7 @@ function Landing({
         </div>
       </section>
 
-      <section className="campaign">
+            <section className="campaign" id="campaign">
         <div className="section-heading">
           <div>
             <span className="kicker">Survival route</span>
@@ -1036,7 +1045,7 @@ function SettingRow({
 }
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>("landing");
+    const [screen, setScreen] = useState<Screen>(() => (startAlreadySeen() ? "landing" : "start"));
   const [modal, setModal] = useState<Modal>(null);
     const [settings, setSettings] = useState({ difficulty: "Medium", time: "25", chaos: "Medium", mood: "Tense" });
   const [gameRun, setGameRun] = useState(0);
@@ -1048,6 +1057,16 @@ export default function App() {
 
   return (
     <>
+           {screen === "start" && (
+        <StartScreen
+          onPlay={() => { markStartSeen(); setScreen("landing"); }}
+          onViewMap={() => {
+            markStartSeen();
+            setScreen("landing");
+            window.setTimeout(() => document.getElementById("campaign")?.scrollIntoView({ behavior: "smooth" }), 150);
+          }}
+        />
+      )}
       {screen === "landing" && <Landing onStart={(n) => { setStage(n); setScreen("configure"); }} onModal={setModal} />}
       {screen === "configure" && <Config stage={stage} onBack={() => setScreen("landing")} onBegin={beginGame} />}
       {screen === "game" && (
