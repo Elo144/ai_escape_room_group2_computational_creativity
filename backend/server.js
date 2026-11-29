@@ -185,7 +185,7 @@ app.post("/api/room", async (req, res) => {
     setProgress(rid, "Room ready.");
     if (rid) setTimeout(() => progress.delete(rid), 60000);
     const id = crypto.randomUUID();
-    sessions.set(id, { room, puzzle, settings, wrong: [], history: [] });
+    sessions.set(id, { room, puzzle, settings, evaluation, stage, wrong: [], history: [] });
     log.file = save("room", log);
     console.log(`  saved outputs/${log.file}`);
     res.json({ id, stage: STAGES[stage], room, puzzle: publicPuzzle(puzzle), evaluation, settings });
@@ -241,6 +241,29 @@ app.post("/api/evaluate", async (req, res) => {
     save("evaluate", { prompt, output: json });
     res.json(json);
   } catch (err) { res.status(502).json({ error: err.message }); }
+});
+// ---------- POST /api/rating : player rating of a puzzle, saved next to the evaluator's scores (KAN-119) ----------
+app.post("/api/rating", (req, res) => {
+  const s = sessions.get(req.body.id);
+  if (!s) return res.status(404).json({ error: "Room not found." });
+  const rate = v => { const n = Number(v); return Number.isFinite(n) ? Math.min(5, Math.max(1, Math.round(n))) : null; };
+  const fair = rate(req.body.fair), fun = rate(req.body.fun);
+  if (!fair || !fun) return res.status(400).json({ error: "Send fair and fun ratings from 1 to 5." });
+  const record = {
+    stage: s.stage,
+    room: s.room?.title,
+    puzzleType: s.puzzle?.type,
+    difficulty: s.settings?.difficulty,
+    evaluation: s.evaluation ? { pass: s.evaluation.pass, scores: s.evaluation.scores, visual: s.evaluation.visual?.pass } : null,
+    ratings: { fair, fun },
+    outcome: req.body.outcome === "escaped" ? "escaped" : "failed",
+    hintsUsed: Number(req.body.hints) || 0,
+    wrongAnswers: s.wrong.length,
+    seconds: Number(req.body.seconds) || 0,
+    at: new Date().toISOString(),
+  };
+  save("rating", record);
+  res.json({ ok: true });
 });
 app.listen(PORT, () => {
   console.log(`AI server running at http://localhost:${PORT}  (model: ${MODEL})`);
