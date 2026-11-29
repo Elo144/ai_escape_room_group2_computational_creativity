@@ -228,6 +228,9 @@ const creativityPrompt = buildCreativityPrompt({
   item: room,
   itemType: "room",
   baseline: baselineRoom,
+  previousItems: [
+    "Manhattan Quarantine Zone: Security Control – restore power using a maintenance log and control console; answer blue-sector.",
+  ],
   settings,
 });
 
