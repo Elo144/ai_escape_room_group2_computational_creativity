@@ -430,6 +430,60 @@ function ChoiceGroup({
     </div>
   );
 }
+//KAN-118-119//
+type Evaluation = {
+  pass: boolean;
+  scores: { logical: number; solvable: number; difficulty: number; on_theme: number };
+  reason?: string;
+};
+
+const BRAZIL_ROOM = {
+  title: "Bio-Containment Wing",
+  room_description: "An overgrown research corridor in the Amazonas Research Annex. Vines trail over a sealed access terminal.",
+  objects: [
+    { name: "Access terminal B-07", description: "A sealed terminal with a small identifier display." },
+    { name: "Incident report", description: "A printed incident report, damp at the edges." },
+    { name: "Maintenance key", description: "A worn key on a hook beside the terminal." },
+  ],
+};
+
+const BRAZIL_PUZZLE = {
+  type: "code",
+  difficulty: "Medium",
+  puzzle_text: "The terminal requests the protocol identifier linked to the pressure fault. Cross-reference the incident report with the terminal label.",
+  clue_locations: [
+    "Incident report: the transfer from Biological Unit 7.",
+    "Access terminal: label B-07.",
+    "Incident report: protocol labels contain no spaces.",
+  ],
+  answer: "BIO-7",
+  answer_format: "Letters and a hyphen; no spaces.",
+  solution_steps: [
+    "Find the biological unit named in the incident report.",
+    "Use the protocol-label convention and terminal context to identify the code.",
+  ],
+};
+
+// One request per page load (React runs effects twice in dev, and Play again reuses the result).
+let evalPromise: Promise<Evaluation> | null = null;
+function runBrazilEvaluation(): Promise<Evaluation> {
+  if (!evalPromise) {
+    evalPromise = fetch("/api/evaluate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ room: BRAZIL_ROOM, puzzle: BRAZIL_PUZZLE }),
+    })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("evaluator unavailable"))))
+      .catch((e) => {
+        evalPromise = null;
+        throw e;
+      });
+  }
+  return evalPromise;
+}
+
+
+
 
 const moodTone: Record<string, { intro: string; denied: string }> = {
   Tense: {
@@ -486,6 +540,16 @@ const moodTone: Record<string, { intro: string; denied: string }> = {
     `${moodTone[mood].intro} (${difficulty.toLowerCase()} puzzles, ${chaos.toLowerCase()} chaos)`,
   );
   const [result, setResult] = useState<Result>(null);
+    const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
+  const [evalStatus, setEvalStatus] = useState<"checking" | "done" | "error">("checking");
+
+  useEffect(() => {
+    let active = true;
+    runBrazilEvaluation()
+      .then((e) => { if (active) { setEvaluation(e); setEvalStatus("done"); } })
+      .catch(() => { if (active) setEvalStatus("error"); });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (result || objectiveComplete) return;
@@ -748,6 +812,21 @@ const moodTone: Record<string, { intro: string; denied: string }> = {
             <div>
               <span>AI GAME MASTER</span>
               <p>{memoryMessage}</p>
+            </div>
+          </div>
+                    <div className="memory-bar">
+            <Icon name="check" />
+            <div>
+              <span>AI EVALUATOR</span>
+              {evalStatus === "checking" && <p>Evaluator checking puzzle…</p>}
+              {evalStatus === "error" && <p>Evaluator unavailable (AI server offline or busy).</p>}
+              {evalStatus === "done" && evaluation && (
+                <p>
+                  {evaluation.pass ? "PASSED" : "FAILED THE CHECK – the 3D game regenerates the puzzle automatically"} · logical{" "}
+                  {evaluation.scores?.logical} · solvable {evaluation.scores?.solvable} · difficulty{" "}
+                  {evaluation.scores?.difficulty} · on theme {evaluation.scores?.on_theme}
+                </p>
+              )}
             </div>
           </div>
         </div>
