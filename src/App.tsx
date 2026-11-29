@@ -957,7 +957,15 @@ function ResultsScreen({
   );
 }
 
-function InfoModal({ type, onClose }: { type: Exclude<Modal, null>; onClose: () => void }) {
+const howSteps = [
+  { title: "Pick your stage", text: "Choose an unlocked stage and set difficulty, time, chaos and mood. Then press Play in 3D or Enter the facility." },
+  { title: "Look around and search", text: "Drag to look around, hover to see names and click objects to inspect them. Items go into your inventory." },
+  { title: "Read the clues", text: "Watch your objective and the countdown. Inspected objects hold clues, and the Game Master reacts to what you find." },
+  { title: "Crack the code", text: "Open the cure cabinet to read its puzzle, then enter your answer. Wrong guesses are remembered." },
+  { title: "Ask for help", text: "Chat with the Game Master or open a hint. Each of the three hint levels costs a minute." },
+  { title: "Escape before time runs out", text: "Solve the puzzle before the timer hits zero. Escaping unlocks the next stage." },
+];
+        function InfoModal({ type, onClose, onStart }: { type: Exclude<Modal, null>; onClose: () => void; onStart: () => void }) {
   const [sound, setSound] = useState(true);
   const [motion, setMotion] = useState(true);
 
@@ -976,10 +984,13 @@ function InfoModal({ type, onClose }: { type: Exclude<Modal, null>; onClose: () 
         </div>
         {type === "how" ? (
           <div className="how-grid">
-            <div><span>01</span><strong>Search the evidence</strong><p>Read recovered files and observe details in each environment.</p></div>
-            <div><span>02</span><strong>Solve to survive</strong><p>Enter answers in the field terminal before the facility is breached.</p></div>
-            <div><span>03</span><strong>Choose carefully</strong><p>Your route, inventory, and hint use reshape challenges ahead.</p></div>
-            <div><span>04</span><strong>Ask the field guide</strong><p>AI hints keep you moving without leaving the active scene.</p></div>
+            {howSteps.map((s, i) => (
+              <div key={s.title}>
+                <span>{String(i + 1).padStart(2, "0")}</span>
+                <strong>{s.title}</strong>
+                <p>{s.text}</p>
+              </div>
+            ))}
           </div>
         ) : (
           <div className="settings-list">
@@ -992,8 +1003,8 @@ function InfoModal({ type, onClose }: { type: Exclude<Modal, null>; onClose: () 
             </div>
           </div>
         )}
-        <button className="primary-button modal-action" onClick={onClose}>
-          {type === "how" ? "Begin orientation" : "Save settings"} <Icon name="arrow" />
+        <button className="primary-button modal-action" onClick={type === "how" ? onStart : onClose}>
+          {type === "how" ? "Start your survival" : "Save settings"} <Icon name="arrow" />
         </button>
       </section>
     </div>
@@ -1051,7 +1062,7 @@ export default function App() {
           mood={settings.mood}
         />
       )}
-      {modal && <InfoModal type={modal} onClose={() => setModal(null)} />}
+            {modal && <InfoModal type={modal} onClose={() => setModal(null)} onStart={() => { setModal(null); setStage(1); setScreen("configure"); }} />}
     </>
   );
 }

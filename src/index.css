@@ -2245,4 +2245,6 @@ footer {
 .game-page[data-mood="Eerie"] .game-scene { filter: hue-rotate(40deg) saturate(0.7) brightness(0.85); }
 .game-page[data-mood="Hopeful"] .game-scene { filter: saturate(1.2) brightness(1.15); }
 .game-page[data-mood="Dark humour"] .game-scene { filter: sepia(0.5) contrast(1.1); }
+
+
 }
