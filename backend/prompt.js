@@ -780,7 +780,7 @@ function buildEndingEvaluatorPrompt({
 }
 
 // KAN-114
-function buildCreativityPrompt({ item, itemType, baseline, settings }) {
+function buildCreativityPrompt({ item, itemType, baseline, previousItems, settings }) {
   const validItemType = ["room", "puzzle", "ending"].includes(itemType)
     ? itemType
     : "room";
@@ -801,12 +801,14 @@ function buildCreativityPrompt({ item, itemType, baseline, settings }) {
       "Score each category from 1 to 5. novelty: how different the output is from typical, clichéd escape-room content. value: whether it is genuinely useful and good for the game — fair, fun and on-theme. surprise: whether it does something unexpected that still makes sense.",
       "Give exactly one sentence explaining each score in reasons.novelty, reasons.value and reasons.surprise.",
       "A high novelty score with low value is NOT good creativity. Originality that makes the game unfair, confusing, unusable or off-theme should receive a low value score and must not be praised as strong overall creativity.",
+      "If previous items are supplied (earlier rooms, puzzles or endings from backend/outputs/), judge novelty mainly against them: repeating their ideas, objects, twists or wording must lower the novelty score, so the game does not repeat itself. If none are supplied, judge novelty against typical escape-room content.",
       "Calculate overall as the arithmetic average of the three scores, rounded to 1 decimal place.",
       hasBaseline
         ? 'A baseline has been supplied. Compare the AI output with it and set comparison to "better" if the supplied item is more creative, "worse" if it is less creative, or "similar" if there is no meaningful difference. Explain the comparison in comparison_reason.'
         : 'No baseline has been supplied. Set comparison to "no baseline" and explain this briefly in comparison_reason.',
       block("AI-GENERATED ITEM", item),
       block("BASELINE ITEM — optional comparison", baseline),
+      block("PREVIOUS ITEMS — earlier generated content to check for repetition", previousItems),
     ].join("\n\n"),
     {
       scores: {
