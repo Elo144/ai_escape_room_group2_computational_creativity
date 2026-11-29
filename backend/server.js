@@ -145,10 +145,20 @@ app.post("/api/room", async (req, res) => {
     for (let attempt = 1; attempt <= 3; attempt++) {
       const type = stageContent.puzzleType || PUZZLE_TYPES[Math.floor(Math.random() * PUZZLE_TYPES.length)];
       const puzzlePrompt = buildPuzzlePrompt({ room, puzzleType: type, answer: stageContent.answer, facts: [...facts, ...feedback], settings });
+      
+      console.log(`  puzzle ${attempt}: generating...`);
       const pRes = await askJSON(puzzlePrompt, "puzzle");
       puzzle = pRes.json;
+      console.log(`  puzzle ${attempt}: generated successfully using ${pRes.model}`);
+      console.log(`  evaluator ${attempt}: starting...`);
       const evalPrompt = buildEvaluatorPrompt({ puzzle, room, settings });
       const eRes = await askJSON(evalPrompt, "evaluator");
+      console.log(`  evaluator ${attempt}: completed using ${eRes.model}`);
+      //const pRes = await askJSON(puzzlePrompt, "puzzle");
+      //puzzle = pRes.json;
+      //const evalPrompt = buildEvaluatorPrompt({ puzzle, room, settings });
+      //const eRes = await askJSON(evalPrompt, "evaluator");
+      
       evaluation = eRes.json;
       log.steps.push({ step: `puzzle attempt ${attempt}`, model: pRes.model, prompt: puzzlePrompt, output: puzzle },
                      { step: `evaluator attempt ${attempt}`, model: eRes.model, prompt: evalPrompt, output: evaluation });
