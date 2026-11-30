@@ -71,6 +71,12 @@
   .slot{width:44px;height:44px;display:grid;place-items:center;border:1px dashed var(--void-500);border-radius:2px;font-family:var(--font-mono);font-weight:700;color:var(--toxic-500);background:var(--void-900)}
   .slot.full{border-style:solid;border-color:var(--toxic-500)}
   .slot.full{width:auto;padding:0 10px;font-size:12px;font-family:var(--font-ui)}
+    .rate{margin-top:14px;padding-top:12px;border-top:1px solid var(--void-600);display:grid;gap:8px}
+  .rate-row{display:flex;align-items:center;gap:10px;font-size:14px}
+  .rate-row > span:first-child{width:54px}
+  .stars5{display:flex;gap:6px}
+  .star{width:34px;height:34px;border:1px solid var(--void-500);background:var(--void-900);color:var(--ash-100);cursor:pointer;font-family:var(--font-mono)}
+  .star.on{background:var(--toxic-500);color:var(--void-900);border-color:var(--toxic-500)}
 </style>
 </head>
 <body>
@@ -131,6 +137,12 @@
     <h1 id="endTitle"></h1>
     <p id="endText"></p>
     <p class="muted" id="endStats"></p>
+        <div class="rate" id="rateBox">
+      <span class="label">Rate that puzzle (1 = low, 5 = high)</span>
+      <div class="rate-row"><span>Fair?</span><span class="stars5" data-k="fair"></span></div>
+      <div class="rate-row"><span>Fun?</span><span class="stars5" data-k="fun"></span></div>
+      <div class="rate-row"><button class="btn secondary" id="rateSend" disabled>Send rating</button><span class="muted" id="rateMsg"></span></div>
+    </div>
         <div class="row"><a class="btn primary hidden" id="nextStageBtn" href="/">Next stage</a><button class="btn secondary" onclick="location.reload()">Play again</button><a class="btn secondary" href="/">Back to archive</a></div>
   </div>
 </div>
@@ -433,11 +445,16 @@ async function api(path, body) {
 
 async function generate(settings) {
   $('generateBtn').disabled = true; $('status').className = 'muted';
-  $('status').textContent = 'The AI is designing the room, writing a puzzle and testing it with the evaluator… (up to a minute)';
+  $('status').textContent = 'Starting…';
   applyLook(LOOKS[settings.stage]);
   applyMood(settings.mood);
-  try { startGame(await api('room', settings), settings); }
+  const rid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
+  const poll = setInterval(async () => {
+    try { const j = await (await fetch('/api/progress/' + rid)).json(); if (j.status) $('status').textContent = j.status; } catch (e) { /* keep the last status */ }
+  }, 1500);
+  try { startGame(await api('room', { ...settings, rid }), settings); }
   catch (err) { $('status').className = 'err'; $('status').textContent = 'Could not generate the room: ' + err.message; $('generateBtn').disabled = false; $('settingsGrid').classList.remove('hidden'); }
+  finally { clearInterval(poll); }
 }
 $('generateBtn').addEventListener('click', () => generate({ stage: +$('stage').value, difficulty: $('difficulty').value, chaos: $('chaosLevel').value, timeLimit: $('timeLimit').value, mood: $('mood').value }));
 
@@ -549,6 +566,7 @@ function endGame(won) {
   $('endText').textContent = won ? game.room.endings?.escaped : game.room.endings?.failed;
   const s = Math.round((Date.now() - startTime) / 1000);
   $('endStats').textContent = `Time ${Math.floor(s / 60)}m ${s % 60}s · Wrong answers ${wrong} · Hints used ${hintLevel}`;
+    lastRun = { outcome: won ? 'escaped' : 'failed', seconds: s };
     if (won) {
     const next = game.stage.stage + 1;
     try { localStorage.setItem('unlockedStage', String(Math.min(4, Math.max(+localStorage.getItem('unlockedStage') || 1, next)))); } catch (e) {}
@@ -560,6 +578,29 @@ function endGame(won) {
   }
   $('endOverlay').classList.remove('hidden');
 }
+
+/* ---------- Player rating after each puzzle (KAN-119) ---------- */
+let lastRun = { outcome: '', seconds: 0 };
+const ratings = {};
+document.querySelectorAll('.stars5').forEach(el => {
+  for (let i = 1; i <= 5; i++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'star'; b.textContent = i;
+    b.addEventListener('click', () => {
+      ratings[el.dataset.k] = i;
+      [...el.children].forEach((c, j) => c.classList.toggle('on', j < i));
+      $('rateSend').disabled = !(ratings.fair && ratings.fun);
+    });
+    el.append(b);
+  }
+});
+$('rateSend').addEventListener('click', async () => {
+  $('rateSend').disabled = true;
+  try {
+    await api('rating', { id: game.id, fair: ratings.fair, fun: ratings.fun, outcome: lastRun.outcome, hints: hintLevel, seconds: lastRun.seconds });
+    $('rateMsg').textContent = 'Thanks, saved.';
+  } catch (err) { $('rateMsg').textContent = 'Could not save: ' + err.message; $('rateSend').disabled = false; }
+});
 
 /* ---------- Start: from the team's settings screen (?difficulty=…) or from this page ---------- */
 const startStage = LOOKS[+params.get('stage')] ? +params.get('stage') : 2;

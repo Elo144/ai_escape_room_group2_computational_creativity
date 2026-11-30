@@ -108,6 +108,10 @@ async function askJSON(prompt, label) {
 
 // ---------- Sessions (one per generated room; keeps the answer on the server) ----------
 const sessions = new Map();
+// Live progress text for the front end (the page polls it while a room is generated).
+const progress = new Map();
+const setProgress = (rid, text) => { if (rid) progress.set(rid, text); };
+app.get("/api/progress/:rid", (req, res) => res.json({ status: progress.get(req.params.rid) || "" }));
 const publicPuzzle = p => ({ type: p.type, difficulty: p.difficulty, puzzle_text: p.puzzle_text, clue_locations: p.clue_locations, answer_format: p.answer_format });
 const normalise = s => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
@@ -121,6 +125,7 @@ function save(name, record) {
 app.post("/api/room", async (req, res) => {
   if (!API_KEY) return res.status(500).json({ error: "No GEMINI_API_KEY found. Add it to backend/.env and restart the server." });
   const stage = STAGES[req.body.stage] ? Number(req.body.stage) : 2;
+  const rid = req.body.rid;
   const settings = {
     difficulty: req.body.difficulty || "Medium",
     chaos: req.body.chaos || "Medium",
@@ -133,6 +138,7 @@ app.post("/api/room", async (req, res) => {
   console.log(`\nGenerating stage ${stage} (${STAGES[stage].place}) – ${settings.difficulty}/${settings.chaos}/${settings.timeLimit}`);
 
   try {
+        setProgress(rid, "The AI is designing the room…");
     // 1. Room (KAN-97)
     const roomPrompt = buildRoomPrompt({ stage, roomNumber: 1, totalRooms: 1, facts, playerMemory: [], settings });
     const roomRes = await askJSON(roomPrompt, "room");
@@ -144,6 +150,7 @@ app.post("/api/room", async (req, res) => {
     let puzzle, evaluation, feedback = [];
     for (let attempt = 1; attempt <= 3; attempt++) {
       const type = stageContent.puzzleType || PUZZLE_TYPES[Math.floor(Math.random() * PUZZLE_TYPES.length)];
+        setProgress(rid, attempt === 1 ? "The AI is writing the puzzle…" : `Regenerating – puzzle failed the check (attempt ${attempt} of 3)…`);
       const puzzlePrompt = buildPuzzlePrompt({ room, puzzleType: type, answer: stageContent.answer, facts: [...facts, ...feedback], settings });
       
       console.log(`  puzzle ${attempt}: generating...`);
@@ -151,6 +158,7 @@ app.post("/api/room", async (req, res) => {
       puzzle = pRes.json;
       console.log(`  puzzle ${attempt}: generated successfully using ${pRes.model}`);
       console.log(`  evaluator ${attempt}: starting...`);
+      setProgress(rid, "Evaluator checking puzzle…");
       const evalPrompt = buildEvaluatorPrompt({ puzzle, room, settings });
       const eRes = await askJSON(evalPrompt, "evaluator");
       console.log(`  evaluator ${attempt}: completed using ${eRes.model}`);
@@ -164,6 +172,7 @@ app.post("/api/room", async (req, res) => {
                      { step: `evaluator attempt ${attempt}`, model: eRes.model, prompt: evalPrompt, output: evaluation });
       console.log(`  puzzle ${attempt} (${type}): evaluator ${evaluation.pass ? "PASS" : "FAIL"} ${JSON.stringify(evaluation.scores)}`);
       // KAN-120: are all the clues on objects the player can actually see in the 3D room?
+      setProgress(rid, "Checking the clues are visible in the room…");
       const visual = checkCluesVisible(room, puzzle);
       evaluation.visual = visual;
       log.steps.push({ step: `visual check attempt ${attempt}`, output: visual });
@@ -173,8 +182,10 @@ app.post("/api/room", async (req, res) => {
       if (!visual.pass) feedback.push(`Visual check failed (fix this): ${visual.reason} ${visual.fix}`);
     }
 
+    setProgress(rid, "Room ready.");
+    if (rid) setTimeout(() => progress.delete(rid), 60000);
     const id = crypto.randomUUID();
-    sessions.set(id, { room, puzzle, settings, wrong: [], history: [] });
+    sessions.set(id, { room, puzzle, settings, evaluation, stage, wrong: [], history: [] });
     log.file = save("room", log);
     console.log(`  saved outputs/${log.file}`);
     res.json({ id, stage: STAGES[stage], room, puzzle: publicPuzzle(puzzle), evaluation, settings });
@@ -218,6 +229,42 @@ app.post("/api/chat", async (req, res) => {
   } catch (err) { res.status(502).json({ error: err.message }); }
 });
 
+// ---------- POST /api/evaluate : run the evaluator on a given room + puzzle (used by the React game, KAN-118) ----------
+app.post("/api/evaluate", async (req, res) => {
+  if (!API_KEY) return res.status(500).json({ error: "No GEMINI_API_KEY found." });
+  const { room, puzzle } = req.body || {};
+  if (!room || !puzzle) return res.status(400).json({ error: "Send { room, puzzle }." });
+  try {
+    const settings = { difficulty: "Medium", chaos: "Medium", timeLimit: "25", mood: "Tense" };
+    const prompt = buildEvaluatorPrompt({ puzzle, room, settings });
+    const { json } = await askJSON(prompt, "evaluate");
+    save("evaluate", { prompt, output: json });
+    res.json(json);
+  } catch (err) { res.status(502).json({ error: err.message }); }
+});
+// ---------- POST /api/rating : player rating of a puzzle, saved next to the evaluator's scores (KAN-119) ----------
+app.post("/api/rating", (req, res) => {
+  const s = sessions.get(req.body.id);
+  if (!s) return res.status(404).json({ error: "Room not found." });
+  const rate = v => { const n = Number(v); return Number.isFinite(n) ? Math.min(5, Math.max(1, Math.round(n))) : null; };
+  const fair = rate(req.body.fair), fun = rate(req.body.fun);
+  if (!fair || !fun) return res.status(400).json({ error: "Send fair and fun ratings from 1 to 5." });
+  const record = {
+    stage: s.stage,
+    room: s.room?.title,
+    puzzleType: s.puzzle?.type,
+    difficulty: s.settings?.difficulty,
+    evaluation: s.evaluation ? { pass: s.evaluation.pass, scores: s.evaluation.scores, visual: s.evaluation.visual?.pass } : null,
+    ratings: { fair, fun },
+    outcome: req.body.outcome === "escaped" ? "escaped" : "failed",
+    hintsUsed: Number(req.body.hints) || 0,
+    wrongAnswers: s.wrong.length,
+    seconds: Number(req.body.seconds) || 0,
+    at: new Date().toISOString(),
+  };
+  save("rating", record);
+  res.json({ ok: true });
+});
 app.listen(PORT, () => {
   console.log(`AI server running at http://localhost:${PORT}  (model: ${MODEL})`);
   if (!API_KEY) console.warn("Warning: GEMINI_API_KEY is not set in backend/.env");
