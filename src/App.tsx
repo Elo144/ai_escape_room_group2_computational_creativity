@@ -2,7 +2,7 @@ import { FormEvent, ReactNode, useEffect, useState } from "react";
 import StartScreen from "./StartScreen";
 // FormEvent doesn't exist in the react folder?
 
-type Screen = "start" | "landing" | "configure" | "game";
+type Screen = "start" | "landing" | "configure" | "game" | "results";
 type Modal = "how" | "settings" | null;
 type Feedback = "idle" | "correct" | "incorrect";
 type Result = "escaped" | "failed" | null;
@@ -950,45 +950,72 @@ function InventoryItem({ symbol, title }: { symbol: string; title: string }) {
 
 function ResultsScreen({
   result,
+  stage = 1,
   elapsedSeconds,
   hintsUsed,
   wrongAttempts,
+  curePartsFound,
   onPlayAgain,
   onChangeSettings,
+  onBack,
   nextHref,
 }: {
   result: Exclude<Result, null>;
+  stage?: number;
   elapsedSeconds: number;
   hintsUsed: number;
   wrongAttempts: number;
+  curePartsFound?: number;
   onPlayAgain: () => void;
   onChangeSettings: () => void;
+  onBack?: () => void;
   nextHref: string;
 }) {
-    useEffect(() => {
-    if (result === "escaped") unlockStage(4);
-  }, [result]);
+  useEffect(() => {
+    if (result === "escaped" && stage === 1) unlockStage(4);
+  }, [result, stage]);
+  const antarctica = stage === 4;
   const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
   const seconds = String(elapsedSeconds % 60).padStart(2, "0");
   const rating =
     result === "escaped"
       ? Math.max(1, 5 - Math.min(2, hintsUsed) - Math.min(2, wrongAttempts))
       : Math.max(1, 3 - Math.min(1, hintsUsed) - Math.min(1, wrongAttempts));
+  const attemptsText =
+    wrongAttempts === 0
+      ? "trusting the recovered evidence"
+      : `surviving ${wrongAttempts} failed ${wrongAttempts === 1 ? "attempt" : "attempts"}`;
+  const helpText =
+    hintsUsed > 0
+      ? `The Field Guide helped ${hintsUsed} ${hintsUsed === 1 ? "time" : "times"}, but the final choice was yours.`
+      : "You refused AI guidance and decoded the report alone.";
+  const rejectedText =
+    wrongAttempts > 0
+      ? `The system recorded ${wrongAttempts} rejected ${wrongAttempts === 1 ? "code" : "codes"}.`
+      : "You studied the evidence but never committed to a code.";
   const summary =
     result === "escaped"
-      ? `You escaped through B-07 after ${wrongAttempts === 0 ? "trusting the recovered evidence" : `surviving ${wrongAttempts} failed ${wrongAttempts === 1 ? "attempt" : "attempts"}`}. ${hintsUsed > 0 ? `The Field Guide helped ${hintsUsed} ${hintsUsed === 1 ? "time" : "times"}, but the final choice was yours.` : "You refused AI guidance and decoded the report alone."} Your preserved flare may change what waits beyond the vault.`
-      : `The annex breached before you could restore B-07. ${wrongAttempts > 0 ? `The system recorded ${wrongAttempts} rejected ${wrongAttempts === 1 ? "code" : "codes"}.` : "You studied the evidence but never committed to a code."} ${hintsUsed > 0 ? "You consulted the Field Guide, but time closed the route." : "You kept the Field Guide silent."} The maintenance key and flare remain your best chance on another run.`;
+      ? antarctica
+        ? `You restored power and escaped Vostok Deep Lab after ${attemptsText}. ${helpText}`
+        : `You escaped through B-07 after ${attemptsText}. ${helpText} Your preserved flare may change what waits beyond the vault.`
+      : antarctica
+        ? `The timer ran out at Vostok Deep Lab before the exit opened. ${rejectedText} The whiteout closes in behind you.`
+        : `The annex breached before you could restore B-07. ${rejectedText} ${hintsUsed > 0 ? "You consulted the Field Guide, but time closed the route." : "You kept the Field Guide silent."} The maintenance key and flare remain your best chance on another run.`;
 
   return (
     <section className={`results-screen ${result}`} role="dialog" aria-modal="true" aria-label="Mission results">
       <div className="results-grid">
         <div className="results-status">
-          <span className="kicker">Expedition 01 / Final report</span>
+          <span className="kicker">Expedition 0{antarctica ? 2 : 1} / Final report</span>
           <div className="result-mark">
             <Icon name={result === "escaped" ? "check" : "warning"} size={34} />
           </div>
           <h1>{result === "escaped" ? "ESCAPED" : "FAILED"}</h1>
-          <p>{result === "escaped" ? "ACCESS ROUTE B-07 SECURED" : "FACILITY CONTAINMENT BREACHED"}</p>
+          <p>
+            {result === "escaped"
+              ? antarctica ? "EXIT ROUTE SECURED" : "ACCESS ROUTE B-07 SECURED"
+              : "FACILITY CONTAINMENT BREACHED"}
+          </p>
         </div>
         <div className="results-report">
           <div className="results-report-head">
@@ -1000,8 +1027,10 @@ function ResultsScreen({
           </div>
           <div className="result-stats">
             <div><span>Time taken</span><strong>{minutes}:{seconds}</strong></div>
+            <div><span>Puzzles solved</span><strong>{result === "escaped" ? 1 : 0} / 1</strong></div>
             <div><span>Hints used</span><strong>{hintsUsed}</strong></div>
             <div><span>Wrong attempts</span><strong>{wrongAttempts}</strong></div>
+            {curePartsFound !== undefined && <div><span>Cure parts</span><strong>{curePartsFound} / 2</strong></div>}
           </div>
           <div className="ending-summary">
             <span>AI-WRITTEN ENDING</span>
@@ -1021,7 +1050,8 @@ function ResultsScreen({
           <div className="result-actions">
             <button className="primary-button" onClick={onPlayAgain}>Play again <Icon name="arrow" /></button>
             <button className="secondary-button" onClick={onChangeSettings}>Change settings <Icon name="gear" /></button>
-              {result === "escaped" && (
+            {onBack && <button className="secondary-button" onClick={onBack}>Back to archive <Icon name="map" /></button>}
+            {result === "escaped" && !antarctica && (
               <a className="primary-button" href={nextHref}>
                 Next stage <Icon name="arrow" />
               </a>
@@ -1111,8 +1141,47 @@ function SettingRow({
   );
 }
 
+type RunStats = {
+  outcome: "escaped" | "failed";
+  stage: number;
+  seconds: number;
+  hints: number;
+  wrong: number;
+  parts: number;
+  difficulty: string;
+  time: string;
+  chaos: string;
+  mood: string;
+};
+
+// The 3D game sends its results in the page address (KAN-53)
+function readRunStats(): RunStats | null {
+  const p = new URLSearchParams(window.location.search);
+  if (p.get("results") !== "1") return null;
+  const num = (k: string) => Math.max(0, Number(p.get(k)) || 0);
+  return {
+    outcome: p.get("outcome") === "escaped" ? "escaped" : "failed",
+    stage: num("stage") === 4 ? 4 : 1,
+    seconds: num("seconds"),
+    hints: num("hints"),
+    wrong: num("wrong"),
+    parts: Math.min(2, num("parts")),
+    difficulty: p.get("difficulty") || "Medium",
+    time: p.get("time") || "25",
+    chaos: p.get("chaos") || "Medium",
+    mood: p.get("mood") || "Tense",
+  };
+}
+
+function roomLink(r: RunStats, stage: number) {
+  return `/room.html?stage=${stage}&difficulty=${encodeURIComponent(r.difficulty)}&time=${encodeURIComponent(r.time)}&chaos=${encodeURIComponent(r.chaos)}&mood=${encodeURIComponent(r.mood)}`;
+}
+
+
+
 export default function App() {
-    const [screen, setScreen] = useState<Screen>(() => (startAlreadySeen() ? "landing" : "start"));
+  const [run] = useState<RunStats | null>(readRunStats);
+  const [screen, setScreen] = useState<Screen>(() => (run ? "results" : startAlreadySeen() ? "landing" : "start"));
   const [modal, setModal] = useState<Modal>(null);
     const [settings, setSettings] = useState({ difficulty: "Medium", time: "25", chaos: "Medium", mood: "Tense" });
   const [gameRun, setGameRun] = useState(0);
@@ -1132,6 +1201,20 @@ export default function App() {
             setScreen("landing");
             window.setTimeout(() => document.getElementById("campaign")?.scrollIntoView({ behavior: "smooth" }), 150);
           }}
+        />
+      )}
+            {screen === "results" && run && (
+        <ResultsScreen
+          result={run.outcome}
+          stage={run.stage}
+          elapsedSeconds={run.seconds}
+          hintsUsed={run.hints}
+          wrongAttempts={run.wrong}
+          curePartsFound={run.parts}
+          onPlayAgain={() => { window.location.href = roomLink(run, run.stage); }}
+          onChangeSettings={() => { window.history.replaceState(null, "", "/"); setStage(run.stage); setScreen("configure"); }}
+          onBack={() => { window.history.replaceState(null, "", "/"); markStartSeen(); setScreen("landing"); }}
+          nextHref={roomLink(run, 4)}
         />
       )}
       {screen === "landing" && <Landing onStart={(n) => { setStage(n); setScreen("configure"); }} onModal={setModal} />}
