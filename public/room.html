@@ -71,6 +71,7 @@
   .slot{width:44px;height:44px;display:grid;place-items:center;border:1px dashed var(--void-500);border-radius:2px;font-family:var(--font-mono);font-weight:700;color:var(--toxic-500);background:var(--void-900)}
   .slot.full{border-style:solid;border-color:var(--toxic-500)}
   .slot.full{width:auto;padding:0 10px;font-size:12px;font-family:var(--font-ui)}
+    .slot.cure{border-color:var(--hazard-400);color:var(--hazard-400)}
     .rate{margin-top:14px;padding-top:12px;border-top:1px solid var(--void-600);display:grid;gap:8px}
   .rate-row{display:flex;align-items:center;gap:10px;font-size:14px}
   .rate-row > span:first-child{width:54px}
@@ -85,7 +86,7 @@
 
 <div class="bar top hidden" id="hudTop">
   <span class="label" id="stageLabel">Objective</span><span id="objective"></span>
-  <span class="label">Cure</span><span class="pip" id="pip"></span>
+    <span class="label">Cure parts</span><span class="pip" id="pip1" title="Brazil"></span><span class="pip" id="pip2" title="Antarctica"></span>
   <span id="timer">--:--</span>
 </div>
 <div class="bar bottom hidden" id="hudBottom">
@@ -425,15 +426,22 @@ $('objectList').addEventListener('change', e => { const g = interactive[+e.targe
 /* ---------- Game: talks to the AI server (backend/server.js) through /api ---------- */
 let game = null, secondsLeft = Infinity, timerId = null, hintLevel = 0, wrong = 0, startTime = 0, chaosShown = false, totalSeconds = Infinity;
 const gm = t => { $('gmText').textContent = t; };
+let baseObjective = ''; const seen = new Set();
+function renderTracker() { $('objective').textContent = `${baseObjective} · Objects checked ${seen.size}/${SLOTS.length}`; }
 /* ---------- Inventory (stages that define start / finds in LOOKS) ---------- */
 const INV_SLOTS = 6; let inventory = [];
+const CURE_PART = { 1: 'Cure part: Fungal enzyme', 4: 'Cure part: Cold stabiliser' };
 function renderInventory() {
-  $('invSlots').innerHTML = Array.from({ length: INV_SLOTS }, (_, i) => inventory[i]
-    ? `<div class="slot full" title="${inventory[i]}">${inventory[i]}</div>`
+  const total = Math.max(INV_SLOTS, inventory.length);
+  $('invSlots').innerHTML = Array.from({ length: total }, (_, i) => inventory[i]
+    ? `<div class="slot full ${inventory[i].startsWith('Cure part') ? 'cure' : ''}" title="${inventory[i]}">${inventory[i]}</div>`
     : `<div class="slot" title="Empty"></div>`).join('');
+  $('pip1').classList.toggle('on', inventory.includes(CURE_PART[1]));
+  $('pip2').classList.toggle('on', inventory.includes(CURE_PART[4]));
 }
 function addItem(name) {
-  if (!name || inventory.includes(name) || inventory.length >= INV_SLOTS) return;
+  if (!name || inventory.includes(name)) return;
+  if (inventory.length >= INV_SLOTS && !name.startsWith('Cure part')) return;
   inventory.push(name); renderInventory();
 }
 async function api(path, body) {
@@ -461,15 +469,17 @@ $('generateBtn').addEventListener('click', () => generate({ stage: +$('stage').v
 function startGame(data, settings) {
   game = data; playing = true; startTime = Date.now();
     const look = LOOKS[data.stage.stage];
-  inventory = [...(look.start || [])]; renderInventory();
-  if (look.start || look.finds) $('inventory').classList.remove('hidden');
-  const r = data.room;
+    let cureParts = [];
+  try { if (data.stage.stage > 1) cureParts = JSON.parse(localStorage.getItem('cureParts') || '[]'); } catch (e) { /* storage unavailable */ }
+  inventory = [...(look.start || []), ...cureParts]; renderInventory();
+  $('inventory').classList.remove('hidden');
+   const r = data.room;
   // put the AI's objects onto the object slots
   (r.objects || []).slice(0, SLOTS.length).forEach((o, i) => { SLOTS[i].userData.name = o.name; SLOTS[i].userData.description = o.description; });
   const first = r.objects?.[0]; if (first) drawBoard(first.name, first.description);
   $('objectList').innerHTML = '<option value="">Objects in this room…</option>' + interactive.map((g, i) => `<option value="${i}">${g.userData.name}</option>`).join('');
   $('stageLabel').textContent = `${data.stage.place} · Objective`;
-  $('objective').textContent = r.objective;
+  baseObjective = r.objective; seen.clear(); renderTracker();
   gm(r.story_intro);
   if (settings.chaos === 'High') { alarm.intensity = 18; scene.fog.density *= 1.4; bloom.strength = 0.75; }
   $('startOverlay').classList.add('hidden'); $('hudTop').classList.remove('hidden'); $('hudBottom').classList.remove('hidden');
@@ -497,6 +507,7 @@ async function reactToObject(u) {
 function inspect(g) {
   const u = g.userData;
     if (!u.isPuzzle) {
+          seen.add(u.name); renderTracker();
     gm(`${u.name}: ${u.description || 'Nothing useful here.'}`);
     if (g === board) drawBoard(u.name, u.description || '');
     const found = LOOKS[game.stage.stage].finds?.[SLOTS.indexOf(g)];
@@ -520,7 +531,7 @@ async function check() {
   $('pzCheck').disabled = true;
   try {
     const r = await api('check', { id: game.id, answer });
-    if (r.correct) { $('pip').classList.add('on'); $('feedback').className = 'ok'; $('feedback').textContent = 'Correct! The cabinet unlocks.'; setTimeout(() => endGame(true), 900); }
+    if (r.correct) { addItem(CURE_PART[game.stage.stage]); $('feedback').className = 'ok'; $('feedback').textContent = 'Correct! The cabinet unlocks.'; setTimeout(() => endGame(true), 900); }
     else { wrong = r.wrongAttempts; $('feedback').className = 'bad'; $('feedback').textContent = "That's not it. Try again."; if (wrong >= 2 && !chaosShown) chaosEvent(); }
   } catch (err) { $('feedback').className = 'err'; $('feedback').textContent = err.message; }
   $('pzCheck').disabled = false;
@@ -568,6 +579,7 @@ function endGame(won) {
   $('endStats').textContent = `Time ${Math.floor(s / 60)}m ${s % 60}s · Wrong answers ${wrong} · Hints used ${hintLevel}`;
     lastRun = { outcome: won ? 'escaped' : 'failed', seconds: s };
     if (won) {
+          try { localStorage.setItem('cureParts', JSON.stringify(inventory.filter(n => n.startsWith('Cure part')))); } catch (e) { /* storage unavailable */ }
     const next = game.stage.stage === 1 ? 4 : 0; // KAN-130: Brazil, then Antarctica (last room)
     try { localStorage.setItem('unlockedStage', String(Math.min(4, Math.max(+localStorage.getItem('unlockedStage') || 1, next)))); } catch (e) {}
         if (next) {
