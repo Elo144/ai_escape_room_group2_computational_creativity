@@ -9,34 +9,18 @@ type Result = "escaped" | "failed" | null;
 
 const stages = [
   {
+    stage: 1,
     number: "STAGE 1",
     location: "Brazil",
     name: "Verdant Protocol",
-    status: "UNLOCKED",
     detail: "Start here · Amazonas Research Annex",
     image: "/stage-brazil.jpg",
   },
   {
+    stage: 4,
     number: "STAGE 2",
-    location: "New York, USA",
-    name: "The Silent Grid",
-    status: "LOCKED",
-    detail: "Manhattan Quarantine Zone",
-    image: "/stage-new-york.jpg",
-  },
-  {
-    number: "STAGE 3",
-    location: "Europe",
-    name: "Last Broadcast",
-    status: "LOCKED",
-    detail: "Alpine Relay Station",
-    image: "/stage-europe.jpg",
-  },
-  {
-    number: "STAGE 4",
     location: "Antarctica",
     name: "Whiteout",
-    status: "LOCKED",
     detail: "Vostok Deep Lab",
     image: "/stage-antarctica.jpg",
   },
@@ -227,7 +211,7 @@ function Landing({
             <strong>Solo campaign</strong>
           </div>
           <div>
-            <span>04</span>
+            <span>02</span>
             <p>Global zones</p>
             <strong>One way out</strong>
           </div>
@@ -248,32 +232,35 @@ function Landing({
           <p>Complete each zone to reveal the origin of the outbreak.</p>
         </div>
         <div className="stage-grid">
-          {stages.map((stage, index) => (
-            <button
-              className={`stage-card ${index < unlocked ? "unlocked" : ""}`}
-              key={stage.location}
-              onClick={index < unlocked ? () => onStart(index + 1) : undefined}
-              disabled={index >= unlocked}
-            >
-              <div className="stage-top">
-                <span>{stage.number}</span>
-                <span className="stage-state">
-                  {index < unlocked ? <span className="pulse-dot" /> : <Icon name="lock" size={14} />}
-                  {index < unlocked ? "UNLOCKED" : "LOCKED"}
-                </span>
-              </div>
-              <div className="stage-image">
-                <img src={stage.image} alt={`${stage.location} campaign environment`} />
-              </div>
-              <div className="stage-content">
-                <Icon name="map" size={22} />
-                <p>{stage.location}</p>
-                <strong>{stage.name}</strong>
-                <small>{stage.detail}</small>
-              </div>
-              <div className="stage-line" />
-            </button>
-          ))}
+                    {stages.map((stage) => {
+            const open = stage.stage <= unlocked;
+            return (
+              <button
+                className={`stage-card ${open ? "unlocked" : ""}`}
+                key={stage.location}
+                onClick={open ? () => onStart(stage.stage) : undefined}
+                disabled={!open}
+              >
+                <div className="stage-top">
+                  <span>{stage.number}</span>
+                  <span className="stage-state">
+                    {open ? <span className="pulse-dot" /> : <Icon name="lock" size={14} />}
+                    {open ? "UNLOCKED" : "LOCKED"}
+                  </span>
+                </div>
+                <div className="stage-image">
+                  <img src={stage.image} alt={`${stage.location} campaign environment`} />
+                </div>
+                <div className="stage-content">
+                  <Icon name="map" size={22} />
+                  <p>{stage.location}</p>
+                  <strong>{stage.name}</strong>
+                  <small>{stage.detail}</small>
+                </div>
+                <div className="stage-line" />
+              </button>
+            );
+          })}
         </div>
       </section>
       
@@ -314,7 +301,7 @@ function Landing({
       </nav>
       <section className="config-shell">
         <div className="config-intro">
-                    <span className="kicker">Expedition 0{stage} / {stages[stage - 1].location}</span>
+              <span className="kicker">Expedition 0{stages.findIndex((s) => s.stage === stage) + 1} / {stages.find((s) => s.stage === stage)?.location}</span>
           <h1>PREPARE TO <em>SURVIVE</em></h1>
           <p>
             Calibrate the simulation. Every choice changes the station, the infected, and what the system remembers
@@ -933,7 +920,7 @@ const moodTone: Record<string, { intro: string; denied: string }> = {
           wrongAttempts={wrongAttempts}
           onPlayAgain={onPlayAgain}
           onChangeSettings={onChangeSettings}
-          nextHref={`/room.html?stage=2&difficulty=${encodeURIComponent(difficulty)}&time=${encodeURIComponent(duration)}&chaos=${encodeURIComponent(chaos)}&mood=${encodeURIComponent(mood)}`}
+          nextHref={`/room.html?stage=4&difficulty=${encodeURIComponent(difficulty)}&time=${encodeURIComponent(duration)}&chaos=${encodeURIComponent(chaos)}&mood=${encodeURIComponent(mood)}`}
         />
       )}
     </main>
@@ -979,7 +966,7 @@ function ResultsScreen({
   nextHref: string;
 }) {
     useEffect(() => {
-    if (result === "escaped") unlockStage(2);
+    if (result === "escaped") unlockStage(4);
   }, [result]);
   const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
   const seconds = String(elapsedSeconds % 60).padStart(2, "0");
