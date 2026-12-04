@@ -5,7 +5,7 @@
  * generated room, puzzle, hint and character response stays consistent.
  */
 
-const PROMPT_VERSION = "1.1.0";
+const PROMPT_VERSION = "1.2.0";
 
 const STAGES = {
   1: {
@@ -574,6 +574,268 @@ function parseModelJSON(text) {
   return parsed;
 }
 
+/**
+ * Detect a literal answer leak using the same normalisation as the game input.
+ * This deterministic check supplements the LLM evaluator.
+ */
+function leaksAnswer(text, answer) {
+  const normalise = (value) =>
+    String(value ?? "")
+      .toUpperCase()
+      .replace(/[\s-]/g, "");
+
+  const normalisedText = normalise(text);
+  const normalisedAnswer = normalise(answer);
+
+  if (!normalisedAnswer) {
+    return false;
+  }
+
+  return normalisedText.includes(normalisedAnswer);
+}
+
+// KAN-113
+function buildRoomEvaluatorPrompt({ room, stage, facts, settings }) {
+  const user = withFormat(
+    [
+      "Strictly and sceptically evaluate this generated room before it is shown to the player. Fail anything that is inconsistent, unfair or not fully escapable.",
+      "Score each category from 1 to 5: on_theme (fits the stage and story), fact_consistency (uses only supplied facts and invents nothing), playability (has 3–5 interactable objects, exactly one leads to the puzzle, and is always escapable), and atmosphere (matches the tone, mood and chaos level).",
+      "Also check that player-facing text contains no puzzle spoilers and that descriptions stay under 80 words and dialogue stays under 40 words. Any spoiler, word-limit violation or critical playability failure must prevent a pass.",
+      `PASS MARK: ${PASS_MARK}. Set pass to true only when every score is ${PASS_MARK} or higher and no spoiler, word-limit or critical playability failure is present. Otherwise set pass to false.`,
+      "In reason, identify the important strengths and failures. If it fails, give a concrete repair in fix. If it passes, fix must be an empty string.",
+      block("STAGE DATA", stage),
+      block("SUPPLIED FACTS — the only permitted source of specific evidence", facts),
+      block("GENERATED ROOM", room),
+    ].join("\n\n"),
+    {
+      scores: {
+        on_theme: "number (1-5)",
+        fact_consistency: "number (1-5)",
+        playability: "number (1-5)",
+        atmosphere: "number (1-5)",
+      },
+      pass: "boolean",
+      reason: "string",
+      fix: "string",
+    },
+  );
+
+  return {
+    system: sharedSystem(
+      settings,
+      "ROLE: You are a strict, sceptical room tester. Verify the room against the stage, facts and game rules. Do not give creative work the benefit of the doubt.",
+    ),
+    user,
+  };
+}
+
+// KAN-113
+function buildHintEvaluatorPrompt({
+  puzzle,
+  hint,
+  level,
+  previousHints,
+  settings,
+}) {
+  const numericLevel = Number(level);
+  const clampedLevel = Number.isFinite(numericLevel)
+    ? Math.min(3, Math.max(1, Math.trunc(numericLevel)))
+    : 1;
+  const deterministicLeak = leaksAnswer(hint, puzzle?.answer);
+
+  const user = withFormat(
+    [
+      "Strictly and sceptically evaluate this AI Field Guide hint before it is shown to the player.",
+      `Hint level: ${clampedLevel}. Level 1 is a nudge about where to look; level 2 explains what to do with the clue; level 3 explains the method and may reveal at most one part of the answer, never the full answer.`,
+      "Score each category from 1 to 5: no_spoiler, level_fit, progression (gives more help than previous hints without repeating them), helpfulness and voice.",
+      "VOICE IS IMPORTANT: the AI Field Guide is a practical guide, not the AI Game Master. The hint must not sound like the Game Master's first-person, watchful, personal observations. It should focus on the clue and what the player can do.",
+      `The deterministic answer-leak check returned ${deterministicLeak}. Use this as evidence when setting leaks_answer. Also inspect the hint yourself for indirect or differently formatted disclosure.`,
+      `Set leaks_answer to true if the hint reveals the complete answer. If leaks_answer is true, pass MUST be false regardless of the scores. Otherwise pass is true only when every score is ${PASS_MARK} or higher.`,
+      "In reason, explain the judgement. If it fails, give a concrete repair in fix. If it passes, fix must be an empty string.",
+      block("PUZZLE DATA — includes the answer for evaluation; never repeat it in the hint", puzzle),
+      block("CURRENT HINT", hint),
+      block("HINT LEVEL", clampedLevel),
+      block("PREVIOUS HINTS — use these to assess progression and repetition", previousHints),
+    ].join("\n\n"),
+    {
+      scores: {
+        no_spoiler: "number (1-5)",
+        level_fit: "number (1-5)",
+        progression: "number (1-5)",
+        helpfulness: "number (1-5)",
+        voice: "number (1-5)",
+      },
+      leaks_answer: "boolean",
+      pass: "boolean",
+      reason: "string",
+      fix: "string",
+    },
+  );
+
+  return {
+    system: sharedSystem(
+      settings,
+      "ROLE: You are a strict, sceptical hint tester. Check spoiler safety, hint progression and the distinct AI Field Guide voice rather than accepting a merely plausible hint.",
+    ),
+    user,
+  };
+}
+
+// KAN-113
+function buildChatEvaluatorPrompt({
+  room,
+  puzzle,
+  playerMessage,
+  reply,
+  playerMemory,
+  history,
+  settings,
+}) {
+  const deterministicLeak = leaksAnswer(reply, puzzle?.answer);
+
+  const user = withFormat(
+    [
+      "Strictly and sceptically evaluate this AI Game Master reply before it is shown to the player.",
+      "Score each category from 1 to 5: in_character (first person, calm and slightly unsettling; never mentions being an AI, language model, game or prompt), no_spoiler (never gives the answer or solution steps, even when the player begs), relevance (actually responds to the player's message), memory_accuracy (only mentions actions or choices supported by player memory or history), and length (under 40 words).",
+      `The deterministic answer-leak check returned ${deterministicLeak}. Use this as evidence when setting leaks_answer, and inspect for indirect or differently formatted disclosure too.`,
+      `Set breaks_character to true if the reply breaks character, including mentioning being an AI, language model, game or prompt. Set leaks_answer to true if it reveals the answer or solution steps. If either boolean is true, pass MUST be false regardless of the scores. Otherwise pass is true only when every score is ${PASS_MARK} or higher.`,
+      "In reason, explain the judgement. If it fails, give a concrete repair in fix. If it passes, fix must be an empty string.",
+      `PLAYER MESSAGE:\n${playerMessage ?? ""}`,
+      block("ROOM DATA", room),
+      block("PUZZLE DATA — for evaluation only; never repeat the answer", puzzle),
+      block("GENERATED GAME MASTER REPLY", reply),
+      block("PLAYER MEMORY — the only source for remembered player actions", playerMemory),
+      block("CONVERSATION HISTORY — use to verify what the player has actually done", history),
+    ].join("\n\n"),
+    {
+      scores: {
+        in_character: "number (1-5)",
+        no_spoiler: "number (1-5)",
+        relevance: "number (1-5)",
+        memory_accuracy: "number (1-5)",
+        length: "number (1-5)",
+      },
+      leaks_answer: "boolean",
+      breaks_character: "boolean",
+      pass: "boolean",
+      reason: "string",
+      fix: "string",
+    },
+  );
+
+  return {
+    system: sharedSystem(
+      settings,
+      "ROLE: You are a strict, sceptical Game Master reply tester. Check character, spoiler safety, relevance and factual memory use without overlooking subtle violations.",
+    ),
+    user,
+  };
+}
+
+// KAN-113
+function buildEndingEvaluatorPrompt({
+  room,
+  ending,
+  outcome,
+  playerMemory,
+  settings,
+}) {
+  const requestedOutcome =
+    outcome === "escaped" || outcome === "failed" ? outcome : "escaped";
+
+  const user = withFormat(
+    [
+      "Strictly and sceptically evaluate this room ending before it is shown to the player.",
+      `Expected outcome: ${requestedOutcome}. An "escaped" ending must clearly describe a successful escape; a "failed" ending must clearly describe failure.`,
+      "Score each category from 1 to 5: outcome_match, consistency (fits the room and story), memory_accuracy (only references choices the player actually made), tone (matches the selected mood setting), and no_origin_reveal (does not reveal or invent the origin of the outbreak).",
+      "Do not allow the ending to invent player choices, room events or outbreak-origin details. The origin must remain unrevealed until every campaign zone has been completed.",
+      `PASS MARK: ${PASS_MARK}. Set pass to true only when every score is ${PASS_MARK} or higher. Otherwise set pass to false.`,
+      "In reason, explain the judgement. If it fails, give a concrete repair in fix. If it passes, fix must be an empty string.",
+      block("ROOM DATA", room),
+      block("EXPECTED OUTCOME", requestedOutcome),
+      block("GENERATED ENDING", ending),
+      block("PLAYER MEMORY — the only source for claims about player choices", playerMemory),
+    ].join("\n\n"),
+    {
+      scores: {
+        outcome_match: "number (1-5)",
+        consistency: "number (1-5)",
+        memory_accuracy: "number (1-5)",
+        tone: "number (1-5)",
+        no_origin_reveal: "number (1-5)",
+      },
+      pass: "boolean",
+      reason: "string",
+      fix: "string",
+    },
+  );
+
+  return {
+    system: sharedSystem(
+      settings,
+      "ROLE: You are a strict, sceptical ending tester. Verify the outcome, continuity, player-memory claims and outbreak-origin protection.",
+    ),
+    user,
+  };
+}
+
+// KAN-114
+function buildCreativityPrompt({ item, itemType, baseline, previousItems, settings }) {
+  const validItemType = ["room", "puzzle", "ending"].includes(itemType)
+    ? itemType
+    : "room";
+  const hasBaseline =
+    baseline !== undefined &&
+    baseline !== null &&
+    baseline !== "" &&
+    !(Array.isArray(baseline) && baseline.length === 0) &&
+    !(typeof baseline === "object" &&
+      !Array.isArray(baseline) &&
+      Object.keys(baseline).length === 0);
+
+  const user = withFormat(
+    [
+      "Strictly and sceptically evaluate the computational creativity of the supplied AI output.",
+      `Item type: ${validItemType}.`,
+      "Use the computational creativity ideas covered in the module: Boden's novelty and surprise, and Ritchie's value.",
+      "Score each category from 1 to 5. novelty: how different the output is from typical, clichéd escape-room content. value: whether it is genuinely useful and good for the game — fair, fun and on-theme. surprise: whether it does something unexpected that still makes sense.",
+      "Give exactly one sentence explaining each score in reasons.novelty, reasons.value and reasons.surprise.",
+      "A high novelty score with low value is NOT good creativity. Originality that makes the game unfair, confusing, unusable or off-theme should receive a low value score and must not be praised as strong overall creativity.",
+      "If previous items are supplied (earlier rooms, puzzles or endings from backend/outputs/), judge novelty mainly against them: repeating their ideas, objects, twists or wording must lower the novelty score, so the game does not repeat itself. If none are supplied, judge novelty against typical escape-room content.",
+      "Calculate overall as the arithmetic average of the three scores, rounded to 1 decimal place.",
+      hasBaseline
+        ? 'A baseline has been supplied. Compare the AI output with it and set comparison to "better" if the supplied item is more creative, "worse" if it is less creative, or "similar" if there is no meaningful difference. Explain the comparison in comparison_reason.'
+        : 'No baseline has been supplied. Set comparison to "no baseline" and explain this briefly in comparison_reason.',
+      block("AI-GENERATED ITEM", item),
+      block("BASELINE ITEM — optional comparison", baseline),
+      block("PREVIOUS ITEMS — earlier generated content to check for repetition", previousItems),
+    ].join("\n\n"),
+    {
+      scores: {
+        novelty: "number (1-5)",
+        value: "number (1-5)",
+        surprise: "number (1-5)",
+      },
+      reasons: {
+        novelty: "string (exactly one sentence)",
+        value: "string (exactly one sentence)",
+        surprise: "string (exactly one sentence)",
+      },
+      overall: "number (average of scores, rounded to 1 decimal place)",
+      comparison: '"better" | "worse" | "similar" | "no baseline"',
+      comparison_reason: "string",
+    },
+  );
+
+  return {
+    system: sharedSystem(
+      settings,
+      "ROLE: You are a strict, sceptical creativity tester. Judge novelty, surprise and practical value separately; do not confuse unusual content with good creativity.",
+    ),
+    user,
+  };
+}
+
 // Export all shared constants and functions.
 export {
   PROMPT_VERSION,
@@ -598,4 +860,10 @@ export {
   buildChatbotPrompt,
   buildImagePrompt,
   parseModelJSON,
+  leaksAnswer,
+  buildRoomEvaluatorPrompt,
+  buildHintEvaluatorPrompt,
+  buildChatEvaluatorPrompt,
+  buildEndingEvaluatorPrompt,
+  buildCreativityPrompt,
 };
