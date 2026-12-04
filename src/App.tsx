@@ -374,18 +374,19 @@ function Landing({
               <span>Estimated survival odds</span>
               <strong>{difficulty === "Hard" || chaos === "High" ? "32%" : difficulty === "Easy" ? "78%" : "61%"}</strong>
             </div>
-                          {stage === 1 && (
-              <button className="primary-button" onClick={() => onBegin(difficulty, time, chaos, mood)}>
-                Enter the facility <Icon name="arrow" />
-              </button>
-            )}
-            {/* KAN-85 / KAN-82: AI-generated 3D room (public/room.html, needs the AI server running) */}
+                                {/* KAN-128: 3D is the main game; the 2D version is a demo */}
             <a
-              className="nav-button"
-                        href={`/room.html?stage=${stage}&difficulty=${encodeURIComponent(difficulty)}&time=${encodeURIComponent(time)}&chaos=${encodeURIComponent(chaos)}&mood=${encodeURIComponent(mood)}`}
+              className="primary-button"
+              href={`/room.html?stage=${stage}&difficulty=${encodeURIComponent(difficulty)}&time=${encodeURIComponent(time)}&chaos=${encodeURIComponent(chaos)}&mood=${encodeURIComponent(mood)}`}
             >
-              Play in 3D (AI) <Icon name="arrow" />
+              Enter the facility <Icon name="arrow" />
             </a>
+            {stage === 1 && (
+              <button className="nav-button" onClick={() => onBegin(difficulty, time, chaos, mood)}>
+                Play 2D demo
+              </button>
+            )}      
+              
           </div>
         </div>
       </section>
@@ -1046,7 +1047,7 @@ function ResultsScreen({
 }
 
 const howSteps = [
-  { title: "Pick your stage", text: "Choose an unlocked stage and set difficulty, time, chaos and mood. Then press Play in 3D or Enter the facility." },
+   { title: "Pick your stage", text: "Choose an unlocked stage and set difficulty, time, chaos and mood. Then press Enter the facility to play in 3D." },
   { title: "Look around and search", text: "Drag to look around, hover to see names and click objects to inspect them. Items go into your inventory." },
   { title: "Read the clues", text: "Watch your objective and the countdown. Inspected objects hold clues, and the Game Master reacts to what you find." },
   { title: "Crack the code", text: "Open the cure cabinet to read its puzzle, then enter your answer. Wrong guesses are remembered." },
