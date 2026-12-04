@@ -109,7 +109,7 @@
     <h1>OUTBREAK</h1>
     <p class="muted" id="startSub">3D room · AI-generated</p>
     <div class="grid" id="settingsGrid">
-      <label><span class="label">Stage</span><select id="stage"><option value="1">Brazil</option><option value="2" selected>New York</option><option value="3">Europe</option><option value="4">Antarctica</option></select></label>
+      <label><span class="label">Stage</span><select id="stage"><option value="1" selected>Brazil</option><option value="4">Antarctica</option></select></label>
       <label><span class="label">Difficulty</span><select id="difficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></label>
       <label><span class="label">Chaos level</span><select id="chaosLevel"><option>Low</option><option selected>Medium</option><option>High</option></select></label>
       <label><span class="label">Time limit</span><select id="timeLimit"><option value="20">20 min</option><option value="25" selected>25 min</option><option value="30">30 min</option><option value="40">40 min</option><option value="Unlimited">No limit</option></select></label>      <label><span class="label">Mood</span><select id="mood"><option>Tense</option><option>Eerie</option><option>Hopeful</option><option>Dark humour</option></select></label>
@@ -568,9 +568,9 @@ function endGame(won) {
   $('endStats').textContent = `Time ${Math.floor(s / 60)}m ${s % 60}s · Wrong answers ${wrong} · Hints used ${hintLevel}`;
     lastRun = { outcome: won ? 'escaped' : 'failed', seconds: s };
     if (won) {
-    const next = game.stage.stage + 1;
+    const next = game.stage.stage === 1 ? 4 : 0; // KAN-130: Brazil, then Antarctica (last room)
     try { localStorage.setItem('unlockedStage', String(Math.min(4, Math.max(+localStorage.getItem('unlockedStage') || 1, next)))); } catch (e) {}
-    if (next <= 4) {
+        if (next) {
       const s = game.settings;
       $('nextStageBtn').href = `/room.html?stage=${next}&difficulty=${encodeURIComponent(s.difficulty)}&time=${encodeURIComponent(s.timeLimit)}&chaos=${encodeURIComponent(s.chaos)}&mood=${encodeURIComponent(s.mood || 'Tense')}`;
       $('nextStageBtn').classList.remove('hidden');
@@ -603,7 +603,7 @@ $('rateSend').addEventListener('click', async () => {
 });
 
 /* ---------- Start: from the team's settings screen (?difficulty=…) or from this page ---------- */
-const startStage = LOOKS[+params.get('stage')] ? +params.get('stage') : 2;
+const startStage = LOOKS[+params.get('stage')] ? +params.get('stage') : 1;
 $('stage').value = String(startStage); applyLook(LOOKS[startStage]);
 if (params.has('difficulty')) {
   $('settingsGrid').classList.add('hidden'); $('startSub').textContent = `${LOOKS[startStage].name} · entering the facility`;
