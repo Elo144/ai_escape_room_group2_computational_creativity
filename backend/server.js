@@ -13,7 +13,7 @@ import path from "path";
 import crypto from "crypto";
 import { fileURLToPath } from "url";
 import { checkCluesVisible } from "./visualChecks.js"; // KAN-120 visual check
-import { STAGE_CONTENT } from "./stageContent.js";
+import { pickVariant } from "./stageContent.js";
 import {
   STAGES,
   PUZZLE_TYPES,
@@ -132,10 +132,10 @@ app.post("/api/room", async (req, res) => {
     timeLimit: req.body.timeLimit || "25",
     mood: req.body.mood || "Tense",
   };
-  const stageContent = STAGE_CONTENT[stage] || {};
+  const stageContent = pickVariant(stage, settings.difficulty); // KAN-131: random puzzle variant each run
   const facts = [...(stageContent.facts || []), ...(req.body.facts || [])];
-  const log = { settings, stage: STAGES[stage], steps: [] };
-  console.log(`\nGenerating stage ${stage} (${STAGES[stage].place}) – ${settings.difficulty}/${settings.chaos}/${settings.timeLimit}`);
+  const log = { settings, stage: STAGES[stage], variant: stageContent.variantId, steps: [] };
+  console.log(`\nGenerating stage ${stage} (${STAGES[stage].place}) – ${settings.difficulty}/${settings.chaos}/${settings.timeLimit}${stageContent.variantId ? ` – variant ${stageContent.variantId}` : ""}`);
 
   try {
         setProgress(rid, "The AI is designing the room…");
