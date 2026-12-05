@@ -466,6 +466,94 @@ async function generate(settings) {
 }
 $('generateBtn').addEventListener('click', () => generate({ stage: +$('stage').value, difficulty: $('difficulty').value, chaos: $('chaosLevel').value, timeLimit: $('timeLimit').value, mood: $('mood').value }));
 
+// ---- ambient sound (KAN-129): generated with Web Audio, no files needed ----
+let ambient = null;
+function audioOn() {
+  try { return JSON.parse(localStorage.getItem('settings') || '{}').audio !== false; } catch (e) { return true; }
+}
+function startAmbient(stage) {
+  stopAmbient();
+  if (!audioOn()) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  const ctx = new AC();
+  const master = ctx.createGain();
+  master.gain.value = 0;
+  master.connect(ctx.destination);
+  master.gain.linearRampToValueAtTime(0.4, ctx.currentTime + 3);
+
+  const len = ctx.sampleRate * 4;
+  const brown = ctx.createBuffer(1, len, ctx.sampleRate);
+  const bd = brown.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) {
+    last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+    bd[i] = last * 3.5;
+  }
+  const cold = stage === 4;
+
+  // wind with slow gusts
+  const wind = ctx.createBufferSource();
+  wind.buffer = brown; wind.loop = true;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = cold ? 500 : 260;
+  const windGain = ctx.createGain();
+  windGain.gain.value = cold ? 0.9 : 0.5;
+  const gust = ctx.createOscillator();
+  gust.frequency.value = 0.12;
+  const gustAmt = ctx.createGain();
+  gustAmt.gain.value = cold ? 220 : 90;
+  gust.connect(gustAmt); gustAmt.connect(lp.frequency);
+  wind.connect(lp); lp.connect(windGain); windGain.connect(master);
+  wind.start(); gust.start();
+
+  // low facility drone
+  [110, 164.8].forEach(function (f) {
+    const o = ctx.createOscillator();
+    o.type = 'sine'; o.frequency.value = f;
+    const g = ctx.createGain(); g.gain.value = 0.025;
+    o.connect(g); g.connect(master); o.start();
+  });
+
+  // jungle insects (Brazil only)
+  if (!cold) {
+    const wbuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const wd = wbuf.getChannelData(0);
+    for (let i = 0; i < wd.length; i++) wd[i] = Math.random() * 2 - 1;
+    const bugs = ctx.createBufferSource();
+    bugs.buffer = wbuf; bugs.loop = true;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = 4200; bp.Q.value = 8;
+    const bugGain = ctx.createGain(); bugGain.gain.value = 0.03;
+    const trem = ctx.createOscillator(); trem.frequency.value = 6;
+    const tremAmt = ctx.createGain(); tremAmt.gain.value = 0.03;
+    trem.connect(tremAmt); tremAmt.connect(bugGain.gain);
+    bugs.connect(bp); bp.connect(bugGain); bugGain.connect(master);
+    bugs.start(); trem.start();
+  }
+
+  // browsers sometimes start audio paused until the first click or key press
+  if (ctx.state === 'suspended') {
+    const resume = function () { ctx.resume(); };
+    document.addEventListener('pointerdown', resume, { once: true });
+    document.addEventListener('keydown', resume, { once: true });
+    ctx.resume();
+  }
+  ambient = { ctx: ctx, master: master };
+}
+function stopAmbient() {
+  if (!ambient) return;
+  const a = ambient;
+  ambient = null;
+  try {
+    a.master.gain.cancelScheduledValues(a.ctx.currentTime);
+    a.master.gain.setValueAtTime(a.master.gain.value, a.ctx.currentTime);
+    a.master.gain.linearRampToValueAtTime(0, a.ctx.currentTime + 1);
+    setTimeout(function () { a.ctx.close(); }, 1200);
+  } catch (e) {}
+}
+
 function startGame(data, settings) {
   game = data; playing = true; startTime = Date.now();
     const look = LOOKS[data.stage.stage];
@@ -474,6 +562,7 @@ function startGame(data, settings) {
   inventory = [...(look.start || []), ...cureParts]; renderInventory();
   $('inventory').classList.remove('hidden');
    const r = data.room;
+   startAmbient(game.stage && game.stage.stage);
   // put the AI's objects onto the object slots
   (r.objects || []).slice(0, SLOTS.length).forEach((o, i) => { SLOTS[i].userData.name = o.name; SLOTS[i].userData.description = o.description; });
   const first = r.objects?.[0]; if (first) drawBoard(first.name, first.description);
@@ -570,6 +659,7 @@ function chaosEvent() {
   setTimeout(() => $('chaos').classList.add('hidden'), 8000);
 }
 function endGame(won) {
+  stopAmbient();
   if (!playing) return; playing = false; clearInterval(timerId);
   $('puzzleOverlay').classList.add('hidden');
   $('endCard').className = 'card ' + (won ? 'won' : 'lost');

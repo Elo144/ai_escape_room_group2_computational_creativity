@@ -1,6 +1,7 @@
 import { FormEvent, ReactNode, useEffect, useState } from "react";
 import StartScreen from "./StartScreen";
 import EndingScene from "./EndingScene";
+import { playScene, stopScene } from "./sound";
 // FormEvent doesn't exist in the react folder?
 
 type Screen = "start" | "landing" | "configure" | "game" | "results" | "ending";
@@ -1074,10 +1075,42 @@ const howSteps = [
   { title: "Crack the code", text: "Open the cure cabinet to read its puzzle, then enter your answer. Wrong guesses are remembered." },
   { title: "Ask for help", text: "Chat with the Game Master or open a hint. Each of the three hint levels costs a minute." },
   { title: "Escape before time runs out", text: "Solve the puzzle before the timer hits zero. Escaping unlocks the next stage." },
-];
-        function InfoModal({ type, onClose, onStart }: { type: Exclude<Modal, null>; onClose: () => void; onStart: () => void }) {
-  const [sound, setSound] = useState(true);
-  const [motion, setMotion] = useState(true);
+]; 
+type Settings = { audio: boolean; textScale: "standard" | "large" };
+
+function loadSettings(): Settings {
+  try {
+    const s = JSON.parse(localStorage.getItem("settings") || "{}");
+    return { audio: s.audio !== false, textScale: s.textScale === "large" ? "large" : "standard" };
+  } catch {
+    return { audio: true, textScale: "standard" };
+  }
+}
+
+function saveSettings(s: Settings) {
+  try {
+    localStorage.setItem("settings", JSON.stringify(s));
+  } catch {
+    /* ignore */
+  }
+}
+
+function applyTextScale(scale: Settings["textScale"]) {
+  document.documentElement.style.zoom = scale === "large" ? "1.15" : "";
+}
+
+// apply the saved text size as soon as the app loads
+applyTextScale(loadSettings().textScale);
+
+function InfoModal
+        ({ type, onClose, onStart }: { type: Exclude<Modal, null>; onClose: () => void; onStart: () => void }) {
+   const [settings, setSettings] = useState<Settings>(loadSettings);
+  const update = (patch: Partial<Settings>) => {
+    const next = { ...settings, ...patch };
+    setSettings(next);
+    saveSettings(next);
+    applyTextScale(next.textScale);
+  };
 
   return (
     <div className="modal-wrap" role="dialog" aria-modal="true" aria-label={type === "how" ? "How to play" : "Settings"}>
@@ -1103,15 +1136,22 @@ const howSteps = [
             ))}
           </div>
         ) : (
-          <div className="settings-list">
-            <SettingRow icon="sound" label="Atmospheric audio" description="Ambient jungle and facility soundscape" value={sound} onChange={setSound} />
-            <SettingRow icon="gear" label="Interface motion" description="Transitions and environmental effects" value={motion} onChange={setMotion} />
+                   <div className="settings-list">
+            <SettingRow icon="sound" label="Atmospheric audio" description="Ambient jungle and facility soundscape" value={settings.audio} onChange={(v) => update({ audio: v })} />
             <div className="setting-row">
               <Icon name="warning" />
               <div><strong>Text scale</strong><span>Interface readability</span></div>
-              <select aria-label="Text scale"><option>Standard</option><option>Large</option></select>
+              <select
+                aria-label="Text scale"
+                value={settings.textScale}
+                onChange={(e) => update({ textScale: e.target.value as Settings["textScale"] })}
+              >
+                <option value="standard">Standard</option>
+                <option value="large">Large</option>
+              </select>
             </div>
           </div>
+            
         )}
         <button className="primary-button modal-action" onClick={type === "how" ? onStart : onClose}>
           {type === "how" ? "Start your survival" : "Save settings"} <Icon name="arrow" />
@@ -1186,6 +1226,12 @@ function roomLink(r: RunStats, stage: number) {
 export default function App() {
   const [run] = useState<RunStats | null>(readRunStats);
   const [screen, setScreen] = useState<Screen>(() => (run ? "results" : startAlreadySeen() ? "landing" : "start"));
+    useEffect(() => {
+    if (screen === "start") playScene("start");
+    else if (screen === "ending" && run) playScene(run.outcome === "escaped" ? "won" : "lost");
+    else stopScene();
+    return () => stopScene();
+  }, [screen, run]);
   const [modal, setModal] = useState<Modal>(null);
     const [settings, setSettings] = useState({ difficulty: "Medium", time: "25", chaos: "Medium", mood: "Tense" });
   const [gameRun, setGameRun] = useState(0);
