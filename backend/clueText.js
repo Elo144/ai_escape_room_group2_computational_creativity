@@ -1,0 +1,70 @@
+/**
+ * Clue text fix (Gori)
+ *
+ * The room (objects + descriptions) is generated BEFORE the puzzle, so the
+ * puzzle's clues were never written onto the objects. Players clicked the
+ * object and the clue wasn't there, so the code could only be found with hints.
+ *
+ * attachClues() takes the puzzle's `clues` ([{ object, text }]) and adds each
+ * text to the matching object's description, so the player reads it when they
+ * click that object. It also reports any clue that can't be placed, so the
+ * server can reject the puzzle and try again.
+ */
+
+import { leaksAnswer } from "./prompt.js";
+
+// The 3D room shows the room's first 5 objects (see visualChecks.js / room.html).
+const SCENE_SLOTS = 5;
+const KEYPAD = ["sealed cure cabinet", "cure cabinet", "cabinet", "keypad"];
+
+const norm = s => String(s ?? "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+
+// Exact name first, then "one name contains the other" (e.g. "the logbook" vs "Logbook").
+function findObject(objects, name) {
+  const n = norm(name);
+  if (!n) return -1;
+  const exact = objects.findIndex(o => norm(o.name) === n);
+  if (exact !== -1) return exact;
+  return objects.findIndex(o => {
+    const o2 = norm(o.name);
+    return o2 && (o2.includes(n) || n.includes(o2));
+  });
+}
+
+export function attachClues(room, puzzle, { slots = SCENE_SLOTS } = {}) {
+  // Work on a copy so a failed attempt never changes the original room.
+  const objects = (room?.objects || []).map(o => ({ ...o }));
+  const visible = objects.slice(0, slots);
+  const clues = Array.isArray(puzzle?.clues) ? puzzle.clues : [];
+  const problems = [];
+
+  for (const clue of clues) {
+    const text = String(clue?.text ?? "").trim();
+    if (!text) { problems.push(`the clue for "${clue?.object}" has no text`); continue; }
+    if (leaksAnswer(text, puzzle?.answer)) { problems.push(`the clue on "${clue?.object}" gives away the whole answer`); continue; }
+    if (KEYPAD.some(k => norm(clue?.object).includes(k))) continue; // the keypad isn't a clue object
+    const i = findObject(visible, clue?.object);
+    if (i === -1) { problems.push(`"${clue?.object}" is not one of the objects in the room`); continue; }
+    const desc = String(visible[i].description ?? "").trim();
+    if (!norm(desc).includes(norm(text))) visible[i].description = desc ? `${desc} ${text}` : text;
+  }
+
+  // Every place the puzzle tells the player to look must have clue text on it.
+  for (const loc of puzzle?.clue_locations || []) {
+    if (KEYPAD.some(k => norm(loc).includes(k))) continue;
+    const hasText = clues.some(c => String(c?.text ?? "").trim() && (norm(c.object) === norm(loc) || findObject([{ name: c.object }], loc) === 0));
+    if (!hasText) problems.push(`"${loc}" is listed as a clue location but no clue text was written for it`);
+  }
+  if (!clues.length) problems.push("the puzzle wrote no clue text, so nothing in the room tells the player the answer");
+
+  const pass = problems.length === 0;
+  return {
+    room: { ...room, objects },
+    check: {
+      pass,
+      placed: clues.length,
+      reason: pass ? "Every clue's text is written on an object the player can click." : `Clue text problems: ${problems.join("; ")}.`,
+      fix: pass ? "" : `Only use these objects for clues: ${visible.map(o => `"${o.name}"`).join(", ")}. Give every clue_location an entry in clues with the real information the player needs.`,
+    },
+  };
+}
