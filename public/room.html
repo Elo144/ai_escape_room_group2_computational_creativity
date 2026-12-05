@@ -118,6 +118,15 @@
   #storyBody h3:first-child{margin-top:0}
   #storyBody p{margin:4px 0} #storyBody ul{margin:4px 0;padding-left:18px} #storyBody li{margin:3px 0}
   #storyBody li b{color:var(--hazard-400);font-weight:600}
+  kbd{display:inline-block;min-width:24px;padding:1px 7px;margin:0 2px;border:1px solid var(--ash-300);border-bottom-width:3px;border-radius:4px;background:var(--void-900);color:var(--ash-100);font-family:var(--font-mono);font-size:13px;line-height:20px;text-align:center}
+  .howto{border:1px solid var(--void-500);border-radius:4px;padding:10px 14px}
+  .howto-row{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:6px;font-size:14px}
+  #moveHint{position:fixed;left:50%;top:56%;transform:translate(-50%,-50%);z-index:6;display:flex;align-items:center;gap:18px;background:rgba(11,13,12,.86);border:1px solid var(--toxic-500);box-shadow:0 0 24px rgba(124,255,79,.2);color:var(--ash-100);font-size:16px;line-height:24px;padding:14px 22px;border-radius:6px;transition:opacity .8s;pointer-events:none}
+  #moveHint b{color:var(--toxic-500)} #moveHint span{color:var(--ash-300);font-size:14px}
+  #moveHint .wasd{text-align:center} #moveHint .wasd kbd{min-width:34px;font-size:16px;line-height:28px;margin:2px}
+  #moveHint.gone{opacity:0}
+  #controls{position:fixed;right:16px;bottom:96px;z-index:5;background:rgba(11,13,12,.7);border:1px solid var(--void-600);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--ash-300)}
+  #controls kbd{font-size:11px;line-height:16px;min-width:18px;padding:0 5px}
   #toast{position:fixed;left:50%;top:92px;transform:translateX(-50%);z-index:8;background:var(--void-800);border:1px solid var(--toxic-500);color:var(--toxic-500);font-family:var(--font-hud);font-weight:700;letter-spacing:.06em;padding:8px 18px;border-radius:4px;box-shadow:0 0 24px rgba(124,255,79,.25)}
 </style>
 </head>
@@ -125,6 +134,8 @@
 <div class="vignette"></div>
 <div id="tag" class="hidden"></div>
 <div id="toast" class="hidden" aria-live="polite"></div>
+<div id="moveHint" class="hidden" aria-live="polite"><div class="wasd"><kbd>W</kbd><div><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div></div><div><b>Walk</b> with W A S D or the arrow keys<br><span>Drag to look around · click things to search them</span></div></div>
+<div id="controls" class="hidden" aria-label="Controls"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · <kbd>drag</kbd> look · <kbd>click</kbd> search</div>
 
 <div class="bar top hidden" id="hudTop">
   <span class="label" id="stageLabel">Objective</span><span id="objective"></span>
@@ -165,6 +176,14 @@
     <div class="brief-title" id="briefTitle"></div>
     <p class="muted" id="briefPlace"></p>
     <div id="briefBody"></div>
+    <div class="howto brief-sec" aria-label="How to play"><span class="label">How to play</span>
+      <div class="howto-row">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> walk</span>
+        <span><kbd>drag</kbd> look around</span>
+        <span><kbd>click</kbd> search or pick up</span>
+        <span><kbd>click</kbd> an inventory item to look closer</span>
+      </div>
+    </div>
     <p id="briefStatus" class="muted" aria-live="polite"></p>
     <div class="row"><button class="btn primary" id="briefGo" disabled>Building the room…</button><button class="btn secondary hidden" id="briefRetry">Try again</button></div>
   </div>
@@ -737,6 +756,7 @@ function applyTheme(theme) {
   cabinet.userData.name = ice ? 'Cryo vault' : 'Sealed cure cabinet';
   boardTheme = theme; drawBoard(...lastBoard);
   fireGlow.position.set(1.5, j ? 2.4 : 0.8, j ? -4.8 : BACK + 0.8);
+  buildObstacles();
 }
 
 
@@ -752,7 +772,7 @@ const cv = renderer.domElement;
 cv.addEventListener('pointerdown', e => { dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY; cv.classList.add('dragging'); });
 addEventListener('pointerup', e => { cv.classList.remove('dragging'); if (dragging && moved < 5 && playing) { const g = pick(e); if (g) inspect(g); } dragging = false; });
 addEventListener('pointermove', e => {
-  if (dragging) { const dx = e.clientX - lastX, dy = e.clientY - lastY; moved += Math.abs(dx) + Math.abs(dy); lastX = e.clientX; lastY = e.clientY; targetYaw = THREE.MathUtils.clamp(targetYaw - dx * 0.004, -1.15, 1.15); targetPitch = THREE.MathUtils.clamp(targetPitch - dy * 0.003, -0.45, 0.35); }
+  if (dragging) { const dx = e.clientX - lastX, dy = e.clientY - lastY; moved += Math.abs(dx) + Math.abs(dy); lastX = e.clientX; lastY = e.clientY; targetYaw -= dx * 0.004; targetPitch = THREE.MathUtils.clamp(targetPitch - dy * 0.003, -0.45, 0.35); }
   else if (playing) hoverAt(e);
 });
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(); let hovered = null;
@@ -765,6 +785,49 @@ function hoverAt(e) {
   else { tag.classList.add('hidden'); cv.classList.remove('pointing'); }
 }
 $('objectList').addEventListener('change', e => { const g = interactive[+e.target.value]; if (g) inspect(g); e.target.value = ''; });
+
+/* ---------- Walking: W A S D or the arrow keys move the player round the room ---------- */
+// Furniture and walls block the way (their footprint on the floor, plus the player's width). Items can be seen up close.
+const START_POS = CAM_POS.clone(), PLAYER_R = 0.3, keys = new Set(), MOVE_KEYS = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
+let obstacles = [], walked = false;
+const typing = () => { const a = document.activeElement; return a && ['INPUT', 'TEXTAREA', 'SELECT'].includes(a.tagName); };
+const overlayOpen = () => !!document.querySelector('.overlay:not(.hidden)');
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (!MOVE_KEYS.includes(k) || typing() || !playing || overlayOpen()) return; keys.add(k); e.preventDefault(); });
+addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+addEventListener('blur', () => keys.clear());
+const shownObj = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+function footprint(root) {
+  const b = new THREE.Box3(), t = new THREE.Box3();
+  root.traverse(o => { if (!o.isMesh || !shownObj(o) || o.material?.visible === false) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); t.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); b.union(t); });
+  return b;
+}
+function buildObstacles() {
+  scene.updateMatrixWorld(true); obstacles = [];
+  for (const r of [bench1, bench2, cabinet, fuse, machine, ...decoys]) {
+    if (!shownObj(r)) continue; const b = footprint(r);
+    if (b.isEmpty() || b.min.y > 1.0) continue; // wall-mounted things (boards, maps, displays) don't block
+    obstacles.push([b.min.x - PLAYER_R, b.max.x + PLAYER_R, b.min.z - PLAYER_R, b.max.z + PLAYER_R]);
+  }
+}
+const blocked = (x, z) => x < -W / 2 + 0.45 || x > W / 2 - 0.45 || z < BACK + 0.45 || z > FRONT - 0.25 || obstacles.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
+let stepT = 0;
+function walk(dt) {
+  if (!keys.size || !playing || typing() || overlayOpen()) return false;
+  let f = 0, s = 0, turn = 0;
+  if (keys.has('w') || keys.has('arrowup')) f++; if (keys.has('s') || keys.has('arrowdown')) f--;
+  if (keys.has('d')) s++; if (keys.has('a')) s--;
+  if (keys.has('arrowleft')) turn++; if (keys.has('arrowright')) turn--;
+  targetYaw += turn * 1.9 * dt;
+  const len = Math.hypot(f, s); if (!len) return false;
+  const sp = 1.8 * dt / len, sin = Math.sin(yaw), cos = Math.cos(yaw);
+  const dx = (-sin * f + cos * s) * sp, dz = (-cos * f - sin * s) * sp;
+  if (!blocked(CAM_POS.x + dx, CAM_POS.z)) CAM_POS.x += dx; // slide along furniture instead of stopping dead
+  if (!blocked(CAM_POS.x, CAM_POS.z + dz)) CAM_POS.z += dz;
+  if (!walked) { walked = true; $('moveHint').classList.add('gone'); }
+  stepT += dt; return true;
+}
+function resetWalk() { CAM_POS.copy(START_POS); targetYaw = yaw = 0; keys.clear(); walked = false; $('moveHint').classList.remove('gone', 'hidden'); $('controls').classList.remove('hidden'); }
+
 
 /* ---------- Game: talks to the AI server (backend/server.js) through /api ---------- */
 let game = null, secondsLeft = Infinity, timerId = null, hintLevel = 0, wrong = 0, startTime = 0, chaosShown = false, totalSeconds = Infinity;
@@ -1485,6 +1548,27 @@ scatter(iFloor, [-4.6, 4.6, -5.7, 0.3], 50, ['snow', 'snow', 'snow', 'carton', '
 for (const pts of [[[4.6, -3.3], [3.8, -4.0], [3.6, -4.9]], [[-1.4, -2.6], [-0.2, -2.6], [0.8, -1.8], [1.5, -1.7]], [[4.6, -3.0], [3.4, -2.2], [2.6, -1.6]]]) {
   const curve = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0.014, z))); iceG.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.016, 6), pickOne(C.cables)));
 }
+
+/* The wall behind the start point (now that players can turn round and walk) */
+{
+  const z = FRONT - 0.11;
+  // Brazil: a carved station sign, a hatch down to the ladder you climbed up, hooks with a rain poncho and a rope coil
+  const jf = new THREE.Group(); jungle.add(jf);
+  const js = stencil('AMAZONAS RESEARCH ANNEX', 2.6, 0.22); js.rotation.y = Math.PI; js.position.set(0, 2.55, z - 0.01); jf.add(js);
+  box(2.8, 0.34, 0.04, J.darkWood, 0, 2.55, z + 0.02, jf);
+  box(1.0, 1.9, 0.06, J.plank, -2.6, 0.95, z, jf); box(1.1, 0.08, 0.08, J.darkWood, -2.6, 1.93, z - 0.02, jf); box(0.08, 0.08, 0.08, J.iron, -2.25, 0.95, z - 0.05, jf);
+  rod([2.0, 1.85, z - 0.02], [3.4, 1.85, z - 0.02], 0.02, J.darkWood, jf);
+  box(0.55, 0.85, 0.05, mat(0x2f5a2a, 0.8), 2.4, 1.35, z - 0.06, jf);
+  const coil = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.04, 8, 20), J.rope); coil.position.set(3.1, 1.6, z - 0.06); jf.add(coil);
+  // Antarctica: station sign, the inner airlock you came in through, coat hooks with a parka and a notice board
+  const ifr = new THREE.Group(); iceG.add(ifr);
+  const is = stencilDark('VOSTOK DEEP LAB · LEVEL −2', 2.4, 0.22, '#1b3a5a'); is.rotation.y = Math.PI; is.position.set(0, 2.55, z - 0.01); ifr.add(is);
+  box(2.6, 0.34, 0.04, I.white, 0, 2.55, z + 0.02, ifr);
+  box(1.1, 2.0, 0.08, mat(0x7c8892, 0.45, 0.7), -2.6, 1.0, z, ifr); const pw = new THREE.Mesh(new THREE.CircleGeometry(0.15, 20), new THREE.MeshBasicMaterial({ color: 0x5a6a78 })); pw.position.set(-2.6, 1.45, z - 0.05); pw.rotation.y = Math.PI; ifr.add(pw);
+  const hz = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.1), texMat(hazardTex)); hz.position.set(-2.6, 2.08, z - 0.05); hz.rotation.y = Math.PI; ifr.add(hz);
+  rod([1.9, 1.9, z - 0.02], [3.2, 1.9, z - 0.02], 0.02, I.steel, ifr); box(0.5, 0.9, 0.12, I.orange, 2.25, 1.4, z - 0.08, ifr);
+  box(0.9, 0.6, 0.03, mat(0x9b7650, 0.9), 0.0, 1.55, z - 0.02, ifr); for (const [x, y] of [[-0.25, 1.65], [0.1, 1.5], [0.3, 1.7]]) box(0.18, 0.24, 0.005, C.paper, x, y, z - 0.04, ifr);
+}
 function renderInventory() {
   const total = Math.max(INV_SLOTS, inventory.length);
   $('invSlots').innerHTML = Array.from({ length: total }, (_, i) => inventory[i]
@@ -1638,7 +1722,7 @@ function stopAmbient() {
 }
 
 function startGame(data, settings) {
-  game = data; playing = true; startTime = Date.now(); cabinetOpen = false;
+  game = data; playing = true; startTime = Date.now(); cabinetOpen = false; resetWalk();
     const look = LOOKS[data.stage.stage];
     let cureParts = [];
   try { if (data.stage.stage > 1) cureParts = JSON.parse(localStorage.getItem('cureParts') || '[]'); } catch (e) { /* storage unavailable */ }
@@ -1824,7 +1908,8 @@ function animate() {
   tickMachine();
   yaw += (targetYaw - yaw) * 0.12; pitch += (targetPitch - pitch) * 0.12;
   const sway = reduceMotion ? 0 : Math.sin(t * 0.6) * 0.008;
-  camera.position.set(CAM_POS.x + sway, CAM_POS.y + sway * 0.5, CAM_POS.z);
+  const moving = walk(dt), bob = moving && !reduceMotion ? Math.sin(stepT * 9) * 0.025 : 0;
+  camera.position.set(CAM_POS.x + sway, CAM_POS.y + sway * 0.5 + bob, CAM_POS.z);
   camera.rotation.set(pitch, yaw, 0, 'YXZ');
   const p = pGeo.attributes.position, dir = particleMode === 'embers' ? 1 : -1, speed = particleMode === 'rain' ? 8 : 1;
   for (let i = 0; i < COUNT; i++) {
