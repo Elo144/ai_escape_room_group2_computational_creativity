@@ -75,6 +75,10 @@
   .slot.full span{width:54px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .slot.full:hover{background:var(--void-700);box-shadow:0 0 12px rgba(124,255,79,.35)}
   .slot{width:58px;height:58px}
+  #cockpit{position:fixed;right:16px;top:96px;width:min(380px,92vw);z-index:7;background:rgba(18,22,20,.94);border:1px solid var(--void-600);border-radius:6px;padding:16px 18px;box-shadow:0 12px 32px rgba(0,0,0,.6)}
+  #cockpit h2{margin:4px 0 10px;font-size:22px} .cp-step{border-top:1px solid var(--void-600);padding:10px 0} .cp-step p{margin:4px 0 8px;font-size:14px;line-height:20px} .cp-step .ok{color:var(--toxic-500)}
+  .coords{display:flex;align-items:center;gap:6px;margin:6px 0;font-family:var(--font-mono)} .coords span{width:36px;color:var(--ash-300)} .coords input{width:52px;padding:6px;text-align:center;font-family:var(--font-mono);font-size:16px}
+  .cp-row{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--void-600);padding-top:12px} #cpRouteMsg{margin:6px 0 0;color:#ff8a7a;font-size:13px}
   .item-card{width:min(940px,95vw);display:grid;grid-template-columns:480px 1fr;gap:22px;align-items:start}
   .item-view{position:relative;background:radial-gradient(circle at 50% 40%,#2a3330,#0f1211);border:1px solid var(--void-600);border-radius:4px}
   #itemCanvas{display:block;width:480px;height:360px;cursor:grab}
@@ -218,6 +222,16 @@
   </div>
 </div>
 
+<div id="cockpit" class="hidden" role="dialog" aria-label="Bush plane cockpit">
+  <span class="label">Bush plane · pre-flight checklist</span>
+  <h2>Get the plane in the air</h2>
+  <div class="cp-step"><b>1. Fuel</b><p id="cpFuelText"></p><button class="btn secondary" id="cpPour">Pour in the jet fuel</button></div>
+  <div class="cp-step"><b>2. Route</b><p id="cpRouteText"></p>
+    <div id="cpCoords"><div class="coords"><span>LAT</span><input id="latD" inputmode="numeric" maxlength="2" aria-label="Latitude degrees">°<input id="latM" inputmode="numeric" maxlength="2" aria-label="Latitude minutes">′ S</div>
+      <div class="coords"><span>LON</span><input id="lonD" inputmode="numeric" maxlength="3" aria-label="Longitude degrees">°<input id="lonM" inputmode="numeric" maxlength="2" aria-label="Longitude minutes">′ E</div>
+      <button class="btn secondary" id="cpSet">Set route</button><p id="cpRouteMsg" class="bad" aria-live="polite"></p></div></div>
+  <div class="cp-row"><button class="btn primary" id="cpTakeoff" disabled>Take off</button><button class="btn secondary" id="cpBack">← Back to the lab</button></div>
+</div>
 <div class="overlay hidden" id="itemOverlay" role="dialog" aria-label="Item close-up">
   <div class="card item-card">
     <div class="item-view"><canvas id="itemCanvas" width="480" height="360"></canvas><span class="item-hint">Drag to turn it</span></div>
@@ -762,7 +776,7 @@ function applyTheme(theme) {
 
 /* ---------- Layer 4: film look ---------- */
 const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene, camera));
+const renderPass = new RenderPass(scene, camera); composer.addPass(renderPass);
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.55, 0.6, 0.82);
 composer.addPass(bloom); composer.addPass(new OutputPass());
 
@@ -776,7 +790,7 @@ addEventListener('pointermove', e => {
   else if (playing) hoverAt(e);
 });
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(); let hovered = null;
-function pick(e) { mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mouse, camera); const hit = ray.intersectObjects(interactive, true)[0]; return hit && hit.distance < 9 ? hit.object.userData.owner : null; }
+function pick(e) { if (typeof cockpitOn !== 'undefined' && cockpitOn) return null; mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mouse, camera); const hit = ray.intersectObjects(interactive, true)[0]; return hit && hit.distance < 9 ? hit.object.userData.owner : null; }
 function setGlow(group, on) { group.traverse(o => { if (o.isMesh && o.material.emissive) { o.material.userData.base ??= { c: o.material.emissive.getHex(), i: o.material.emissiveIntensity }; const b = o.material.userData.base; o.material.emissive.setHex(on ? 0xffc727 : b.c); o.material.emissiveIntensity = on ? 0.35 : b.i; } }); }
 function hoverAt(e) {
   const g = pick(e); if (g !== hovered) { if (hovered) setGlow(hovered, false); hovered = g; if (g) setGlow(g, true); }
@@ -812,7 +826,7 @@ function buildObstacles() {
 const blocked = (x, z) => x < -W / 2 + 0.45 || x > W / 2 - 0.45 || z < BACK + 0.45 || z > FRONT - 0.25 || obstacles.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
 let stepT = 0;
 function walk(dt) {
-  if (!keys.size || !playing || typing() || overlayOpen()) return false;
+  if (!keys.size || !playing || typing() || overlayOpen() || cockpitOn) return false;
   let f = 0, s = 0, turn = 0;
   if (keys.has('w') || keys.has('arrowup')) f++; if (keys.has('s') || keys.has('arrowdown')) f--;
   if (keys.has('d')) s++; if (keys.has('a')) s--;
@@ -946,13 +960,13 @@ function say(text) {
   speechSynthesis.speak(u);
 }
 let clipDone = null;
-function playClip(key, done) {
-  const clip = CLIPS[key], v = $('clipVid'); let next = 0;
+function playClip(key, done, { from = 0, to = 0 } = {}) {
+  const clip = CLIPS[key], v = $('clipVid'); let next = clip.cues.findIndex(c => c[0] >= from); if (next < 0) next = clip.cues.length;
   clipDone = () => { markClipSeen(key); done(); };
-  v.src = clip.src; v.muted = !audioOn(); v.currentTime = 0;
+  v.src = clip.src; v.muted = !audioOn(); v.currentTime = from;
   $('clipCC').classList.toggle('hidden', !audioOn());
   $('clipOverlay').classList.remove('hidden'); $('clipPlay').classList.add('hidden');
-  v.ontimeupdate = () => { while (next < clip.cues.length && v.currentTime >= clip.cues[next][0]) say(clip.cues[next++][1]); };
+  v.ontimeupdate = () => { if (to && v.currentTime >= to) return endClip(); while (next < clip.cues.length && v.currentTime >= clip.cues[next][0] && (!to || clip.cues[next][0] < to)) say(clip.cues[next++][1]); };
   v.onended = endClip;
   // browsers only allow sound and speech after a click on this page, so show a Play button if needed
   $('clipPlay').textContent = key === 'news' ? '▶ Play broadcast' : '▶ Play';
@@ -966,7 +980,7 @@ function endClip() {
 }
 $('clipPlay').addEventListener('click', () => { $('clipPlay').classList.add('hidden'); $('clipVid').play(); });
 $('clipSkip').addEventListener('click', endClip);
-$('nextStageBtn').addEventListener('click', e => { if (!CLIPS.travel) return; e.preventDefault(); const go = $('nextStageBtn').href; $('endOverlay').classList.add('hidden'); playClip('travel', () => { location.href = go; }); });
+$('nextStageBtn').addEventListener('click', e => { if (!CLIPS.travel || travelDone) return; e.preventDefault(); const go = $('nextStageBtn').href; $('endOverlay').classList.add('hidden'); playClip('travel', () => { location.href = go; }); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('clipOverlay').classList.contains('hidden')) endClip(); });
 /* ---------- KAN-126: a cluttered field lab. Scenery on every surface, items to pick up, and a close-up view ---------- */
 // Lots of small things like a real lab bench (bottles, beakers, tissues, cables, papers). Most are just scenery.
@@ -1569,6 +1583,92 @@ for (const pts of [[[4.6, -3.3], [3.8, -4.0], [3.6, -4.9]], [[-1.4, -2.6], [-0.2
   rod([1.9, 1.9, z - 0.02], [3.2, 1.9, z - 0.02], 0.02, I.steel, ifr); box(0.5, 0.9, 0.12, I.orange, 2.25, 1.4, z - 0.08, ifr);
   box(0.9, 0.6, 0.03, mat(0x9b7650, 0.9), 0.0, 1.55, z - 0.02, ifr); for (const [x, y] of [[-0.25, 1.65], [0.1, 1.5], [0.3, 1.7]]) box(0.18, 0.24, 0.005, C.paper, x, y, z - 0.04, ifr);
 }
+/* ---------- The bush plane: a small room between Brazil and Antarctica ---------- */
+// After the cabinet opens, the player climbs to the roof and sits in the plane. Pour in the jet fuel, type the
+// coordinates into the navigation computer, then take off. If something is missing, go back to the lab for it.
+const DEST = { latD: 78, latM: 28, lonD: 106, lonM: 48 }; // Vostok Deep Lab, as written on the flight coordinates card
+let cockpitOn = false, fuelled = false, routeSet = false, travelDone = false, fuelAnim = null, savedYaw = 0;
+const cockScene = new THREE.Scene(); cockScene.background = new THREE.Color(0x0f1f12); cockScene.fog = new THREE.Fog(0x0f1f12, 12, 40);
+const cockCam = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, 0.02, 200); cockCam.position.set(0, 1.38, 0.35);
+cockScene.add(new THREE.HemisphereLight(0xc8e09a, 0x1a1208, 1.3));
+{ const sunC = new THREE.DirectionalLight(0xffe2b0, 1.6); sunC.position.set(-3, 6, -4); cockScene.add(sunC); }
+const dashLight = new THREE.PointLight(0xfff2d0, 1.2, 2.5, 2); dashLight.position.set(0, 1.5, 0.2); cockScene.add(dashLight);
+const CK = { body: mat(0x3d4636, 0.7, 0.3), dark: mat(0x1b1f1a, 0.6, 0.3), metal: mat(0x8a8f86, 0.4, 0.7), seat: mat(0x5a3a22, 0.8), olive: mat(0x56603e, 0.7, 0.2), glass: new THREE.MeshStandardMaterial({ color: 0xbfd8c8, roughness: 0.05, transparent: true, opacity: 0.12, depthWrite: false }) };
+// outside: the treehouse roof, the canopy at dusk, the wing with its fuel cap
+{ const sky = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), new THREE.MeshBasicMaterial({ map: canopyTexture(), fog: false })); sky.position.set(0, 4, -18); cockScene.add(sky);
+  const roof = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), new THREE.MeshStandardMaterial({ map: plank, color: 0xb59a78, roughness: 0.9 })); roof.rotation.x = -Math.PI / 2; roof.position.set(0, -0.2, -4); cockScene.add(roof);
+  for (let i = 0; i < 9; i++) { const l = new THREE.Mesh(new THREE.IcosahedronGeometry(1.2 + (i % 3) * 0.5, 0), i % 2 ? leafLight : leafDark); l.position.set(-8 + i * 2, 0.5 + (i % 3), -9 - (i % 2) * 2); cockScene.add(l); }
+  const wing = new THREE.Group(); wing.position.set(-0.75, 1.75, -0.5); cockScene.add(wing);
+  box(4.5, 0.08, 1.1, CK.olive, -2.3, 0, 0, wing); box(0.06, 0.3, 0.06, CK.metal, -1.2, -0.6, 0.2, wing).rotation.z = 0.5;
+  cyl(0.07, 0.07, 0.03, mat(0xe8c547, 0.5, 0.4), -1.0, 0.055, 0.1, wing, 14);
+  const prop = new THREE.Group(); prop.position.set(0, 0.95, -2.3); cockScene.add(prop); cyl(0.12, 0.18, 0.3, CK.dark, 0, 0, 0, prop, 14).rotation.x = Math.PI / 2;
+  for (const r of [0, Math.PI]) { const b = box(0.08, 0.9, 0.03, CK.dark, 0, 0, -0.18, prop); b.rotation.z = r + 0.3; b.position.set(Math.sin(r + 0.3) * 0.45, Math.cos(r + 0.3) * 0.45, -0.18); }
+  box(1.0, 0.5, 1.6, CK.olive, 0, 0.75, -1.5, cockScene).rotation.x = 0.08; // nose
+}
+// inside: frame, windscreen, side walls, seats and the yoke
+box(0.08, 1.0, 0.08, CK.body, -0.72, 1.45, -0.55, cockScene).rotation.z = 0.15; box(0.08, 1.0, 0.08, CK.body, 0.72, 1.45, -0.55, cockScene).rotation.z = -0.15;
+box(0.06, 0.9, 0.06, CK.body, 0, 1.5, -0.62, cockScene); box(1.7, 0.1, 0.5, CK.body, 0, 1.98, -0.4, cockScene); box(1.8, 0.1, 1.8, CK.body, 0, 2.05, 0.4, cockScene);
+{ const ws = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.9), CK.glass); ws.position.set(0, 1.45, -0.62); cockScene.add(ws); }
+for (const s of [-1, 1]) { box(0.06, 0.6, 1.8, CK.body, s * 0.92, 0.75, 0.3, cockScene); box(0.06, 0.12, 1.8, CK.body, s * 0.92, 1.98, 0.3, cockScene); box(0.06, 0.9, 0.06, CK.body, s * 0.92, 1.5, -0.1, cockScene); }
+
+box(1.9, 0.08, 1.9, CK.dark, 0, 0.3, 0.3, cockScene);
+// dashboard with gauges, the fuel gauge and the navigation computer
+box(1.7, 0.05, 0.35, CK.body, 0, 1.02, -0.5, cockScene); box(1.6, 0.6, 0.3, CK.dark, 0, 0.68, -0.62, cockScene); // dash shelf and lower console
+function gaugeTex(label, marks) { return canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#0c0f0c'; g.beginPath(); g.arc(128, 128, 124, 0, 7); g.fill(); g.strokeStyle = '#d8d4c0'; g.lineWidth = 3; g.beginPath(); g.arc(128, 128, 110, 0, 7); g.stroke();
+  for (let i = 0; i <= 10; i++) { const a = Math.PI * 0.75 + i / 10 * Math.PI * 1.5; g.beginPath(); g.moveTo(128 + Math.cos(a) * 95, 128 + Math.sin(a) * 95); g.lineTo(128 + Math.cos(a) * 108, 128 + Math.sin(a) * 108); g.stroke(); }
+  g.fillStyle = '#d8d4c0'; g.font = 'bold 26px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.fillText(label, 128, 190); if (marks) { g.font = 'bold 22px "JetBrains Mono", monospace'; g.fillStyle = '#ff6b5a'; g.fillText(marks[0], 60, 215); g.fillStyle = '#7cff4f'; g.fillText(marks[1], 196, 215); } }); }
+const dash = new THREE.Group(); dash.position.set(0, 0.92, -0.47); dash.rotation.x = -0.55; cockScene.add(dash); box(1.6, 0.3, 0.03, mat(0x2a3026, 0.6, 0.3), 0, 0, 0.19, dash);
+const needles = {};
+[['FUEL', -0.62, ['E', 'F']], ['SPEED', -0.4, null], ['ALT', 0.42, null], ['OIL', 0.64, null]].forEach(([l, x, m]) => {
+  const f = new THREE.Mesh(new THREE.CircleGeometry(0.085, 28), new THREE.MeshBasicMaterial({ map: gaugeTex(l, m) })); f.position.set(x, 0, 0.215); dash.add(f);
+  const n = new THREE.Group(); n.position.set(x, 0, 0.218); dash.add(n); const bar = box(0.006, 0.07, 0.002, mat(0xff6b5a, 0.4, 0, { emissive: 0xff3b30, emissiveIntensity: 0.8 }), 0, 0.03, 0, n); needles[l] = n; n.rotation.z = Math.PI * 0.75 - Math.PI / 2;
+});
+const navTex = canvasTex(512, 288, () => {});
+function drawNav(lines, col = '#7cff4f') { const c = navTex.image, g = c.getContext('2d'); g.fillStyle = '#041008'; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = 'rgba(124,255,79,0.15)'; for (let x = 0; x < c.width; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, c.height); g.stroke(); }
+  g.fillStyle = col; g.textAlign = 'center'; lines.forEach((t, i) => { g.font = `bold ${i ? 30 : 38}px "JetBrains Mono", monospace`; g.fillText(t, c.width / 2, 70 + i * 60); }); navTex.needsUpdate = true; }
+{ const nav = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.24), new THREE.MeshBasicMaterial({ map: navTex, toneMapped: false })); nav.position.set(0, 0, 0.216); dash.add(nav); box(0.46, 0.28, 0.02, CK.metal, 0, 0, 0.205, dash); }
+{ const yoke = new THREE.Group(); yoke.position.set(0.42, 0.86, -0.28); cockScene.add(yoke); rod([0, 0, -0.2], [0, 0, 0], 0.015, CK.metal, yoke); const w = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.014, 8, 20, Math.PI), CK.dark); w.rotation.z = Math.PI; yoke.add(w); }
+const setNeedle = (k, v) => { needles[k].rotation.z = -(Math.PI * 0.75 + v * Math.PI * 1.5) - Math.PI / 2; }; // v: 0..1 round the dial
+setNeedle('ALT', 0.02); setNeedle('SPEED', 0); setNeedle('OIL', 0.55); setNeedle('FUEL', 0);
+
+function cockpitText() {
+  const hasFuel = inventory.includes('Jet fuel canister'), hasCoords = inventory.includes('Flight coordinates');
+  $('cpFuelText').innerHTML = fuelled ? '<span class="ok">Tank full.</span>' : hasFuel ? 'The tank is empty. You have a <b>jet fuel canister</b>.' : 'The tank is empty, and you have no fuel. <b>Search the lab for jet fuel.</b>';
+  $('cpPour').disabled = fuelled || !hasFuel; $('cpPour').classList.toggle('hidden', fuelled);
+  $('cpRouteText').innerHTML = routeSet ? '<span class="ok">Route set: Vostok Deep Lab, Antarctica.</span>' : hasCoords ? 'Type the destination into the navigation computer. Open the <b>flight coordinates</b> in your inventory to read them.' : 'Type the destination into the navigation computer. <b>You have no coordinates. They might still be in the lab.</b>';
+  $('cpCoords').classList.toggle('hidden', routeSet);
+  $('cpTakeoff').disabled = !(fuelled && routeSet);
+}
+function enterCockpit() {
+  if (cockpitOn) return; cockpitOn = true; savedYaw = targetYaw; targetYaw = yaw = 0; targetPitch = pitch = -0.32; keys.clear();
+  $('cockpit').classList.remove('hidden'); $('controls').classList.add('hidden'); $('moveHint').classList.add('gone'); $('tag').classList.add('hidden');
+  drawNav(routeSet ? ['ROUTE SET', 'VOSTOK DEEP LAB', '10,912 km'] : ['NO ROUTE', 'ENTER COORDINATES'], routeSet ? '#7cff4f' : '#e8c547'); cockpitText();
+  gm(fuelled && routeSet ? 'Ready for take-off.' : 'You are in the bush plane on the roof. Fuel it and set the route.');
+}
+function leaveCockpit() { cockpitOn = false; targetYaw = savedYaw; $('cockpit').classList.add('hidden'); $('controls').classList.remove('hidden'); }
+$('cpPour').addEventListener('click', () => {
+  if (!inventory.includes('Jet fuel canister') || fuelled) return;
+  inventory = inventory.filter(n => n !== 'Jet fuel canister'); renderInventory(); renderTracker();
+  fuelAnim = { t0: clock.elapsedTime }; $('cpPour').disabled = true; toast('Refuelling…'); gm('You pour the jet fuel into the wing tank. The needle creeps up.');
+});
+$('cpSet').addEventListener('click', () => {
+  const v = id => parseInt($(id).value, 10), ok = v('latD') === DEST.latD && v('latM') === DEST.latM && v('lonD') === DEST.lonD && v('lonM') === DEST.lonM;
+  if (!ok) { drawNav(['ROUTE REJECTED', 'NO RUNWAY THERE', 'CHECK COORDINATES'], '#ff6b5a'); $('cpRouteMsg').textContent = 'The navigation computer rejects that route. Check the coordinates again.'; return; }
+  routeSet = true; $('cpRouteMsg').textContent = ''; drawNav(['ROUTE SET', 'VOSTOK DEEP LAB', '10,912 km'], '#7cff4f'); toast('Route set'); gm('Route set: Vostok Deep Lab, Antarctica.'); cockpitText();
+});
+$('cpBack').addEventListener('click', () => { leaveCockpit(); gm('Back in the lab. Find what the plane needs, then go back out through the rope-bridge door.'); });
+$('cpTakeoff').addEventListener('click', () => {
+  if (!(fuelled && routeSet)) return; leaveCockpit(); travelDone = true; clearInterval(timerId);
+  playClip('travel', () => endGame(true), { from: 7 });
+});
+function tickCockpit() {
+  if (!fuelAnim) return; const k = Math.min(1, (clock.elapsedTime - fuelAnim.t0) / 2.2); setNeedle('FUEL', k);
+  if (k >= 1) { fuelAnim = null; fuelled = true; toast('Tank full'); gm('Tank full.'); cockpitText(); }
+}
+function resetCockpit() { cockpitOn = false; fuelled = routeSet = travelDone = false; fuelAnim = null; setNeedle('FUEL', 0); ['latD', 'latM', 'lonD', 'lonM'].forEach(id => { $(id).value = ''; }); $('cpRouteMsg').textContent = ''; $('cockpit').classList.add('hidden'); }
+// Opening the cabinet in Brazil: climb to the roof (first part of the flight video), then the cockpit
+function toThePlane() { $('puzzleOverlay').classList.add('hidden'); playClip('travel', enterCockpit, { to: 7 }); }
+
 function renderInventory() {
   const total = Math.max(INV_SLOTS, inventory.length);
   $('invSlots').innerHTML = Array.from({ length: total }, (_, i) => inventory[i]
@@ -1589,7 +1689,7 @@ function addItem(name) {
   inventory.push(name); renderInventory(); renderTracker();
   if (!name.startsWith('Cure part')) toast('+ ' + name);
   if (!$('storyPanel').classList.contains('hidden')) renderStory();
-  if (cabinetOpen && playing && !missing().length && NEEDED[game.stage.stage]) { gm('You have everything for the flight. Head for the roof!'); setTimeout(() => endGame(true), 1600); }
+  if (cabinetOpen && playing && !missing().length && NEEDED[game.stage.stage]) gm('You have everything for the plane. Go out through the rope-bridge door and climb to the roof!');
   return true;
 }
 async function api(path, body) {
@@ -1722,7 +1822,7 @@ function stopAmbient() {
 }
 
 function startGame(data, settings) {
-  game = data; playing = true; startTime = Date.now(); cabinetOpen = false; resetWalk();
+  game = data; playing = true; startTime = Date.now(); cabinetOpen = false; resetWalk(); resetCockpit();
     const look = LOOKS[data.stage.stage];
     let cureParts = [];
   try { if (data.stage.stage > 1) cureParts = JSON.parse(localStorage.getItem('cureParts') || '[]'); } catch (e) { /* storage unavailable */ }
@@ -1766,6 +1866,7 @@ async function reactToObject(u) {
 function inspect(g) {
   const u = g.userData;
   if (u.machine) { useMachine(); return; }
+  if (g === door && cabinetOpen && game?.stage.stage === 1) { enterCockpit(); return; }
   if (u.pickup) { pickUp(g); return; }
     if (!u.isPuzzle) {
           seen.add(u.name); renderTracker(); clueLog.set(u.name, u.description);
@@ -1796,11 +1897,12 @@ async function check() {
     if (r.correct) {
       cabinetOpen = true; addItem(CURE_PART[game.stage.stage]); $('feedback').className = 'ok';
       if (game.stage.stage === 4) { $('feedback').textContent = 'Correct! The cryo vault hisses open. You have the cold stabiliser.'; gm('Load both cure parts into the cure synthesiser by the back wall.'); renderTracker(); setTimeout(() => $('puzzleOverlay').classList.add('hidden'), 2400); $('pzCheck').disabled = false; return; }
+      if (game.stage.stage === 1) { $('feedback').textContent = 'Correct! The cabinet unlocks. You have the fungal enzyme. Head for the plane on the roof!'; renderTracker(); setTimeout(toThePlane, 1800); $('pzCheck').disabled = false; return; }
       const m = missing();
       if (!m.length) { $('feedback').textContent = 'Correct! The cabinet unlocks.'; setTimeout(() => endGame(true), 900); }
       else {
-        $('feedback').textContent = `Correct! You have the cure part. Before you can fly to Antarctica you still need: ${m.join(' and ')}.`;
-        gm(`The cure part is yours. The plane still needs: ${m.join(' and ')}. Search the room.`);
+        $('feedback').textContent = `Correct! You have the cure part. You still need: ${m.join(' and ')}.`;
+        gm(`The cure part is yours. You still need: ${m.join(' and ')}. Search the room.`);
         setTimeout(() => $('puzzleOverlay').classList.add('hidden'), 2600);
       }
     }
@@ -1842,7 +1944,7 @@ function chaosEvent() {
   setTimeout(() => $('chaos').classList.add('hidden'), 8000);
 }
 function endGame(won) {
-  stopAmbient();
+  stopAmbient(); if (cockpitOn) leaveCockpit();
   if (!playing) return; playing = false; clearInterval(timerId);
   $('puzzleOverlay').classList.add('hidden');
   $('endCard').className = 'card ' + (won ? 'won' : 'lost');
@@ -1922,10 +2024,13 @@ function animate() {
     if (fireGlow.userData.base) fireGlow.intensity = fireGlow.userData.base + Math.sin(t * 7) * 0.8 + Math.sin(t * 13) * 0.5;
     if (alarm.intensity > 0) { alarm.target.position.set(Math.sin(t * 3) * 4, 0, -3 + Math.cos(t * 3) * 2); alarmBulb.material.emissiveIntensity = 1 + Math.sin(t * 6); }
   }
+  tickCockpit();
+  if (cockpitOn) { targetYaw = THREE.MathUtils.clamp(targetYaw, -1.4, 1.4); cockCam.rotation.set(pitch, yaw, 0, 'YXZ'); renderPass.scene = cockScene; renderPass.camera = cockCam; }
+  else { renderPass.scene = scene; renderPass.camera = camera; }
   composer.render(); requestAnimationFrame(animate);
 }
 animate();
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); bloom.setSize(innerWidth, innerHeight); });
+addEventListener('resize', () => { camera.aspect = cockCam.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); cockCam.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); bloom.setSize(innerWidth, innerHeight); });
 </script>
 </body>
 </html>
