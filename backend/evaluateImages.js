@@ -4,6 +4,7 @@
  *   npm run evaluate-images            score every stage image, save results in outputs/
  *   npm run evaluate-images -- --print print the evaluator prompt only (evidence for the report)
  *   npm run evaluate-images -- --only brazil   score just one image
+ *   npm run evaluate-images -- --only room     score the 3D room views only (KAN-127)
  */
 
 import "dotenv/config";
@@ -14,6 +15,7 @@ import { buildImageEvaluatorPrompt, evaluateImage } from "./visualChecks.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(__dirname, "..", "public");
+const EVAL_DIR = path.join(__dirname, "eval-images");
 
 // The backdrops the 3D room uses for each stage (see LOOKS in public/room.html)
 const IMAGES = [
@@ -22,11 +24,16 @@ const IMAGES = [
   { file: "stage-new-york.jpg", stage: 2 },
   { file: "stage-europe.jpg", stage: 3 },
   { file: "stage-antarctica.jpg", stage: 4 },
+  // KAN-127: what the player really sees in the final Brazil room (saved from the game, see eval-images/)
+  { file: "brazil-canopy.png", dir: EVAL_DIR, stage: 1, purpose: "jungle canopy backdrop seen through the treehouse window" },
+  { file: "brazil-room.png", dir: EVAL_DIR, stage: 1, purpose: "full view of the 3D treehouse escape room as the player sees it", kind: "room" },
 ];
 
 if (process.argv.includes("--print")) {
   const p = buildImageEvaluatorPrompt({ stage: 2, mood: "Tense" });
   console.log("=== SYSTEM ===\n" + p.system + "\n\n=== USER ===\n" + p.user);
+  const r = buildImageEvaluatorPrompt({ stage: 1, mood: "Tense", kind: "room", purpose: "full view of the 3D treehouse escape room as the player sees it" });
+  console.log("\n\n=== ROOM VIEW (3D) – USER ===\n" + r.user);
   process.exit(0);
 }
 
@@ -43,11 +50,11 @@ function clean(result) {
 }
 
 async function run(img) {
-  const file = path.join(PUBLIC, img.file);
+  const file = path.join(img.dir || PUBLIC, img.file);
   if (!fs.existsSync(file)) { console.warn(`skip ${img.file} (not found)`); return null; }
   console.log(`Evaluating ${img.file} (stage ${img.stage}, mood ${mood})…`);
   try {
-    const { model, result } = await evaluateImage(file, { stage: img.stage, mood });
+    const { model, result } = await evaluateImage(file, { stage: img.stage, mood, ...(img.purpose && { purpose: img.purpose }), kind: img.kind });
     const r = clean(result);
     console.log(`  ${r.pass ? "PASS" : "FAIL"} ${JSON.stringify(r.scores)} – ${r.reason}`);
     return { image: img.file, stage: img.stage, mood, model, ...r };

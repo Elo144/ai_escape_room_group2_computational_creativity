@@ -54,6 +54,52 @@ const hard = (id, answer, unit, first, second) => ({
   ],
 });
 
+
+// KAN-110: stage 4, Antarctica. The cryo vault code is the freezer set point (without the minus sign)
+// followed by the number of the last ice core logged, e.g. -80 °C and Core 17 give 80-17.
+const STAGE_4_SETTING = [
+  "Setting: the Vostok Deep Lab, a research station half buried under the Antarctic ice. The walls are insulated metal panels covered in frost, icicles hang from the ceiling and a blizzard howls past the window. The station runs on emergency power. The only way out is a heavy airlock door.",
+  "The cold stabiliser (cure part 2) is sealed in the cryo vault. The cure synthesiser against the wall combines both cure parts into the cure. Its maintenance panel opens with a maintenance key.",
+  "The survivor carries the fungal enzyme (cure part 1) from Brazil.",
+  "The expedition logbook, signed K. Ivanova, states the vault protocol: the code is the sample freezer's set temperature without the minus sign, then a dash, then the number of the last ice core logged.",
+  "Use exactly these five object names, in this order, and no others: 1) Expedition logbook, 2) Emergency power panel, 3) Satellite terminal, 4) Sample freezer, 5) Airlock door. In the puzzle's clue locations, refer to objects by exactly these names, or to the vault keypad.",
+];
+
+const vaultKeypad = `The cryo vault has a keypad that takes the code in the format 00-00. Opening it releases the cold stabiliser.`;
+
+// Easy: the logbook gives the rule, the set point and the core number.
+const iceEasy = (id, answer, temp, core) => ({
+  id,
+  answer,
+  facts: [
+    `Ivanova's last logbook entry notes the sample freezer set point of minus ${temp} degrees and that the last ice core logged was Core ${core}.`,
+    vaultKeypad,
+  ],
+});
+
+// Medium: the logbook gives the rule and the core number; the set point is on the freezer.
+const iceMedium = (id, answer, temp, core) => ({
+  id,
+  answer,
+  facts: [
+    `The logbook says the last ice core logged was Core ${core}. The page with the freezer settings has been torn out.`,
+    `A frosted sticker on the sample freezer lid reads "Set point: minus ${temp} degrees".`,
+    vaultKeypad,
+  ],
+});
+
+// Hard: the set point is on the power panel and the core number comes from the satellite terminal.
+const iceHard = (id, answer, temp, core) => ({
+  id,
+  answer,
+  facts: [
+    "The logbook's last entries are smeared with frost: the set point and the core number cannot be read.",
+    `A label on the emergency power panel reads "Freezer circuit, held at minus ${temp} degrees".`,
+    `The satellite terminal shows the last message sent before the uplink failed: "Core ${core} logged and stored".`,
+    vaultKeypad,
+  ],
+});
+
 export const STAGE_CONTENT = {
   1: {
     puzzleType: "code",
@@ -79,6 +125,33 @@ export const STAGE_CONTENT = {
         hard("hard-tox", "TOX-31", "Toxicology Unit", 3, 1),
         hard("hard-par", "PAR-12", "Parasitology Unit", 1, 2),
         hard("hard-spo", "SPO-27", "Spore Unit", 2, 7),
+      ],
+    },
+  },
+  4: {
+    puzzleType: "code",
+    setting: STAGE_4_SETTING,
+    variants: {
+      Easy: [
+        iceEasy("ice-easy-1", "80-17", 80, 17),
+        iceEasy("ice-easy-2", "70-23", 70, 23),
+        iceEasy("ice-easy-3", "85-31", 85, 31),
+        iceEasy("ice-easy-4", "75-12", 75, 12),
+        iceEasy("ice-easy-5", "90-46", 90, 46),
+      ],
+      Medium: [
+        iceMedium("ice-medium-1", "80-29", 80, 29),
+        iceMedium("ice-medium-2", "70-14", 70, 14),
+        iceMedium("ice-medium-3", "85-36", 85, 36),
+        iceMedium("ice-medium-4", "75-41", 75, 41),
+        iceMedium("ice-medium-5", "90-18", 90, 18),
+      ],
+      Hard: [
+        iceHard("ice-hard-1", "86-27", 86, 27),
+        iceHard("ice-hard-2", "72-53", 72, 53),
+        iceHard("ice-hard-3", "78-34", 78, 34),
+        iceHard("ice-hard-4", "84-19", 84, 19),
+        iceHard("ice-hard-5", "68-42", 68, 42),
       ],
     },
   },

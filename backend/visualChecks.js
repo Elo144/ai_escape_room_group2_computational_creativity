@@ -16,7 +16,7 @@
 
 import fs from "fs";
 import path from "path";
-import { STAGES, STYLE_GUIDE, PASS_MARK, parseModelJSON } from "./prompt.js";
+import { STAGES, STYLE_GUIDE, STYLE_GUIDE_3D, PASS_MARK, parseModelJSON } from "./prompt.js";
 
 // ---------------------------------------------------------------------------
 // 1. Clue visibility check
@@ -66,8 +66,13 @@ export function checkCluesVisible(room, puzzle, { slots = SCENE_SLOTS } = {}) {
 // 2. Image evaluator prompt (LLM-as-judge with vision)
 // ---------------------------------------------------------------------------
 
-export function buildImageEvaluatorPrompt({ stage, mood = "Tense", purpose = "room backdrop seen through the window", styleGuide = STYLE_GUIDE } = {}) {
+// kind "backdrop" = a 2D picture behind the window; kind "room" = a view of the 3D room itself,
+// judged against the 3D style guide, where readable clue text is part of the game (KAN-127).
+export function buildImageEvaluatorPrompt({ stage, mood = "Tense", purpose = "room backdrop seen through the window", kind = "backdrop", styleGuide = kind === "room" ? STYLE_GUIDE_3D : STYLE_GUIDE } = {}) {
   const stageData = STAGES[stage] || stage || {};
+  const cleanRule = kind === "room"
+    ? "- clean: no logos, watermarks or recognisable real people; follows the 'no people / no zombies' rule. Readable text on clue objects the puzzle needs (notes, reports, labels) is allowed and must not lower this score."
+    : "- clean: no text, logos, watermarks or recognisable real people; follows any 'no people / no zombies' rule in the style guide.";
   const system = [
     "ROLE: You are a strict art director for a zombie-apocalypse escape-room game.",
     "You judge whether an image fits the game's agreed visual style before it is shown to players.",
@@ -87,7 +92,7 @@ export function buildImageEvaluatorPrompt({ stage, mood = "Tense", purpose = "ro
     "- mood: matches the selected mood and the tense zombie-outbreak tone.",
     "- stage_fit: clearly belongs to this stage's location and climate.",
     "- readability: works as a game background – not cluttered, the scene reads clearly at a glance.",
-    "- clean: no text, logos, watermarks or recognisable real people; follows any 'no people / no zombies' rule in the style guide.",
+    cleanRule,
     `PASS MARK: ${PASS_MARK}. Set pass to true only when every score is ${PASS_MARK} or higher.`,
     "In reason, name the main strength and the main problem. If it fails, give a concrete change to the image prompt in fix; otherwise fix is an empty string.",
     "",
@@ -101,10 +106,10 @@ export function buildImageEvaluatorPrompt({ stage, mood = "Tense", purpose = "ro
 const MIME = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
 
 // Sends the image + prompt to a Gemini vision model. Uses a separate judge model if GEMINI_JUDGE_MODEL is set.
-export async function evaluateImage(file, { stage, mood, purpose } = {}) {
+export async function evaluateImage(file, { stage, mood, purpose, kind } = {}) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("No GEMINI_API_KEY in backend/.env");
-  const prompt = buildImageEvaluatorPrompt({ stage, mood, purpose });
+  const prompt = buildImageEvaluatorPrompt({ stage, mood, purpose, kind });
   const data = fs.readFileSync(file).toString("base64");
   const mimeType = MIME[path.extname(file).toLowerCase()] || "image/jpeg";
   const models = [process.env.GEMINI_JUDGE_MODEL, process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-flash-lite-latest"].filter(Boolean);

@@ -36,9 +36,13 @@ const STAGES = {
 
 const STORY_CONTEXT = `
 WORLD
-A virus escaped from a research lab. Society collapsed and the world fell.
-The outbreak's origin is revealed only after every zone in all four campaign
-stages has been completed.
+A virus outbreak spread to every continent and nobody knows where it started.
+Society collapsed and the world fell. Before the network went dark, the only
+cure research was split between two remote labs: the Amazonas Research Annex
+in Brazil (cure part 1, a fungal enzyme) and the Vostok Deep Lab in Antarctica
+(cure part 2 and the cure machine that combines them).
+The outbreak's origin is revealed only after every campaign stage has been
+completed. Never say or suggest that the virus came from these labs.
 
 THE PLAYER
 The player is a lone survivor searching abandoned facilities for the cure,
@@ -113,6 +117,10 @@ const HINT_LEVELS = {
 
 const STYLE_GUIDE =
   "Dark atmospheric digital painting, abandoned and overgrown, muted greens, browns and greys with one warm light source, cinematic wide shot at the player's eye level, detailed but not cluttered, no people, no zombies visible, no text in the image.";
+
+// KAN-112/127: the same art direction for the real-time 3D rooms, which are not 2D paintings.
+const STYLE_GUIDE_3D =
+  "Stylised low-poly 3D escape room rendered in real time: simple shapes with painterly lighting, dark and atmospheric, abandoned and overgrown, muted greens, browns and greys with one warm light source, cinematic view at the player's eye level, detailed but not cluttered, no people, no zombies visible. Readable text is allowed only on clue objects the puzzle needs (notes, reports, labels); no logos, watermarks or other text.";
 
 function normaliseSetting(value, fallback) {
   return typeof value === "string" ? value.trim().toLowerCase() : fallback;
@@ -864,6 +872,7 @@ export {
   PASS_MARK,
   HINT_LEVELS,
   STYLE_GUIDE,
+  STYLE_GUIDE_3D,
   moodBlock,
   block,
   sharedSystem,
