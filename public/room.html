@@ -79,22 +79,13 @@
   .star{width:34px;height:34px;border:1px solid var(--void-500);background:var(--void-900);color:var(--ash-100);cursor:pointer;font-family:var(--font-mono)}
   .star.on{background:var(--toxic-500);color:var(--void-900);border-color:var(--toxic-500)}
   /* ---------- KAN-30 news intro + KAN-126 mission briefing and story panel ---------- */
-  #newsOverlay{background:#050606;z-index:12;overflow:hidden}
-  #newsOverlay::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);animation:flick 4s infinite}
-  @keyframes flick{0%,100%{opacity:.9}47%{opacity:.9}48%{opacity:.4}49%{opacity:1}}
-  .news{width:min(860px,94vw);position:relative;z-index:1}
-  .news-top{display:flex;align-items:center;gap:12px}
-  .news-live{background:var(--blood-500);color:#fff;font-family:var(--font-hud);font-weight:700;letter-spacing:.12em;padding:6px 12px;border-radius:2px;animation:pulse 1.2s infinite}
-  @keyframes pulse{50%{opacity:.55}}
-  .news-chan{font-family:var(--font-mono);font-size:13px;color:var(--ash-300)}
-  .news h1{font-family:var(--font-display);font-weight:400;font-size:clamp(40px,7vw,76px);line-height:.95;margin:18px 0 6px;color:var(--ash-100)}
-  .news h1 span{color:var(--blood-500)}
-  .news-lines{min-height:190px;margin:18px 0;border-left:3px solid var(--blood-500);padding-left:18px}
-  .news-lines p{font-size:19px;line-height:28px;margin:0 0 10px;opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s}
-  .news-lines p.on{opacity:1;transform:none}
-  .ticker{position:fixed;left:0;right:0;bottom:0;background:var(--blood-500);color:#fff;font-family:var(--font-hud);font-weight:700;font-size:18px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;padding:10px 0;z-index:1}
-  .ticker span{display:inline-block;padding-left:100%;animation:tick 38s linear infinite}
-  @keyframes tick{to{transform:translateX(-100%)}}
+  #clipOverlay{background:#000;z-index:12}
+  .clip{position:relative;width:min(100vw,calc(100vh * 16 / 9 - 120px));aspect-ratio:16/9}
+  .clip video{width:100%;height:100%;display:block;background:#000}
+  .clip .scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+  .clip .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;padding:18px 32px}
+  .clip-row{position:fixed;right:24px;bottom:24px;display:flex;gap:8px;z-index:13}
+  .clip-cc{position:fixed;left:24px;bottom:28px;z-index:13;color:var(--ash-300);font-size:14px}
   #briefOverlay .card{width:min(900px,94vw);max-height:92vh;overflow:auto;padding:20px 28px}
   #briefOverlay .card p,#briefOverlay li{font-size:15px;line-height:21px}
   .brief-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}
@@ -115,7 +106,6 @@
   #storyBody h3:first-child{margin-top:0}
   #storyBody p{margin:4px 0} #storyBody ul{margin:4px 0;padding-left:18px} #storyBody li{margin:3px 0}
   #storyBody li b{color:var(--hazard-400);font-weight:600}
-  @media (prefers-reduced-motion: reduce){.ticker span,#newsOverlay::after,.news-live{animation:none}}
 </style>
 </head>
 <body>
@@ -146,15 +136,12 @@
   <div class="head"><b>STORY SO FAR</b><button id="storyClose" aria-label="Close story">×</button></div>
   <div id="storyBody"></div>
 </aside>
-<!-- KAN-30: breaking-news intro, shown before the first room (Brazil) while the AI builds it -->
-<div class="overlay hidden" id="newsOverlay" role="dialog" aria-label="Breaking news">
-  <div class="news">
-    <div class="news-top"><span class="news-live">BREAKING NEWS</span><span class="news-chan">EMERGENCY BROADCAST NETWORK · LIVE · <span id="newsClock">03:17</span></span></div>
-    <h1>GLOBAL OUTBREAK: <span>CONTAINMENT LOST</span></h1>
-    <div class="news-lines" id="newsLines" aria-live="polite"></div>
-    <div class="row"><button class="btn primary" id="newsNext">Continue</button><button class="btn secondary" id="newsSkip">Skip intro</button></div>
-  </div>
-  <div class="ticker" aria-hidden="true"><span id="newsTicker"></span></div>
+<!-- KAN-30 + KAN-126: short videos before the room (news intro, then a camera tour of the room) -->
+<div class="overlay hidden" id="clipOverlay" role="dialog" aria-label="Intro video">
+  <div class="clip"><video id="clipVid" playsinline preload="auto"></video><div class="scan"></div>
+    <button class="btn primary play hidden" id="clipPlay">▶ Play broadcast</button></div>
+  <span class="clip-cc" id="clipCC">Captions are read aloud · turn sound off in Settings</span>
+  <div class="clip-row"><button class="btn secondary" id="clipSkip">Skip</button></div>
 </div>
 <!-- KAN-126: mission briefing before every room (the AI builds the room in the background) -->
 <div class="overlay hidden" id="briefOverlay" role="dialog" aria-label="Mission briefing">
@@ -701,6 +688,7 @@ const STORY = {
     why: 'The cure research was split in two to keep it safe. The first half, a fungal enzyme, is sealed in the cure cabinet of this treehouse field station high in the Amazon canopy. At 03:17 every containment lock in the station engaged at once, and nobody has answered the radio since.',
     goal: 'Find the override code, open the sealed cure cabinet and take <b>Cure part 1: Fungal enzyme</b>. Then get out across the rope bridge before the timer runs out.',
     items: ['Half-full flare', 'Incident report', 'Maintenance key', 'Cure part: Fungal enzyme'],
+    carry: 'You carry a half-full flare.',
     next: 'Vostok Deep Lab, Antarctica, where the cure machine combines both cure parts.'
   },
   4: {
@@ -709,6 +697,7 @@ const STORY = {
     why: 'Vostok Deep Lab holds the last working cure machine. It combines the two cure parts into the first dose of the cure. The station is running on emergency power and a whiteout has buried the entrance.',
     goal: 'Unlock <b>Cure part 2: Cold stabiliser</b>, load both parts into the cure machine and make the cure before the power fails.',
     items: ['Cure part: Fungal enzyme', 'Cure part: Cold stabiliser'],
+    carry: 'You carry the fungal enzyme from Brazil.',
     next: 'This is the last lab. Make the cure, then signal the helicopter and get out.'
   }
 };
@@ -718,11 +707,8 @@ function showBriefing(stage) {
   const st = STORY[stage]; if (!st) return;
   $('briefKicker').textContent = st.kicker; $('briefTitle').textContent = st.title; $('briefPlace').textContent = st.place;
   $('briefBody').innerHTML =
-    `<div class="brief-cols"><div class="brief-sec"><span class="label">Who you are</span><p>${st.who}</p></div>` +
-    `<div class="brief-sec"><span class="label">Why you are here</span><p>${st.why}</p></div></div>` +
     `<div class="brief-sec brief-goal"><span class="label">Your goal</span><p>${st.goal}</p></div>` +
-    `<div class="brief-cols"><div class="brief-sec"><span class="label">What you carry and what you will find</span>${itemList(st.items)}</div>` +
-    `<div class="brief-sec"><span class="label">Next</span><p>${st.next}</p><p class="muted">Drag to look around and click glowing objects. Open the <b>Story</b> tab at the bottom any time to re-read this.</p></div></div>`;
+    `<p class="muted brief-sec">${st.carry} The full story and what every item is for are in the <b>Story</b> tab.</p>`;
   $('briefOverlay').classList.remove('hidden');
 }
 const clueLog = new Map();
@@ -746,37 +732,57 @@ function toggleStory(open) {
 $('storyBtn').addEventListener('click', () => toggleStory());
 $('storyClose').addEventListener('click', () => toggleStory(false));
 
-/* ---------- KAN-30: breaking-news intro before the first room ---------- */
-const NEWS_LINES = [
-  'This is the Emergency Broadcast Network. If you can hear this, stay where you are.',
-  'Eighteen hours ago a virus escaped a research lab. It has now been reported on every continent.',
-  'Before the network went dark, scientists split the only cure research between two remote labs to keep it safe.',
-  'The Amazonas Research Annex in Brazil holds the first half. The Vostok Deep Lab in Antarctica holds the machine that completes it.',
-  'Both labs have stopped responding. Any survivor who can reach them: find the cure.'
-];
-const NEWS_TICKER = 'INFECTION REPORTED ON EVERY CONTINENT • CITIES UNDER QUARANTINE • AMAZONAS RESEARCH ANNEX, BRAZIL: LAST SIGNAL 03:17 • VOSTOK DEEP LAB, ANTARCTICA: RUNNING ON EMERGENCY POWER • DO NOT APPROACH THE INFECTED • STAY TUNED FOR UPDATES • ';
-let newsTimer = null, newsShown = 0;
-function showNews() {
-  $('newsLines').innerHTML = NEWS_LINES.map(t => `<p>${t}</p>`).join('');
-  $('newsTicker').textContent = NEWS_TICKER.repeat(2);
-  const now = new Date(); $('newsClock').textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  newsShown = 0; $('newsOverlay').classList.remove('hidden'); $('newsNext').focus();
-  const step = () => { const ps = $('newsLines').children; if (newsShown < ps.length) ps[newsShown++].classList.add('on'); else clearInterval(newsTimer); };
-  step(); newsTimer = setInterval(step, 2200);
+/* ---------- KAN-30 + KAN-126: short intro videos, with the captions read aloud by the browser ---------- */
+// Videos are in public/video. Each cue is [seconds, line]; the browser's speech voice reads it at that time.
+const CLIPS = {
+  news: { src: '/video/news-intro.mp4', cues: [
+    [0.4, 'This is the Emergency Broadcast Network.'],
+    [2.5, 'Reports of the outbreak are coming in from every continent.'],
+    [6.4, 'New York.'],
+    [8.8, 'London.'],
+    [11.2, 'Bogotá.'],
+    [13.6, 'Cape Town. The streets are empty.'],
+    [16.0, 'The only cure was split between two remote labs.'],
+    [20.0, 'Part one: the Amazonas Research Annex, in Brazil.'],
+    [24.0, 'Part two: the Vostok Deep Lab, in Antarctica.'],
+    [28.0, 'Both labs have gone silent. Find the cure.']] },
+  1: { src: '/video/brazil-briefing.mp4', cues: [
+    [0.4, 'Amazonas Research Annex. Every lock engaged at three seventeen.'],
+    [3.9, 'The first half of the cure is sealed in this crate.'],
+    [7.5, 'The override code is somewhere in this room.'],
+    [10.9, 'Then escape across the rope bridge, before the timer runs out.'],
+    [14.3, 'Verdant Protocol. The clock starts when you enter.']] }
+};
+const clipSeen = k => { try { return sessionStorage.getItem('seen-' + k) === '1'; } catch (e) { return false; } };
+const markClipSeen = k => { try { sessionStorage.setItem('seen-' + k, '1'); } catch (e) { /* storage unavailable */ } };
+function say(text) {
+  if (!audioOn() || !window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(text); u.rate = 1.02; u.pitch = 0.95;
+  const voices = speechSynthesis.getVoices();
+  const v = voices.find(x => /en-GB/i.test(x.lang)) || voices.find(x => /^en/i.test(x.lang)); if (v) u.voice = v;
+  speechSynthesis.speak(u);
 }
-function closeNews() {
-  clearInterval(newsTimer); $('newsOverlay').classList.add('hidden');
-  try { sessionStorage.setItem('newsSeen', '1'); } catch (e) { /* storage unavailable */ }
-  $('briefGo').focus({ preventScroll: true });
+let clipDone = null;
+function playClip(key, done) {
+  const clip = CLIPS[key], v = $('clipVid'); let next = 0;
+  clipDone = () => { markClipSeen(key); done(); };
+  v.src = clip.src; v.muted = !audioOn(); v.currentTime = 0;
+  $('clipCC').classList.toggle('hidden', !audioOn());
+  $('clipOverlay').classList.remove('hidden'); $('clipPlay').classList.add('hidden');
+  v.ontimeupdate = () => { while (next < clip.cues.length && v.currentTime >= clip.cues[next][0]) say(clip.cues[next++][1]); };
+  v.onended = endClip;
+  // browsers only allow sound and speech after a click on this page, so show a Play button if needed
+  v.play().catch(() => { $('clipPlay').classList.remove('hidden'); $('clipPlay').focus(); });
 }
-$('newsSkip').addEventListener('click', closeNews);
-$('newsNext').addEventListener('click', () => {
-  const ps = $('newsLines').children;
-  if (newsShown < ps.length) { [...ps].forEach(p => p.classList.add('on')); newsShown = ps.length; clearInterval(newsTimer); }
-  else closeNews();
-});
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('newsOverlay').classList.contains('hidden')) closeNews(); });
-const newsSeen = () => { try { return sessionStorage.getItem('newsSeen') === '1'; } catch (e) { return false; } };
+function endClip() {
+  const v = $('clipVid'); v.pause(); v.ontimeupdate = null; v.onended = null;
+  try { speechSynthesis.cancel(); } catch (e) { /* no speech */ }
+  $('clipOverlay').classList.add('hidden');
+  const d = clipDone; clipDone = null; if (d) d();
+}
+$('clipPlay').addEventListener('click', () => { $('clipPlay').classList.add('hidden'); $('clipVid').play(); });
+$('clipSkip').addEventListener('click', endClip);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('clipOverlay').classList.contains('hidden')) endClip(); });
 function renderInventory() {
   const total = Math.max(INV_SLOTS, inventory.length);
   $('invSlots').innerHTML = Array.from({ length: total }, (_, i) => inventory[i]
@@ -805,9 +811,10 @@ function setStatus(text, cls = 'muted') {
 // Show the news (first room only) and the briefing, and build the room with the AI in the background.
 function begin(settings) {
   $('startOverlay').classList.add('hidden');
-  showBriefing(settings.stage);
-  if (settings.stage === 1 && !newsSeen()) showNews();
   generate(settings);
+  const card = () => { showBriefing(settings.stage); $('briefGo').focus({ preventScroll: true }); };
+  const tour = () => (CLIPS[settings.stage] && !clipSeen(settings.stage)) ? playClip(settings.stage, card) : card();
+  if (settings.stage === 1 && !clipSeen('news')) playClip('news', tour); else tour();
 }
 $('briefGo').addEventListener('click', () => { if (pending) startGame(pending.data, pending.settings); });
 $('briefRetry').addEventListener('click', () => { if (lastSettings) generate(lastSettings); });
@@ -936,7 +943,7 @@ function startGame(data, settings) {
   baseObjective = r.objective; seen.clear(); renderTracker();
   gm(r.story_intro);
   if (settings.chaos === 'High') { alarm.intensity = 18; scene.fog.density *= 1.4; bloom.strength = 0.75; }
-  $('startOverlay').classList.add('hidden'); $('briefOverlay').classList.add('hidden'); $('newsOverlay').classList.add('hidden'); clueLog.clear(); $('hudTop').classList.remove('hidden'); $('hudBottom').classList.remove('hidden');
+  $('startOverlay').classList.add('hidden'); $('briefOverlay').classList.add('hidden'); if (!$('clipOverlay').classList.contains('hidden')) endClip(); clueLog.clear(); $('hudTop').classList.remove('hidden'); $('hudBottom').classList.remove('hidden');
   totalSeconds = settings.timeLimit === 'Unlimited' ? Infinity : Number(settings.timeLimit) * 60; secondsLeft = totalSeconds;
   clearInterval(timerId); timerId = setInterval(tick, 1000); tick();
 }

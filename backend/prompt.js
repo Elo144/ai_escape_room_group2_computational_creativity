@@ -36,9 +36,13 @@ const STAGES = {
 
 const STORY_CONTEXT = `
 WORLD
-A virus escaped from a research lab. Society collapsed and the world fell.
-The outbreak's origin is revealed only after every zone in all four campaign
-stages has been completed.
+A virus outbreak spread to every continent and nobody knows where it started.
+Society collapsed and the world fell. Before the network went dark, the only
+cure research was split between two remote labs: the Amazonas Research Annex
+in Brazil (cure part 1, a fungal enzyme) and the Vostok Deep Lab in Antarctica
+(cure part 2 and the cure machine that combines them).
+The outbreak's origin is revealed only after every campaign stage has been
+completed. Never say or suggest that the virus came from these labs.
 
 THE PLAYER
 The player is a lone survivor searching abandoned facilities for the cure,
