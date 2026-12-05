@@ -248,7 +248,7 @@ const LOOKS = {
   1: { name: 'Brazil',     img: '/stage-brazil.jpg',     canopy: true, theme: 'jungle', start: ['Half-full flare'], finds: { 0: 'Incident report', 1: 'Jet fuel canister', 2: 'Flight coordinates', 3: 'Maintenance key' }, aiReacts: true, sun: 0xc8e09a, fog: 0x0f1f12, fogD: 0.05, fire: 3, particles: 'rain', pColor: 0x9fb8c8 },
   2: { name: 'New York',   img: '/img/nyc-sunset.jpg',   sun: 0xf5b25c, fog: 0x2a1a10, fogD: 0.035, fire: 6,  particles: 'embers', pColor: 0xff7a1a, x: -11.5, y: -1, w: 64 },
   3: { name: 'Europe',     img: '/stage-europe.jpg',     sun: 0xdfe8f0, fog: 0x1a1f24, fogD: 0.03,  fire: 0,  particles: 'snow',   pColor: 0xe9ede8 },
-  4: { name: 'Antarctica', img: '/stage-antarctica.jpg', sun: 0x9fc4ff, fog: 0x1a2433, fogD: 0.045, fire: 0,  particles: 'snow',   pColor: 0xffffff }
+  4: { name: 'Antarctica', img: '/stage-antarctica.jpg', blizzard: true, theme: 'ice', start: ['Cure part: Fungal enzyme'], finds: { 0: 'Logbook page', 3: 'Spare maintenance key' }, aiReacts: true, sun: 0x9fc4ff, fog: 0x1a2433, fogD: 0.03, fire: 0, particles: 'snow', pColor: 0xffffff }
 };
 
 /* ---------- Renderer, scene, camera ---------- */
@@ -304,6 +304,7 @@ function setBackdrop(look) {
     backdrop.material.map = tex; backdrop.material.color.set(0xffffff); backdrop.material.needsUpdate = true;
   };
   if (look.canopy) apply(canopyTexture());
+  else if (look.blizzard) apply(blizzardTexture());
   else new THREE.TextureLoader().load(look.img, apply);
 }
 let canopyTex = null;
@@ -439,14 +440,15 @@ const boardTex = new THREE.CanvasTexture(boardCanvas); boardTex.colorSpace = THR
 const board = new THREE.Group(); board.position.set(-4.5, 1.6, -4.4); board.rotation.y = Math.PI / 2; scene.add(board);
 box(2.0, 1.0, 0.04, M.frame, 0, 0, 0, board);
 const boardFace = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.92), new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.6 })); boardFace.position.z = 0.025; board.add(boardFace);
-let boardJungle = false, lastBoard = ['', ''];
+let boardTheme = '', lastBoard = ['', ''];
 function drawBoard(title, text) {
   lastBoard = [title, text];
-  const c = boardCanvas.getContext('2d');
-  c.fillStyle = boardJungle ? '#e3d5b4' : '#f2efe6'; c.fillRect(0, 0, 1024, 512);
-  if (boardJungle) { c.fillStyle = 'rgba(90,60,30,0.18)'; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(120 + i * 170, 420 - (i % 2) * 300, 40 + i * 6, 0, 7); c.fill(); } }
-  c.fillStyle = boardJungle ? '#6b2412' : '#1b2a6b'; c.font = 'bold 44px Barlow, sans-serif'; c.fillText(title.toUpperCase().slice(0, 34), 40, 70);
-  if (boardJungle) c.fillStyle = '#2b2118';
+  const c = boardCanvas.getContext('2d'), j = boardTheme === 'jungle', ice = boardTheme === 'ice';
+  c.fillStyle = j ? '#e3d5b4' : ice ? '#e9eef2' : '#f2efe6'; c.fillRect(0, 0, 1024, 512);
+  if (j) { c.fillStyle = 'rgba(90,60,30,0.18)'; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(120 + i * 170, 420 - (i % 2) * 300, 40 + i * 6, 0, 7); c.fill(); } }
+  if (ice) { const r = c.createRadialGradient(512, 256, 200, 512, 256, 620); r.addColorStop(0, 'rgba(200,225,245,0)'); r.addColorStop(1, 'rgba(200,225,245,0.9)'); c.fillStyle = r; c.fillRect(0, 0, 1024, 512); }
+  c.fillStyle = j ? '#6b2412' : ice ? '#1b3a5a' : '#1b2a6b'; c.font = 'bold 44px Barlow, sans-serif'; c.fillText(title.toUpperCase().slice(0, 34), 40, 70);
+  if (j) c.fillStyle = '#2b2118'; if (ice) c.fillStyle = '#1d2a33';
   c.font = '32px Barlow, sans-serif'; wrap(c, text, 40, 140, 940);
   boardTex.needsUpdate = true;
 }
@@ -499,7 +501,7 @@ function plankTexture() {
 const plank = plankTexture();
 const woodMat = mat(0x5b4330, 0.9), barkMat = mat(0x3b2a1c, 1);
 const leafDark = mat(0x2f5a2a, 0.9, 0, { flatShading: true }), leafLight = mat(0x4f8a3a, 0.9, 0, { flatShading: true });
-const jungle = new THREE.Group(); jungle.visible = false; scene.add(jungle);
+const jungle = new THREE.Group(); jungle.visible = false; jungle.userData.themeRoot = true; scene.add(jungle);
 
 // the trunk and a branch seen through the open window
 const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.1, 24, 10), barkMat); trunk.position.set(-2.4, 6, -9); trunk.castShadow = true; jungle.add(trunk);
@@ -520,10 +522,10 @@ const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, H - 2.6, 4), 
 
 /* ---------- KAN-108: treehouse versions of the 5 objects and the cure cabinet ---------- */
 // Every object keeps its lab look for other rooms; the jungle theme hides the lab parts and shows these.
-const labParts = [], jungleParts = [];
-function skin(group, build, keep = []) {
-  group.children.forEach(c => { if (!keep.includes(c)) labParts.push(c); });
-  const g = new THREE.Group(); g.visible = false; build(g); group.add(g); jungleParts.push(g);
+const skinned = new Set(), skinParts = []; // parts hidden per theme, and the theme versions added
+function skin(group, build, keep = [], kind = 'jungle') {
+  group.children.forEach(c => { if (!keep.includes(c)) { (c.userData.hideIn ??= new Set()).add(kind); skinned.add(c); } });
+  const g = new THREE.Group(); g.visible = false; build(g); group.add(g); skinParts.push([g, kind]);
   g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); if (interactive.includes(group)) o.userData.owner = group; o.castShadow = true; o.receiveShadow = true; } });
 }
 function rod(a, b, r, material, parent) {
@@ -639,21 +641,23 @@ skin(cabinet, g => {
 // switch between the lab and the treehouse
 const labLook = { wall: M.wall.color.getHex(), ceiling: M.ceiling.color.getHex(), floor: M.floor.color.getHex(), bench: M.bench.color.getHex(), benchTop: M.benchTop.color.getHex() };
 const benchWood = new Map([[labLook.bench, 0x6b5238], [labLook.benchTop, 0x2e2218]]);
-function recolorBench(group, on) {
+const benchIce = new Map([[labLook.bench, 0xc9d2d8], [labLook.benchTop, 0x3a4650]]);
+function recolorBench(group, theme) {
+  const map = theme === 'jungle' ? benchWood : theme === 'ice' ? benchIce : null;
   group.traverse(o => {
     if (!o.isMesh) return;
     o.userData.origColor ??= o.material.color.getHex();
-    const wood = benchWood.get(o.userData.origColor);
-    if (wood !== undefined) o.material.color.setHex(on ? wood : o.userData.origColor);
+    const c = map?.get(o.userData.origColor);
+    o.material.color.setHex(c ?? o.userData.origColor);
   });
 }
 /* ---------- Decoys: extra things to search so the real clues are harder to spot (Brazil) ---------- */
 // Only shown and clickable in the treehouse. They give believable but useless text, a few with red-herring numbers.
 const decoys = [];
-function decoy(name, text, [x, y, z], rotY, build) {
-  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rotY; build(g); jungle.add(g);
+function decoy(name, text, [x, y, z], rotY, build, parent = jungle) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rotY; build(g); parent.add(g);
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  makeInteractive(g, name); interactive.pop(); g.userData.description = text; g.userData.decoy = true; decoys.push(g);
+  makeInteractive(g, name); interactive.pop(); g.userData.description = text; g.userData.decoy = true; g.userData.theme = parent === jungle ? 'jungle' : 'ice'; decoys.push(g);
 }
 const D_ = { canvas: mat(0x6f6a3c, 0.95), net: new THREE.MeshStandardMaterial({ color: 0xd8d4c0, roughness: 1, transparent: true, opacity: 0.35, side: THREE.DoubleSide }),
   rubber: mat(0x2a2d22, 0.7), mud: mat(0x4a3622, 1), tin: mat(0x8d9290, 0.4, 0.7), blue: mat(0x1f5fd6, 0.4, 0, { emissive: 0x0a2a7a, emissiveIntensity: 0.6 }),
@@ -719,18 +723,19 @@ decoy('Footlocker', 'A footlocker. An old combination is scratched into the lid:
 });
 
 function applyTheme(theme) {
-  const j = theme === 'jungle';
-  jungle.visible = j; glass.visible = !j; fluo.visible = !j; chair.visible = !j;
-  M.wall.color.setHex(j ? 0x5b4330 : labLook.wall);
-  M.ceiling.color.setHex(j ? 0x35441f : labLook.ceiling);
-  M.floor.color.setHex(j ? 0xffffff : labLook.floor);
-  M.floor.map = j ? plank : null; M.floor.roughness = j ? 0.85 : 0.38; M.floor.metalness = j ? 0 : 0.1; M.floor.needsUpdate = true;
-  M.bench.color.setHex(j ? 0x6b5238 : labLook.bench); M.benchTop.color.setHex(j ? 0x2e2218 : labLook.benchTop);
-  recolorBench(bench1, j);
-  labParts.forEach(p => { p.visible = !j; }); jungleParts.forEach(p => { p.visible = j; });
-  if (typeof pickupList !== 'undefined') syncPickups();
-  decoys.forEach(d => { const i = interactive.indexOf(d); if (j && i < 0) interactive.push(d); if (!j && i >= 0) interactive.splice(i, 1); });
-  boardJungle = j; drawBoard(...lastBoard);
+  const j = theme === 'jungle', ice = theme === 'ice';
+  jungle.visible = j; iceG.visible = ice; glass.visible = !j; fluo.visible = !j; chair.visible = !j && !ice;
+  M.wall.color.setHex(j ? 0x5b4330 : ice ? 0xffffff : labLook.wall); M.wall.map = ice ? iceWallTex() : null; M.wall.needsUpdate = true;
+  M.ceiling.color.setHex(j ? 0x35441f : ice ? 0x5d6b78 : labLook.ceiling);
+  M.floor.color.setHex(j || ice ? 0xffffff : labLook.floor);
+  M.floor.map = j ? plank : ice ? iceFloorTex() : null; M.floor.roughness = j ? 0.85 : ice ? 0.55 : 0.38; M.floor.metalness = j ? 0 : ice ? 0.3 : 0.1; M.floor.needsUpdate = true;
+  M.bench.color.setHex(j ? 0x6b5238 : ice ? 0xc9d2d8 : labLook.bench); M.benchTop.color.setHex(j ? 0x2e2218 : ice ? 0x3a4650 : labLook.benchTop);
+  recolorBench(bench1, theme);
+  skinned.forEach(p => { p.visible = !p.userData.hideIn.has(theme); }); skinParts.forEach(([g, k]) => { g.visible = k === theme; });
+  syncPickups();
+  decoys.forEach(d => { const want = d.userData.theme === theme, i = interactive.indexOf(d); if (want && i < 0) interactive.push(d); if (!want && i >= 0) interactive.splice(i, 1); });
+  cabinet.userData.name = ice ? 'Cryo vault' : 'Sealed cure cabinet';
+  boardTheme = theme; drawBoard(...lastBoard);
   fireGlow.position.set(1.5, j ? 2.4 : 0.8, j ? -4.8 : BACK + 0.8);
 }
 
@@ -767,7 +772,8 @@ const gm = t => { $('gmText').textContent = t; };
 let baseObjective = ''; const seen = new Set();
 function renderTracker() {
   const need = (game ? NEEDED[game.stage.stage] || [] : []).map(n => (inventory.includes(n) ? '✓ ' : '○ ') + n.replace(' canister', '')).join(' · ');
-  $('objective').textContent = `${baseObjective} · Searched ${seen.size}/${interactive.filter(g => !g.userData.pickup && !g.userData.isPuzzle).length}${need ? ' · For the plane: ' + need : ''}`;
+  const synthNeeds = game?.stage.stage === 4 ? ' · Synthesiser: ' + [[CURE_PART[1], 'Enzyme'], [CURE_PART[4], 'Stabiliser'], [null, 'Key']].map(([n, l]) => ((n ? inventory.includes(n) : inventory.includes('Maintenance key') || inventory.includes('Spare maintenance key')) ? '✓ ' : '○ ') + l).join(' · ') : '';
+  $('objective').textContent = `${baseObjective} · Searched ${seen.size}/${interactive.filter(g => !g.userData.pickup && !g.userData.isPuzzle && !g.userData.machine).length}${need ? ' · For the plane: ' + need : ''}${synthNeeds}`;
 }
 /* ---------- Inventory (stages that define start / finds in LOOKS) ---------- */
 const INV_SLOTS = 10; let inventory = [];
@@ -798,9 +804,9 @@ const STORY = {
     kicker: 'Stage 2 of 2 · Final mission', title: 'WHITEOUT', place: 'Vostok Deep Lab · Antarctica',
     who: 'The same survivor, now carrying the fungal enzyme from Brazil, packed in ice.',
     why: 'Vostok Deep Lab holds the last working cure machine. It combines the two cure parts into the first dose of the cure. The station is running on emergency power and a whiteout has buried the entrance.',
-    goal: 'Unlock <b>Cure part 2: Cold stabiliser</b>, load both parts into the cure machine and make the cure before the power fails.',
-    items: ['Cure part: Fungal enzyme', 'Cure part: Cold stabiliser'],
-    carry: 'You carry the fungal enzyme from Brazil.',
+    goal: 'Crack the code on the <b>cryo vault</b> to get <b>Cure part 2: Cold stabiliser</b>. Then load both parts into the <b>cure synthesiser</b> and make the cure before the power fails. Its panel opens with a <b>maintenance key</b>.',
+    items: ['Cure part: Fungal enzyme', 'Cure part: Cold stabiliser', 'Maintenance key'],
+    carry: 'You carry the fungal enzyme from Brazil, and anything else you packed.',
     next: 'This is the last lab. Make the cure, then signal the helicopter and get out.'
   }
 };
@@ -972,7 +978,7 @@ const SCENERY = {
 };
 const BENCH_MIX = ['bottle', 'bottle', 'beaker', 'beaker', 'flask', 'jar', 'jar', 'tissue', 'tissue', 'paper', 'rack', 'pen', 'can', 'tissuebox', 'gloves', 'books'];
 const FLOOR_MIX = ['paper', 'paper', 'tissue', 'tissue', 'carton', 'carton', 'coil', 'can', 'bottle', 'bucket', 'books'];
-function surface(x, y, z, rotY) { const s = new THREE.Group(); s.position.set(x, y, z); s.rotation.y = rotY; jungle.add(s); s.userData.taken = []; return s; }
+function surface(x, y, z, rotY, parent = jungle) { const s = new THREE.Group(); s.position.set(x, y, z); s.rotation.y = rotY; parent.add(s); s.userData.taken = []; return s; }
 const free = (s, x, z, r) => s.userData.taken.every(([a, b, rr]) => Math.hypot(a - x, b - z) > rr + r) && !(s.userData.blocked || []).some(([x0, x1, z0, z1]) => x > x0 - r && x < x1 + r && z > z0 - r && z < z1 + r);
 function scatter(s, [x0, x1, z0, z1], count, mix, r = 0.06) {
   for (let n = 0, tries = 0; n < count && tries < count * 40; tries++) {
@@ -1035,6 +1041,7 @@ const ITEMS = {
   'Cure part: Cold stabiliser': { model: 'cure', color: 0x4fc3ff, front: 'STABILISER\nPART 2', info: ITEM_INFO['Cure part: Cold stabiliser'] }
 };
 for (const [n, d] of Object.entries(ITEMS)) ITEM_INFO[n] ??= d.info;
+const EXTRA_MODELS = {}; // more item models (the Antarctica items add theirs)
 const itemNotes = {}; // what the room object said, written on the item found there
 
 // Build an item model. Base at y = 0. Flat items lie with their front facing up (d.flat = true).
@@ -1060,11 +1067,11 @@ function buildItem(name) {
     case 'notebook': case 'photo': case 'postcard': case 'report': case 'coords': case 'sticky': {
       const sizes = { notebook: [0.15, 0.2], photo: [0.1, 0.075], postcard: [0.15, 0.1], report: [0.18, 0.25], coords: [0.15, 0.1], sticky: [0.075, 0.075] }, [w, h] = sizes[d.model];
       const tw = 512, th = Math.round(512 * h / w); let front, back;
-      if (d.model === 'notebook') { front = textTex(d.front, { w: tw, h: th, bg: '#2c4a2a', fg: '#e8c547', size: 64 }); back = textTex(d.back, { w: tw, h: th, bg: '#efe6cf', hand: true, size: 44, align: 'left' }); box(w, 0.015, h, mat(d.color, 0.9), 0, 0.0075, 0, g); }
+      if (d.model === 'notebook') { front = textTex(d.front, { w: tw, h: th, bg: '#' + d.color.toString(16).padStart(6, '0'), fg: '#e8c547', size: 64 }); back = textTex(d.back, { w: tw, h: th, bg: '#efe6cf', hand: true, size: 44, align: 'left' }); box(w, 0.015, h, mat(d.color, 0.9), 0, 0.0075, 0, g); }
       if (d.model === 'photo') { front = textTex('', { w: tw, h: th, bg: '#3f5a3a', draw: (c, W, H) => { c.fillStyle = '#7fa070'; c.fillRect(0, H * 0.6, W, H * 0.4); for (let i = 0; i < 5; i++) { const x = W * (0.15 + i * 0.175); c.fillStyle = ['#d9a066', '#8a5a3a', '#e0b88a', '#5a3a2a', '#c48a5a'][i]; c.beginPath(); c.arc(x, H * 0.42, W * 0.05, 0, 7); c.fill(); c.fillStyle = ['#b5371f', '#3a7bd5', '#e8c547', '#2c4a2a', '#d9731f'][i]; c.fillRect(x - W * 0.06, H * 0.5, W * 0.12, H * 0.3); } c.strokeStyle = '#111'; c.lineWidth = 6; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(W * 0.68, H * 0.3 + k * 6); c.lineTo(W * 0.79, H * 0.38 + k * 4); c.stroke(); } c.strokeStyle = '#fff'; c.lineWidth = 18; c.strokeRect(0, 0, W, H); } }); back = textTex(d.back, { w: tw, h: th, bg: '#f2efe6', hand: true, size: 56 }); }
       if (d.model === 'postcard') { front = textTex(d.front, { w: tw, h: th, fg: '#ffffff', size: 40, draw: (c, W, H) => { const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#ff9a4a'); gr.addColorStop(1, '#4a2a6a'); c.fillStyle = gr; c.fillRect(0, 0, W, H); c.fillStyle = '#1a1a2a'; c.beginPath(); c.moveTo(W * 0.45, H); c.quadraticCurveTo(W * 0.6, H * 0.1, W * 0.75, H); c.fill(); c.beginPath(); c.moveTo(W * 0.2, H); c.quadraticCurveTo(W * 0.3, H * 0.5, W * 0.45, H); c.fill(); }, bg: null }); back = textTex(d.back, { w: tw, h: th, bg: '#f2efe6', hand: true, size: 44 }); }
       if (d.model === 'sticky') { front = textTex(d.front, { w: tw, h: th, bg: '#f7e26b', hand: true, size: 64 }); back = textTex('', { w: 64, h: 64, bg: '#e8d35a' }); }
-      if (d.model === 'report') { front = textTex(null, { w: tw, h: th, bg: '#f2efe6', size: 34, align: 'left', weight: '600', lines: ['INCIDENT REPORT', '', note || 'The ink has run. Read the board on the wall.'] }); back = textTex('Filed by: night shift\n03:17', { w: tw, h: th, bg: '#e6dfcf', hand: true, size: 40 }); }
+      if (d.model === 'report') { front = textTex(null, { w: tw, h: th, bg: '#f2efe6', size: 34, align: 'left', weight: '600', lines: [d.title || 'INCIDENT REPORT', '', note || 'The ink has run. Read the board on the wall.'] }); back = textTex(d.back || 'Filed by: night shift\n03:17', { w: tw, h: th, bg: '#e6dfcf', hand: true, size: 40 }); }
       if (d.model === 'coords') { front = textTex(null, { w: tw, h: th, bg: '#f2efe6', size: 46, lines: ['VOSTOK DEEP LAB', '78°28′ S · 106°48′ E', 'ALT 3,488 m'] }); back = textTex(note || 'Fly south. Do not wait for the storm.', { w: tw, h: th, bg: '#e6dfcf', hand: true, size: 44 }); }
       if (d.model === 'notebook') sheet(w, h, front, back, g, 0.0155, -0.0005); else sheet(w, h, front, back, g, 0.002); d.flat = true; break; }
     case 'pencil': { const c = cyl(0.004, 0.004, 0.07, C.yellow, 0, 0.004, 0, g, 6); c.rotation.z = Math.PI / 2; const t = cyl(0.0001, 0.004, 0.012, C.card, 0.041, 0.004, 0, g, 6); t.rotation.z = -Math.PI / 2; break; }
@@ -1096,7 +1103,7 @@ function buildItem(name) {
     case 'jerrycan': { box(0.17, 0.24, 0.08, mat(0xb5371f, 0.55, 0.3), 0, 0.12, 0, g); for (const x of [-0.04, 0.04]) box(0.015, 0.03, 0.03, mat(0xb5371f, 0.55, 0.3), x, 0.255, 0, g); box(0.1, 0.012, 0.03, mat(0xb5371f, 0.55, 0.3), 0, 0.27, 0, g);
       cyl(0.015, 0.015, 0.03, C.black, 0.065, 0.25, 0, g, 10).rotation.z = -0.5; const f = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.12), texMat(L(d.front, { w: 256, h: 256, bg: '#e8c547', fg: '#161616', size: 52 }))); f.position.set(0, 0.12, 0.041); g.add(f);
       const b = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.14), texMat(textTex(note || 'Fill to the line. Do not smoke.', { w: 256, h: 300, bg: '#efe6cf', hand: true, size: 40 }))); b.rotation.y = Math.PI; b.position.set(0, 0.12, -0.041); g.add(b); break; }
-    default: box(0.06, 0.06, 0.06, C.card, 0, 0.03, 0, g);
+    default: { const x = EXTRA_MODELS[d.model]; if (x) { const r = x(g, d, L, note); if (r) return wrapUp(r, d); } else box(0.06, 0.06, 0.06, C.card, 0, 0.03, 0, g); }
   }
   return wrapUp(g, d);
 }
@@ -1105,7 +1112,7 @@ function wrapUp(g, d) { g.userData.flat = d.flat; g.traverse(o => { if (o.isMesh
 function itemWriting(name) {
   const d = ITEMS[name] || {}, n = itemNotes[name];
   const front = d.model === 'report' ? n || 'The ink has run.' : d.model === 'coords' ? 'VOSTOK DEEP LAB · 78°28′ S · 106°48′ E · ALT 3,488 m' : d.tag || d.front;
-  const back = d.model === 'report' ? 'Filed by: night shift, 03:17' : ['coords', 'jerrycan', 'key'].includes(d.model) && n ? n : d.back;
+  const back = d.model === 'report' ? d.back || 'Filed by: night shift, 03:17' : ['coords', 'jerrycan', 'key'].includes(d.model) && n ? n : d.back;
   return { front, back };
 }
 
@@ -1143,7 +1150,8 @@ for (const pts of [[[-4.6, -3], [-3.4, -2.5], [-2.2, -2.4], [-1.5, -2.55]], [[4.
 }
 
 /* Picking things up and dropping them */
-function syncPickups() { const j = jungle.visible; pickupList.forEach(p => { const want = p.visible && (j || p.userData.anyTheme), i = interactive.indexOf(p); if (want && i < 0) interactive.push(p); if (!want && i >= 0) interactive.splice(i, 1); }); }
+const rootShown = o => { for (let q = o.parent; q; q = q.parent) if (q.userData.themeRoot) return q.visible; return true; };
+function syncPickups() { pickupList.forEach(p => { const want = p.visible && (p.userData.anyTheme || rootShown(p)), i = interactive.indexOf(p); if (want && i < 0) interactive.push(p); if (!want && i >= 0) interactive.splice(i, 1); }); }
 function hidePickup(g) { g.visible = false; const i = interactive.indexOf(g); if (i >= 0) interactive.splice(i, 1); if (hovered === g) { setGlow(g, false); hovered = null; $('tag').classList.add('hidden'); cv.classList.remove('pointing'); } }
 function pickUp(g) {
   const name = g.userData.pickup;
@@ -1153,7 +1161,7 @@ function pickUp(g) {
 function dropItem(name) {
   if (name.startsWith('Cure part')) return;
   inventory = inventory.filter(n => n !== name); renderInventory(); renderTracker();
-  const host = jungle.visible ? jungle : scene;
+  const host = jungle.visible ? jungle : iceG.visible ? iceG : scene;
   let g = pickups.get(name); if (!g) { g = makePickup(name, host, 0, 0); g.userData.home = null; g.userData.anyTheme = true; }
   host.add(g); g.position.set(-1 + Math.random() * 2, 0, 0.15 + Math.random() * 0.45); g.rotation.set(0, Math.random() * 6, 0);
   g.visible = true; syncPickups(); closeItem(); toast('− ' + name); gm(`You drop the ${name.toLowerCase()} on the floor.`);
@@ -1219,6 +1227,264 @@ $('itemOverlay').addEventListener('click', e => { if (e.target.id === 'itemOverl
 addEventListener('keydown', e => { if (e.key === 'Escape' && itemOpen) closeItem(); });
 $('invSlots').addEventListener('click', e => { const s = e.target.closest('.slot.full'); if (s) openItem(inventory[+s.dataset.i]); });
 
+/* ---------- KAN-110: Antarctica – the Vostok Deep Lab (ice theme) ---------- */
+// Same room, re-skinned as a frozen research station: insulated wall panels, frost, icicles and snow blowing in.
+// It has its own decoys, scenery and items to pick up, a cryo vault (the puzzle lock) and the cure synthesiser,
+// which only runs with both cure parts and a maintenance key.
+const iceG = new THREE.Group(); iceG.visible = false; iceG.userData.themeRoot = true; scene.add(iceG);
+const I = {
+  white: mat(0xdfe6ea, 0.6), steel: mat(0x8c98a2, 0.4, 0.7, { envMapIntensity: 0.5 }), dark: mat(0x2a3138, 0.6, 0.5), orange: mat(0xd9631f, 0.65),
+  frost: new THREE.MeshStandardMaterial({ color: 0xeaf4ff, roughness: 0.9, transparent: true, opacity: 0.6 }),
+  ice: new THREE.MeshStandardMaterial({ color: 0xbfe3ff, roughness: 0.15, transparent: true, opacity: 0.75, emissive: 0x16324a, emissiveIntensity: 0.3 }),
+  snow: mat(0xeef3f8, 1, 0, { flatShading: true }), blue: mat(0x0b2a44, 0.3, 0, { emissive: 0x4fc3ff, emissiveIntensity: 1.4 }),
+  red: mat(0x220000, 0.4, 0, { emissive: 0xff3b30, emissiveIntensity: 1.4 }), yellow: mat(0xe8c547, 0.6), green: mat(0x2f4a3a, 0.6), glassBlue: new THREE.MeshStandardMaterial({ color: 0x9fd8ff, roughness: 0.05, transparent: true, opacity: 0.3, depthWrite: false })
+};
+function canvasTex(w, h, draw, repeat) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); } return t; }
+let _iceWall = null, _iceFloor = null, _blizzard = null;
+const iceWallTex = () => _iceWall ??= canvasTex(512, 512, (g, w, h) => {
+  g.fillStyle = '#6e7f8d'; g.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x += 128) { g.fillStyle = '#56656f'; g.fillRect(x, 0, 4, h); g.fillStyle = '#8a9aa6'; g.fillRect(x + 4, 0, 2, h); for (let y = 16; y < h; y += 64) { g.fillStyle = '#5f6e7a'; g.beginPath(); g.arc(x + 12, y, 3, 0, 7); g.fill(); } }
+  const fr = g.createLinearGradient(0, h, 0, h * 0.55); fr.addColorStop(0, 'rgba(230,242,252,0.7)'); fr.addColorStop(1, 'rgba(240,248,255,0)'); g.fillStyle = fr; g.fillRect(0, 0, w, h);
+  const top = g.createLinearGradient(0, 0, 0, h * 0.2); top.addColorStop(0, 'rgba(240,248,255,0.6)'); top.addColorStop(1, 'rgba(240,248,255,0)'); g.fillStyle = top; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(255,255,255,${0.1 + Math.random() * 0.35})`; g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 1 + Math.random() * 3); }
+}, [2, 1]);
+const iceFloorTex = () => _iceFloor ??= canvasTex(512, 512, (g, w, h) => {
+  g.fillStyle = '#6e7b86'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 32) for (let x = (y / 32) % 2 * 16; x < w; x += 32) { g.save(); g.translate(x, y); g.rotate(0.7); g.fillStyle = '#8796a2'; g.fillRect(-9, -2, 18, 4); g.restore(); }
+  for (let i = 0; i < 14; i++) { const r = g.createRadialGradient(0, 0, 0, 0, 0, 60 + Math.random() * 60); r.addColorStop(0, 'rgba(240,246,252,0.75)'); r.addColorStop(1, 'rgba(240,246,252,0)'); g.save(); g.translate(Math.random() * w, Math.random() * h); g.fillStyle = r; g.fillRect(-120, -120, 240, 240); g.restore(); }
+}, [4, 4]);
+// painted blizzard outside the window (style guide: dark, cold, muted, one warm light, eye level, no people or text)
+const blizzardTexture = () => _blizzard ??= (() => { const t = canvasTex(2048, 1024, (g, W, H) => {
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#1a2433'); sky.addColorStop(0.55, '#3a4c60'); sky.addColorStop(1, '#8a9cae'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(200,215,230,0.35)'; g.beginPath(); g.moveTo(0, H * 0.62); for (let x = 0; x <= W; x += 64) g.lineTo(x, H * 0.6 - Math.sin(x / 170) * 30 - Math.sin(x / 61) * 12); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+  g.fillStyle = '#c9d6e2'; g.beginPath(); g.moveTo(0, H * 0.75); for (let x = 0; x <= W; x += 64) g.lineTo(x, H * 0.74 - Math.sin(x / 260 + 1) * 22); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+  g.fillStyle = '#2a3440'; g.fillRect(W * 0.64, H * 0.58, 6, H * 0.14); g.fillRect(W * 0.61, H * 0.6, 120, 4);
+  const b = g.createRadialGradient(W * 0.645, H * 0.57, 0, W * 0.645, H * 0.57, 90); b.addColorStop(0, 'rgba(255,170,80,0.95)'); b.addColorStop(0.2, 'rgba(255,140,60,0.4)'); b.addColorStop(1, 'rgba(255,140,60,0)'); g.fillStyle = b; g.fillRect(W * 0.645 - 90, H * 0.57 - 90, 180, 180);
+  g.strokeStyle = 'rgba(235,242,250,0.35)'; g.lineWidth = 2; for (let i = 0; i < 1400; i++) { const x = Math.random() * W, y = Math.random() * H, l = 20 + Math.random() * 60; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y + l * 0.25); g.stroke(); }
+  const haze = g.createLinearGradient(0, 0, W, 0); haze.addColorStop(0, 'rgba(210,225,240,0.25)'); haze.addColorStop(0.5, 'rgba(210,225,240,0.05)'); haze.addColorStop(1, 'rgba(210,225,240,0.3)'); g.fillStyle = haze; g.fillRect(0, 0, W, H);
+}); return t; })();
+
+// icicles along the ceiling edges, frost round the window, snow blown in under the airlock and against the walls
+for (let i = 0; i < 46; i++) { const side = i % 3, len = 0.12 + Math.random() * 0.4, r = 0.015 + Math.random() * 0.03; const c = new THREE.Mesh(new THREE.ConeGeometry(r, len, 6), I.ice); c.rotation.x = Math.PI;
+  if (side === 0) c.position.set(-4.85 + Math.random() * 9.7, H - len / 2, BACK + 0.18); else c.position.set(side === 1 ? -4.85 : 4.85, H - len / 2, BACK + 0.4 + Math.random() * 7); iceG.add(c); }
+{ const t = canvasTex(1024, 512, (g, w, h) => { const r = g.createRadialGradient(w / 2, h / 2, h * 0.25, w / 2, h / 2, w * 0.62); r.addColorStop(0, 'rgba(235,245,255,0)'); r.addColorStop(0.7, 'rgba(235,245,255,0.45)'); r.addColorStop(1, 'rgba(235,245,255,0.95)'); g.fillStyle = r; g.fillRect(0, 0, w, h); for (let i = 0; i < 160; i++) { g.strokeStyle = 'rgba(255,255,255,0.5)'; g.beginPath(); const x = Math.random() < 0.5 ? Math.random() * 120 : w - Math.random() * 120, y = Math.random() * h; g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 60, y + (Math.random() - 0.5) * 60); g.stroke(); } });
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.9), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); f.position.set(0, 1.85, BACK + 0.05); iceG.add(f); }
+for (const [x, z, s] of [[4.5, 0.6, 1.1], [4.2, 1.2, 0.8], [-2.5, BACK + 0.35, 1.4], [1.5, BACK + 0.3, 1.2], [-4.6, -3.0, 0.9], [4.6, -1.6, 0.7], [0.2, BACK + 0.3, 0.9]]) { const d = new THREE.Mesh(new THREE.IcosahedronGeometry(0.5, 1), I.snow); d.position.set(x, 0, z); d.scale.set(s, 0.18, s * 0.6); d.receiveShadow = true; iceG.add(d); }
+const iceLight = new THREE.PointLight(0x7fc8ff, 3, 9, 2); iceLight.position.set(-3.4, 2.3, 0.5); iceG.add(iceLight);
+
+/* Ice versions of the five objects, the cryo vault (puzzle lock) and the benches */
+function stencilDark(text, w, h, col = '#1b2a33') { const m = stencil(text, w, h); m.material.map.image.getContext('2d'); const c = m.material.map.image, g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.fillStyle = col; g.font = `bold ${Math.round(c.height * 0.5)}px "Barlow Condensed", Impact, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, c.width / 2, c.height / 2); m.material.map.needsUpdate = true; return m; }
+// 1) Expedition logbook: a metal clipboard board, frosted at the edges (the AI text is drawn on the board face)
+skin(board, g => {
+  box(2.1, 1.1, 0.05, I.steel, 0, 0, -0.03, g);
+  box(2.12, 0.08, 0.07, I.frost, 0, 0.56, 0.01, g); box(0.4, 0.12, 0.05, I.dark, 0, 0.52, 0.03, g);
+  for (const [x, y] of [[-0.98, -0.5], [0.98, -0.5]]) { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.06, 0), I.snow); s.position.set(x, y, 0.03); s.scale.z = 0.4; g.add(s); }
+}, [boardFace], 'ice');
+// 2) Emergency power panel: a grey cabinet with gauges, a blinking warning light and cables to a battery bank
+const powerLight = I.red.clone();
+skin(fuse, g => {
+  box(0.24, 1.1, 0.8, mat(0x6b7782, 0.5, 0.5), 0.02, 0, 0, g); box(0.02, 1.0, 0.72, mat(0x56616b, 0.5, 0.5), -0.11, 0, 0, g);
+  for (const [y, z] of [[0.28, -0.18], [0.28, 0.18]]) { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.02, 20), I.white); d.rotation.z = Math.PI / 2; d.position.set(-0.12, y, z); g.add(d); const n = box(0.005, 0.08, 0.01, I.red, -0.135, y + 0.02, z, g); n.rotation.x = 0.7; }
+  for (let i = 0; i < 4; i++) box(0.03, 0.1, 0.05, i === 2 ? I.yellow : I.dark, -0.13, -0.05, -0.2 + i * 0.13, g);
+  const lamp = box(0.04, 0.08, 0.08, powerLight, -0.13, 0.46, 0.3, g); lamp.name = 'powerLamp';
+  const lab = stencilDark('EMERGENCY POWER', 0.6, 0.1, '#e8c547'); lab.rotation.y = -Math.PI / 2; lab.position.set(-0.125, -0.3, 0); g.add(lab);
+  box(0.5, 0.5, 0.7, I.dark, -0.5, -1.2, 0, g); for (const z of [-0.2, 0, 0.2]) box(0.1, 0.06, 0.1, I.yellow, -0.5, -0.92, z, g);
+  rod([-0.1, -0.55, 0.2], [-0.4, -0.95, 0.15], 0.02, C.black, g); rod([-0.1, -0.55, -0.2], [-0.45, -0.95, -0.1], 0.02, C.cables[2], g);
+}, [], 'ice');
+// 3) Satellite terminal: a rugged laptop showing a lost uplink, with a small dish beside it
+const satTex = canvasTex(512, 320, (g, w, h) => { g.fillStyle = '#071521'; g.fillRect(0, 0, w, h); g.strokeStyle = '#4fc3ff'; g.lineWidth = 4; g.beginPath(); g.arc(120, 200, 70, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); g.beginPath(); g.moveTo(120, 200); g.lineTo(170, 130); g.stroke();
+  g.fillStyle = '#4fc3ff'; g.font = 'bold 40px "JetBrains Mono", monospace'; g.fillText('UPLINK LOST', 220, 150); g.font = '26px "JetBrains Mono", monospace'; g.fillStyle = '#9fd8ff'; g.fillText('RETRYING...', 220, 200); g.fillStyle = '#ff6b5a'; g.fillText('SIGNAL 0%', 220, 245); });
+skin(computer, g => {
+  box(0.48, 0.03, 0.34, mat(0x3a3f34, 0.6), 0, 0.015, 0.05, g); for (const x of [-0.25, 0.25]) box(0.03, 0.04, 0.36, mat(0xd9631f, 0.6), x, 0.02, 0.05, g);
+  const lid = new THREE.Group(); lid.position.set(0, 0.03, -0.12); lid.rotation.x = -0.25; g.add(lid); box(0.48, 0.32, 0.02, mat(0x3a3f34, 0.6), 0, 0.16, 0, lid);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.26), new THREE.MeshBasicMaterial({ map: satTex, toneMapped: false })); scr.position.set(0, 0.16, 0.011); lid.add(scr);
+  const dish = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 8, 0, Math.PI * 2, 0, 0.9), I.white); dish.material.side = THREE.DoubleSide; dish.position.set(0.42, 0.2, -0.05); dish.rotation.x = -1.1; g.add(dish);
+  rod([0.42, 0.0, -0.05], [0.42, 0.16, -0.05], 0.01, I.steel, g); box(0.1, 0.02, 0.1, I.steel, 0.42, 0.01, -0.05, g);
+}, [], 'ice');
+// 4) Sample freezer: a small lab freezer on the bench, frost round the lid, display flickering "-- °C"
+const freezerTex = canvasTex(256, 96, (g, w, h) => { g.fillStyle = '#06130c'; g.fillRect(0, 0, w, h); g.fillStyle = '#7cff4f'; g.font = 'bold 56px "JetBrains Mono", monospace'; g.fillText('-- °C', 30, 68); });
+skin(bench1, g => {
+  box(0.9, 0.55, 0.6, I.white, 0.55, 0.91 + 0.275, -0.1, g); box(0.92, 0.04, 0.62, I.frost, 0.55, 1.47, -0.1, g); box(0.88, 0.02, 0.02, I.dark, 0.55, 1.42, 0.205, g);
+  const disp = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.08), new THREE.MeshBasicMaterial({ map: freezerTex, toneMapped: false })); disp.position.set(0.3, 1.3, 0.202); g.add(disp);
+  box(0.06, 0.12, 0.03, I.steel, 0.85, 1.3, 0.215, g);
+  const rack = new THREE.Group(); rack.position.set(-0.6, 0.91, -0.2); g.add(rack); box(0.36, 0.02, 0.1, I.steel, 0, 0.01, 0, rack); box(0.36, 0.02, 0.1, I.steel, 0, 0.1, 0, rack);
+  for (let i = 0; i < 5; i++) cyl(0.022, 0.022, 0.16, I.ice, -0.14 + i * 0.07, 0.08, 0, rack, 10);
+}, benchKeep, 'ice');
+skin(bench2, g => { box(0.3, 0.1, 0.22, I.white, -0.6, 0.96, 0.1, g); box(0.3, 0.02, 0.22, I.frost, -0.6, 1.02, 0.1, g); }, [bench2.children[0], bench2.children[1]], 'ice');
+// 5) Airlock door: heavy steel with a frosted porthole, a wheel handle and hazard stripes
+const hazardTex = canvasTex(256, 64, (g, w, h) => { g.fillStyle = '#e8c547'; g.fillRect(0, 0, w, h); g.fillStyle = '#161616'; for (let x = -64; x < w; x += 48) { g.beginPath(); g.moveTo(x, h); g.lineTo(x + 24, h); g.lineTo(x + 64, 0); g.lineTo(x + 40, 0); g.fill(); } }, [3, 1]);
+skin(door, g => {
+  g.position.z = -0.05;
+  box(1.15, 2.1, 0.12, mat(0x7c8892, 0.45, 0.7), 0, 0, 0, g);
+  for (const y of [0.85, -0.85]) box(1.1, 0.06, 0.02, I.dark, 0, y, -0.07, g);
+  const port = new THREE.Mesh(new THREE.CircleGeometry(0.17, 24), new THREE.MeshBasicMaterial({ color: 0xdfeaf5 })); port.position.set(0, 0.45, -0.065); port.rotation.y = Math.PI; g.add(port);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.03, 8, 24), I.steel); rim.position.set(0, 0.45, -0.07); g.add(rim);
+  const wheel = new THREE.Group(); wheel.position.set(0, -0.1, -0.1); g.add(wheel); const w = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.02, 8, 20), I.dark); wheel.add(w);
+  for (let i = 0; i < 3; i++) { const s = box(0.32, 0.025, 0.025, I.dark, 0, 0, 0, wheel); s.rotation.z = i * Math.PI / 3; }
+  const hz = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.12), texMat(hazardTex)); hz.position.set(0, 1.12, -0.07); hz.rotation.y = Math.PI; g.add(hz);
+  for (const x of [-0.66, 0.66]) { box(0.14, 2.3, 0.18, I.steel, x, 0.08, 0, g); const st = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 2.2), texMat(hazardTex)); st.rotation.set(0, Math.PI, 0); st.position.set(x, 0.08, -0.095); g.add(st); }
+  box(1.2, 0.12, 0.3, I.frost, 0, -1.0, -0.12, g);
+}, [], 'ice');
+// The cryo vault: a steel vault with a round window, the blue stabiliser glowing inside, and a keypad
+skin(cabinet, g => {
+  box(0.62, 1.8, 1.15, mat(0x8a96a0, 0.4, 0.7), 0, 0.9, 0, g); box(0.02, 1.6, 1.0, mat(0x75818b, 0.4, 0.7), 0.32, 0.9, 0, g);
+  const win = new THREE.Mesh(new THREE.CircleGeometry(0.17, 24), I.glassBlue); win.rotation.y = Math.PI / 2; win.position.set(0.335, 1.2, -0.2); g.add(win);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 8, 24), I.steel); rim.rotation.y = Math.PI / 2; rim.position.set(0.335, 1.2, -0.2); g.add(rim);
+  const vial = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 12), I.blue); vial.position.set(0.18, 1.2, -0.2); g.add(vial);
+  const glow = new THREE.PointLight(0x4fc3ff, 1.4, 2.4, 2); glow.position.set(0.55, 1.2, -0.2); g.add(glow);
+  box(0.05, 0.22, 0.16, I.red, 0.34, 1.15, 0.3, g); box(0.04, 0.14, 0.1, I.dark, 0.34, 0.92, 0.3, g);
+  const lab = stencilDark('CRYO VAULT  −196 °C', 0.8, 0.13, '#1b2a33'); lab.rotation.y = Math.PI / 2; lab.position.set(0.335, 0.55, 0); g.add(lab);
+  box(0.66, 0.06, 1.2, I.frost, 0, 1.82, 0, g); for (const z of [-0.4, 0.1, 0.45]) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.14, 6), I.ice); c.rotation.x = Math.PI; c.position.set(0.31, 1.72, z); g.add(c); }
+}, [], 'ice');
+
+/* The cure synthesiser: load both cure parts and run it to make the cure */
+const machine = new THREE.Group(); machine.position.set(-4.5, 0, 0.45); machine.rotation.y = Math.PI / 2; iceG.add(machine);
+const machineScreenTex = canvasTex(512, 256, () => {});
+function machineScreen(lines, col = '#9fd8ff') { const c = machineScreenTex.image, g = c.getContext('2d'); g.fillStyle = '#061018'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = col; g.textAlign = 'center';
+  lines.forEach((l, i) => { g.font = `bold ${i ? 34 : 46}px "JetBrains Mono", monospace`; g.fillText(l, c.width / 2, 70 + i * 58); }); machineScreenTex.needsUpdate = true; }
+const slotMats = [mat(0x111111, 0.3), mat(0x111111, 0.3)], chamberMat = new THREE.MeshStandardMaterial({ color: 0x2a3a44, roughness: 0.1, transparent: true, opacity: 0.55, emissive: 0x000000 });
+const machineLight = new THREE.PointLight(0x7cff4f, 0, 4, 2); machineLight.position.set(0, 1.6, 0.6); machine.add(machineLight);
+{
+  const g = machine; box(1.3, 0.95, 0.6, mat(0x7c8892, 0.45, 0.6), 0, 0.475, 0, g); box(1.32, 0.05, 0.62, I.dark, 0, 0.97, 0, g);
+  const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.7, 24, 1, true), chamberMat); ch.position.set(0, 1.35, -0.02); g.add(ch);
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.6, 12), chamberMat); core.position.set(0, 1.35, -0.02); g.add(core);
+  for (const y of [1.0, 1.7]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 24), I.steel); r.position.set(0, y, -0.02); g.add(r); }
+  [-0.42, 0.42].forEach((x, i) => { box(0.2, 0.34, 0.12, I.dark, x, 1.15, 0.05, g); const v = cyl(0.04, 0.04, 0.24, slotMats[i], x, 1.15, 0.12, g, 12); v.userData.slot = i; const lab = stencilDark(i ? 'PART 2' : 'PART 1', 0.2, 0.06, '#e8c547'); lab.position.set(x, 0.92, 0.12); g.add(lab); });
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.31), new THREE.MeshBasicMaterial({ map: machineScreenTex, toneMapped: false })); scr.position.set(0, 0.62, 0.305); g.add(scr);
+  const lab = stencilDark('CURE SYNTHESISER', 0.9, 0.12, '#1b2a33'); lab.position.set(0, 0.25, 0.305); g.add(lab);
+  box(0.24, 0.3, 0.02, I.dark, 0.5, 0.5, 0.305, g); const lock = box(0.04, 0.06, 0.02, J.brass, 0.5, 0.5, 0.32, g);
+  rod([-0.5, 0.95, -0.25], [-0.5, 2.6, -0.25], 0.04, I.steel, g); rod([0.5, 0.95, -0.25], [0.5, 2.6, -0.25], 0.04, I.steel, g); rod([-0.5, 2.6, -0.25], [0.5, 2.6, -0.25], 0.04, I.steel, g);
+  box(0.4, 0.12, 0.3, I.steel, 0, 1.78, -0.02, g);
+}
+makeInteractive(machine, 'Cure synthesiser'); machine.userData.machine = true; machine.userData.description = 'The machine that combines the two cure parts.'; interactive.pop(); machine.userData.theme = 'ice'; decoys.push(machine);
+machineScreen(['INSERT PART 1 + 2', 'MAINT. PANEL LOCKED'], '#9fd8ff');
+let machineDone = false, synth = null;
+function setSlot(i, on) { const m = machine.children.find(o => o.userData.slot === i)?.material; if (!m) return; const col = i ? 0x4fc3ff : 0x7cff4f; m.color.setHex(on ? col : 0x111111); m.emissive.setHex(on ? col : 0); m.emissiveIntensity = on ? 1.6 : 0; }
+function useMachine() {
+  if (machineDone || !playing) return;
+  const has = n => inventory.includes(n), key = has('Maintenance key') || has('Spare maintenance key'), p1 = has(CURE_PART[1]), p2 = has(CURE_PART[4]);
+  if (!key) { machineScreen(['PANEL LOCKED', 'MAINTENANCE KEY', 'REQUIRED'], '#ff6b5a'); gm('The synthesiser\'s maintenance panel is locked. You need a maintenance key.'); return; }
+  setSlot(0, p1); setSlot(1, p2);
+  if (!p1 || !p2) { machineScreen(['PANEL OPEN', `PART 1  ${p1 ? 'LOADED' : 'EMPTY'}`, `PART 2  ${p2 ? 'LOADED' : 'EMPTY'}`], '#e8c547');
+    gm(p1 ? 'The enzyme clicks into slot 1. Slot 2 needs the cold stabiliser, sealed in the cryo vault.' : 'Both slots are empty. You need the fungal enzyme and the cold stabiliser.'); return; }
+  machineDone = true; synth = { t0: clock.elapsedTime, dur: 5 }; gm('Both parts are in. The synthesiser hums to life…'); toast('Synthesising the cure');
+}
+function tickMachine() {
+  if (!synth) return; const k = Math.min(1, (clock.elapsedTime - synth.t0) / synth.dur);
+  chamberMat.emissive.setHex(0x7cff4f); chamberMat.emissiveIntensity = 0.3 + k * 1.6 + Math.sin(clock.elapsedTime * 12) * 0.15 * (1 - k); machineLight.intensity = 1 + k * 5;
+  machineScreen(k < 1 ? ['SYNTHESISING', `${Math.round(k * 100)} %`] : ['CURE READY', 'DOSE 1 OF 1'], '#7cff4f');
+  if (k >= 1) { synth = null; gm('The first dose of the cure is ready. Get to the airlock – the helicopter is close.'); setTimeout(() => endGame(true), 1800); }
+}
+
+/* Antarctica decoys */
+const iceDecoy = (n, t, p, r, b) => decoy(n, t, p, r, b, iceG);
+iceDecoy('Bunk beds', 'Two bunks. The top sleeping bag is zipped up and empty. The bottom one was slept in recently.', [4.45, 0, -2.0], 0, g => {
+  for (const [x, z] of [[-0.35, -0.95], [0.35, -0.95], [-0.35, 0.95], [0.35, 0.95]]) box(0.05, 1.7, 0.05, I.steel, x, 0.85, z, g);
+  for (const y of [0.4, 1.25]) { box(0.75, 0.05, 1.95, I.steel, 0, y, 0, g); box(0.7, 0.12, 1.85, mat(0x3a4a5a, 0.9), 0, y + 0.08, 0, g); }
+  const bag = box(0.55, 0.14, 1.4, I.orange, 0, 1.42, 0.15, g); const pil = box(0.4, 0.08, 0.25, I.white, 0, 1.4, -0.75, g); box(0.5, 0.1, 1.0, mat(0x2f6b8a, 0.9), 0.05, 0.55, 0.3, g);
+});
+iceDecoy('Snow suits', 'Three hooks, two orange snow suits. Whoever took the third one went outside.', [3.95, 0, BACK + 0.2], 0, g => {
+  rod([-0.6, 1.95, 0], [0.6, 1.95, 0], 0.02, I.steel, g);
+  for (const x of [-0.35, 0.05]) { box(0.38, 0.6, 0.18, I.orange, x, 1.55, 0.02, g); box(0.15, 0.55, 0.15, I.orange, x - 0.1, 0.98, 0.02, g); box(0.15, 0.55, 0.15, I.orange, x + 0.1, 0.98, 0.02, g); box(0.1, 0.5, 0.12, I.orange, x - 0.24, 1.48, 0.02, g); box(0.1, 0.5, 0.12, I.orange, x + 0.24, 1.48, 0.02, g); box(0.4, 0.05, 0.19, mat(0x9fa8ae, 0.5, 0.6), x, 1.7, 0.03, g); }
+  box(0.04, 0.08, 0.04, I.steel, 0.45, 1.9, 0.02, g);
+});
+iceDecoy('Oxygen tanks', 'Three oxygen tanks. Two gauges read empty. The third tank is chained to the wall.', [4.3, 0, 1.25], 0, g => {
+  [-0.2, 0, 0.2].forEach((x, i) => { cyl(0.09, 0.09, 1.1, I.green, x, 0.55, (i % 2) * 0.1, g, 16); cyl(0.04, 0.05, 0.12, I.steel, x, 1.16, (i % 2) * 0.1, g, 10); });
+  rod([-0.3, 0.8, -0.12], [0.3, 0.8, -0.12], 0.008, I.steel, g);
+});
+const weatherTex = canvasTex(512, 300, (g, w, h) => { g.fillStyle = '#071521'; g.fillRect(0, 0, w, h); g.fillStyle = '#9fd8ff'; g.font = 'bold 40px "JetBrains Mono", monospace'; ['WIND  142 km/h', 'TEMP  −62 °C', 'VIS   0 m'].forEach((t, i) => g.fillText(t, 30, 80 + i * 80)); g.fillStyle = '#ff6b5a'; g.font = 'bold 28px "JetBrains Mono", monospace'; g.fillText('STORM WARNING', 30, 285); });
+iceDecoy('Weather display', 'Wind 142 km/h. Outside −62 °C. Visibility zero. Nobody is flying in this yet.', [4.9, 1.65, -4.75], -Math.PI / 2, g => {
+  box(0.6, 0.4, 0.06, I.dark, 0, 0, 0, g); const s = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.32), new THREE.MeshBasicMaterial({ map: weatherTex, toneMapped: false })); s.position.z = 0.032; g.add(s);
+});
+iceDecoy('Supply shelves', 'Steel shelves of rations, duct tape and spare parts. Half of it is frozen together.', [-3.75, 0, BACK + 0.35], 0, g => {
+  for (const y of [0.05, 0.7, 1.2]) box(1.4, 0.03, 0.42, I.steel, 0, y, 0, g);
+  for (const [x, z] of [[-0.68, -0.19], [0.68, -0.19], [-0.68, 0.19], [0.68, 0.19]]) box(0.03, 1.25, 0.03, I.steel, x, 0.62, z, g);
+  for (let i = 0; i < 6; i++) box(0.18, 0.14, 0.26, i % 2 ? C.card : mat(0x5a6a3a, 0.9), -0.55 + i * 0.22, 0.14, 0, g);
+});
+iceDecoy('Ice core rack', 'Ice cores in a rack, each labelled by depth. The deepest slot is empty.', [3.95, 0, BACK + 0.85], 0, g => {
+  box(1.0, 0.04, 0.5, I.steel, 0, 0.45, 0, g); for (const [x, z] of [[-0.48, -0.23], [0.48, -0.23], [-0.48, 0.23], [0.48, 0.23]]) box(0.03, 0.45, 0.03, I.steel, x, 0.225, z, g);
+  for (let i = 0; i < 5; i++) { const c = cyl(0.05, 0.05, 0.9, I.ice, 0, 0.52, -0.18 + i * 0.09, g, 12); c.rotation.z = Math.PI / 2; }
+});
+iceDecoy('Space heater', 'A space heater. Dead. The fuel line has frozen solid.', [2.7, 0, -1.25], -0.4, g => {
+  box(0.45, 0.55, 0.25, mat(0x8a3a2a, 0.6, 0.4), 0, 0.3, 0, g); for (let i = 0; i < 6; i++) box(0.38, 0.015, 0.01, I.dark, 0, 0.12 + i * 0.07, 0.13, g);
+  box(0.3, 0.05, 0.01, mat(0x331100, 0.5, 0, { emissive: 0xff6a20, emissiveIntensity: 0.25 }), 0, 0.3, 0.128, g);
+});
+iceDecoy('Fuel drums', 'Generator fuel drums. All three are empty.', [3.75, 0, -0.6], 0.1, g => {
+  for (const [x, z, c] of [[0.3, -0.3, 0x2f4a6a], [-0.3, 0.2, 0xb5371f], [0.4, 0.35, 0x2f4a6a]]) { cyl(0.28, 0.28, 0.85, mat(c, 0.55, 0.4), x, 0.425, z, g, 18); for (const y of [0.28, 0.58]) cyl(0.285, 0.285, 0.03, I.dark, x, y, z, g, 18); }
+});
+iceDecoy('Snowmobile parts', 'A snowmobile engine in pieces on a crate. Someone gave up halfway.', [-0.7, 0, -2.05], 0.15, g => {
+  box(0.9, 0.42, 0.5, C.card, 0, 0.21, 0, g); box(0.3, 0.18, 0.22, I.dark, 0.2, 0.51, -0.05, g); box(0.12, 0.08, 0.3, I.orange, -0.25, 0.46, 0.1, g);
+});
+const calTex = canvasTex(256, 320, (g, w, h) => { g.fillStyle = '#f2efe6'; g.fillRect(0, 0, w, h); g.fillStyle = '#2f4a6a'; g.fillRect(0, 0, w, 80); g.fillStyle = '#fff'; g.font = 'bold 34px Barlow, sans-serif'; g.fillText('DECEMBER', 40, 52);
+  g.strokeStyle = '#999'; for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++) { const x = 10 + c * 34, y = 95 + r * 44; g.strokeRect(x, y, 34, 44); const d = r * 7 + c + 1; if (d <= 31) { g.fillStyle = '#333'; g.font = '14px Barlow'; g.fillText(d, x + 4, y + 16); if (d <= 14) { g.strokeStyle = '#c0392b'; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 6, y + 8); g.lineTo(x + 28, y + 38); g.moveTo(x + 28, y + 8); g.lineTo(x + 6, y + 38); g.stroke(); g.strokeStyle = '#999'; g.lineWidth = 1; } } } });
+iceDecoy('Wall calendar', 'December. Every day is crossed out up to the 14th. After that, nothing.', [-4.9, 1.7, -2.8], Math.PI / 2, g => {
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.5), texMat(calTex)); g.add(p);
+});
+
+/* Antarctica items to pick up */
+Object.assign(ITEMS, {
+  'Thermos': { model: 'thermos', front: 'HOT COCOA', back: 'K. Ivanova', info: 'Frozen solid inside.' },
+  'Ration bar': { model: 'bar', front: 'RATION\n1,200 kcal', back: 'BEST BEFORE 2031', info: 'Hard as a brick.' },
+  'Hand warmer': { model: 'packet', front: 'HAND WARMER\n8 HOURS', info: 'Used. Cold.' },
+  'Snow goggles': { model: 'goggles', info: 'Orange lenses. One strap has snapped.' },
+  'Ice core sample': { model: 'icecore', front: 'CORE\n3,388 m', info: 'A short cylinder of ancient blue ice with bubbles trapped inside.' },
+  'Headlamp': { model: 'torch', front: 'LED 300', info: 'It flickers on for a second, then dies.' },
+  'Penguin photo': { model: 'penguins', back: 'Cape Denison, 2025.\nIvanova + 4,000 friends.', info: 'Hundreds of penguins and one very happy scientist.' },
+  'Frozen walkie-talkie': { model: 'walkie', front: 'CH 4', info: 'Frozen. The battery is dead.' },
+  'Spare battery': { model: 'battery12', front: '12 V\n40%', info: 'Heavy. Not enough charge to run anything big.' },
+  'Thermometer': { model: 'thermometer', front: '−41 °C', info: 'The room temperature. It is getting colder.' },
+  'Wool hat': { model: 'hat', info: 'Knitted, with a bobble. Smells of diesel.' },
+  'Chess piece': { model: 'king', info: 'The black king. The board is nowhere to be seen.' },
+  'Crossword book': { model: 'notebook', color: 0x2f4a6a, front: 'CROSSWORDS\nVOL. 12', back: '7 down: frozen water (3).\nICE. Obviously.', hand: true, info: 'Half the puzzles are done in two different handwritings.' },
+  'Station map': { model: 'stationmap', back: 'Generator room is full of snow.\nDo NOT go in.', info: 'A hand-drawn plan of the station.' },
+  'Logbook page': { model: 'report', title: 'EXPEDITION LOG', back: 'Signed: K. Ivanova', info: 'Torn from the expedition logbook.' },
+  'Spare maintenance key': { model: 'key', tag: 'MAINT. PANEL\nSPARE', brass: true, info: 'A spare key for the cure synthesiser\'s maintenance panel.' }
+});
+for (const n of ['Logbook page', 'Spare maintenance key']) ITEM_INFO[n] ??= ITEMS[n].info;
+for (const [n, d] of Object.entries(ITEMS)) ITEM_INFO[n] ??= d.info;
+Object.assign(EXTRA_MODELS, {
+  thermos(g, d, L) { cyl(0.04, 0.04, 0.26, mat(0x2f4a6a, 0.4, 0.5), 0, 0.13, 0, g, 18); cyl(0.042, 0.042, 0.06, I.steel, 0, 0.29, 0, g, 18); wrapLabel(0.0405, 0.08, 2.2, L(d.front, { bg: '#e8c547' }), 0.14, g); wrapLabel(0.0405, 0.06, 2.0, L(d.back, { bg: '#f2efe6', hand: true }), 0.14, g, Math.PI); },
+  bar(g, d, L) { box(0.12, 0.02, 0.05, mat(0x5a6a3a, 0.8), 0, 0.01, 0, g); sheet(0.118, 0.048, L(d.front, { bg: '#5a6a3a', fg: '#f2efe6', size: 50 }), L(d.back, { bg: '#c9c2a8' }), g, 0.0205, -0.0005); d.flat = true; },
+  packet(g, d, L) { box(0.09, 0.008, 0.12, I.white, 0, 0.004, 0, g); sheet(0.088, 0.118, textTex(d.front, { w: 256, h: 340, bg: '#d9631f', fg: '#ffffff', size: 46 }), null, g, 0.0085, -0.0005); d.flat = true; },
+  goggles(g) { for (const x of [-0.04, 0.04]) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.035, 14, 8, 0, Math.PI * 2, 0, 1.2), mat(0xd9731f, 0.1, 0.3, { transparent: true, opacity: 0.85 })); l.rotation.x = Math.PI / 2; l.position.set(x, 0.03, 0); g.add(l); } box(0.2, 0.015, 0.012, C.black, 0, 0.03, -0.01, g); },
+  icecore(g, d, L) { const t = new THREE.Group(); cyl(0.035, 0.035, 0.18, I.ice, 0, 0.09, 0, t, 18); for (let i = 0; i < 8; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.004, 6, 4), I.white); b.position.set((Math.random() - 0.5) * 0.04, 0.02 + Math.random() * 0.14, (Math.random() - 0.5) * 0.04); t.add(b); }
+    wrapLabel(0.0355, 0.05, 1.8, L(d.front, { bg: '#fff4c4', hand: true }), 0.09, t); t.rotation.z = Math.PI / 2; t.position.set(0.09, 0.035, 0); g.add(t); },
+  penguins(g, d) { const front = textTex('', { w: 512, h: 384, bg: '#9fb8cc', draw: (c, W, H) => { c.fillStyle = '#e8eef4'; c.fillRect(0, H * 0.55, W, H * 0.45); for (let i = 0; i < 26; i++) { const x = 20 + Math.random() * (W - 40), y = H * 0.5 + Math.random() * H * 0.4, s = 8 + Math.random() * 8; c.fillStyle = '#161616'; c.beginPath(); c.ellipse(x, y, s * 0.6, s, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x, y + 2, s * 0.35, s * 0.7, 0, 0, 7); c.fill(); }
+      c.fillStyle = '#d9631f'; c.fillRect(W * 0.7, H * 0.42, 30, 70); c.fillStyle = '#e0b88a'; c.beginPath(); c.arc(W * 0.7 + 15, H * 0.4, 14, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 18; c.strokeRect(0, 0, W, H); } });
+    sheet(0.1, 0.075, front, textTex(d.back, { w: 512, h: 384, bg: '#f2efe6', hand: true, size: 50 }), g, 0.002); d.flat = true; },
+  battery12(g, d, L) { box(0.12, 0.08, 0.08, C.black, 0, 0.04, 0, g); for (const x of [-0.035, 0.035]) cyl(0.008, 0.008, 0.015, x < 0 ? C.red : I.steel, x, 0.087, 0, g, 8); const f = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.06), texMat(L(d.front, { bg: '#e8c547', size: 60 }))); f.position.set(0, 0.04, 0.041); g.add(f); },
+  thermometer(g, d, L) { box(0.035, 0.16, 0.012, I.white, 0, 0.08, 0, g); cyl(0.003, 0.003, 0.11, C.red, 0, 0.085, 0.007, g, 6); const b = new THREE.Mesh(new THREE.SphereGeometry(0.007, 8, 6), C.red); b.position.set(0, 0.022, 0.007); g.add(b);
+    const l = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 0.03), texMat(L(d.front, { w: 256, h: 256, bg: '#ffffff', size: 60 }))); l.position.set(0, 0.14, 0.0065); g.add(l); g.rotation.x = -Math.PI / 2; g.position.y = 0.006; const w = new THREE.Group(); w.add(g); d.flat = false; return w; },
+  hat(g) { const h = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xb5371f, 1)); g.add(h); cyl(0.082, 0.082, 0.04, mat(0xf2efe6, 1), 0, 0.01, 0, g, 16); const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.025, 1), mat(0xf2efe6, 1)); b.position.y = 0.085; g.add(b); },
+  king(g) { const m = mat(0x161616, 0.3, 0.2); cyl(0.018, 0.022, 0.012, m, 0, 0.006, 0, g, 16); cyl(0.01, 0.016, 0.05, m, 0, 0.037, 0, g, 16); cyl(0.016, 0.012, 0.012, m, 0, 0.068, 0, g, 16); box(0.004, 0.022, 0.004, m, 0, 0.085, 0, g); box(0.014, 0.004, 0.004, m, 0, 0.088, 0, g); },
+  stationmap(g, d) { const front = textTex('', { w: 512, h: 384, bg: '#efe6cf', draw: (c, W, H) => { c.strokeStyle = '#1b3a5a'; c.lineWidth = 4; [[30, 30, 200, 140, 'LAB'], [240, 30, 120, 140, 'BUNKS'], [370, 30, 110, 140, 'VAULT'], [30, 190, 260, 160, 'GENERATOR'], [300, 190, 180, 160, 'AIRLOCK']].forEach(([x, y, w, h, t]) => { c.strokeRect(x, y, w, h); c.fillStyle = '#1b3a5a'; c.font = `28px ${HAND}`; c.fillText(t, x + 12, y + 40); });
+      c.strokeStyle = '#c0392b'; c.lineWidth = 6; c.beginPath(); c.moveTo(40, 200); c.lineTo(280, 340); c.moveTo(280, 200); c.lineTo(40, 340); c.stroke(); } });
+    sheet(0.16, 0.12, front, textTex(d.back, { w: 512, h: 384, bg: '#e6dfcf', hand: true, size: 44 }), g, 0.002); d.flat = true; }
+});
+
+/* Surfaces and placement in the ice lab */
+const iBench1 = surface(-1.6, 0.91, -3.2, 0, iceG); iBench1.userData.blocked = [[0.05, 1.05, -0.45, 0.25], [-0.82, -0.38, -0.3, -0.1]];
+const iBench2 = surface(1.9, 0.91, -2.4, -0.15, iceG); iBench2.userData.blocked = [[-0.2, 1.0, -0.42, 0.3], [-0.8, -0.4, -0.06, 0.26]];
+const iShelfTop = surface(-3.75, 1.215, BACK + 0.35, 0, iceG), iShelfMid = surface(-3.75, 0.715, BACK + 0.35, 0, iceG);
+const iCrate = surface(-0.7, 0.42, -2.05, 0.15, iceG); iCrate.userData.blocked = [[0.05, 0.35, -0.16, 0.06], [-0.35, -0.15, 0.0, 0.25]];
+const iFloor = surface(0, 0, 0, 0, iceG); iFloor.userData.blocked = [[-2.95, -0.25, -3.75, -2.65], [0.55, 3.25, -3.05, -1.75], [-4.95, -4.25, -2.25, -0.95], [3.0, 4.6, -1.4, 0.2], [4.25, 5, -0.3, 1.6], [3.9, 4.7, 0.9, 1.6],
+  [-1.2, -0.2, -2.4, -1.7], [-4.55, -3.0, -5.95, -4.85], [2.9, 4.8, -5.95, -4.6], [3.4, 5, -4.4, -2.9], [-4.9, -4.0, -0.4, 1.3], [4.0, 4.9, -3.0, -1.0], [-4.5, -3.0, -5.95, -5.3], [2.35, 3.05, -1.55, -0.95], [-2.2, 2.2, -0.6, 2]];
+SCENERY.snow = (p, x, z) => { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12 + rnd() * 0.15, 0), I.snow); s.position.set(x, 0, z); s.scale.y = 0.3; s.rotation.y = rnd() * 6; p.add(s); };
+SCENERY.ration = (p, x, z) => { const b = box(0.2, 0.12, 0.14, mat(0x5a6a3a, 0.9), x, 0.06, z, p); b.rotation.y = rnd() * 6; };
+[
+  [iBench1, 'Thermometer', -1.0, 0.32, 0.4], [iBench1, 'Ice core sample', -0.3, 0.33, 0.2], [iBench1, 'Chess piece', -1.15, -0.25],
+  [iBench2, 'Thermos', -1.02, -0.22], [iBench2, 'Crossword book', -0.98, 0.24, 0.2], [iBench2, 'Frozen walkie-talkie', 1.08, -0.22, -0.4], [iBench2, 'Penguin photo', -0.32, -0.3, 0.3], [iBench2, 'Hand warmer', 1.06, 0.3, 0.5],
+  [iShelfTop, 'Ration bar', -0.3, 0.0, 0.4], [iShelfTop, 'Headlamp', 0.35, 0.02, 1.2], [iShelfMid, 'Spare battery', 0.05, 0.0], [iShelfMid, 'Wool hat', -0.45, 0.0],
+  [iCrate, 'Station map', -0.12, 0.04, 0.2], [iCrate, 'Snow goggles', 0.25, 0.12, 0.3]
+].forEach(([s, n, x, z, r]) => makePickup(n, s, x, z, r || 0));
+scatter(iBench1, [-1.2, 1.2, -0.45, 0.45], 24, BENCH_MIX, 0.045);
+scatter(iBench2, [-1.2, 1.2, -0.42, 0.42], 22, BENCH_MIX, 0.045);
+scatter(iShelfTop, [-0.62, 0.62, -0.16, 0.16], 6, ['ration', 'can', 'bottle', 'carton'], 0.07);
+scatter(iShelfMid, [-0.62, 0.62, -0.16, 0.16], 5, ['ration', 'can', 'coil'], 0.07);
+scatter(iFloor, [-4.6, 4.6, -5.7, 0.3], 50, ['snow', 'snow', 'snow', 'carton', 'ration', 'paper', 'coil', 'can', 'bucket'], 0.13);
+for (const pts of [[[4.6, -3.3], [3.8, -4.0], [3.6, -4.9]], [[-1.4, -2.6], [-0.2, -2.6], [0.8, -1.8], [1.5, -1.7]], [[4.6, -3.0], [3.4, -2.2], [2.6, -1.6]]]) {
+  const curve = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0.014, z))); iceG.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.016, 6), pickOne(C.cables)));
+}
 function renderInventory() {
   const total = Math.max(INV_SLOTS, inventory.length);
   $('invSlots').innerHTML = Array.from({ length: total }, (_, i) => inventory[i]
@@ -1376,7 +1642,10 @@ function startGame(data, settings) {
     const look = LOOKS[data.stage.stage];
     let cureParts = [];
   try { if (data.stage.stage > 1) cureParts = JSON.parse(localStorage.getItem('cureParts') || '[]'); } catch (e) { /* storage unavailable */ }
-  inventory = [...(look.start || []), ...cureParts]; resetPickups(); renderInventory();
+  let carried = { items: [], notes: {} };
+  try { if (data.stage.stage > 1) carried = JSON.parse(localStorage.getItem('carried') || '{"items":[],"notes":{}}'); } catch (e) { /* storage unavailable */ }
+  resetPickups(); Object.assign(itemNotes, carried.notes || {}); machineDone = false; synth = null;
+  inventory = [...new Set([...(look.start || []), ...cureParts, ...(carried.items || [])])].slice(0, INV_SLOTS + 2); renderInventory();
   $('inventory').classList.remove('hidden');
    const r = data.room;
    startAmbient(game.stage && game.stage.stage);
@@ -1412,6 +1681,7 @@ async function reactToObject(u) {
 }
 function inspect(g) {
   const u = g.userData;
+  if (u.machine) { useMachine(); return; }
   if (u.pickup) { pickUp(g); return; }
     if (!u.isPuzzle) {
           seen.add(u.name); renderTracker(); clueLog.set(u.name, u.description);
@@ -1441,6 +1711,7 @@ async function check() {
     const r = await api('check', { id: game.id, answer });
     if (r.correct) {
       cabinetOpen = true; addItem(CURE_PART[game.stage.stage]); $('feedback').className = 'ok';
+      if (game.stage.stage === 4) { $('feedback').textContent = 'Correct! The cryo vault hisses open. You have the cold stabiliser.'; gm('Load both cure parts into the cure synthesiser by the back wall.'); renderTracker(); setTimeout(() => $('puzzleOverlay').classList.add('hidden'), 2400); $('pzCheck').disabled = false; return; }
       const m = missing();
       if (!m.length) { $('feedback').textContent = 'Correct! The cabinet unlocks.'; setTimeout(() => endGame(true), 900); }
       else {
@@ -1500,6 +1771,9 @@ function endGame(won) {
     $('resultsBtn').href = `/?results=1&outcome=${won ? 'escaped' : 'failed'}&stage=${game.stage.stage}&seconds=${s}&hints=${hintLevel}&wrong=${wrong}&parts=${parts}&difficulty=${encodeURIComponent(gs.difficulty)}&time=${encodeURIComponent(gs.timeLimit)}&chaos=${encodeURIComponent(gs.chaos)}&mood=${encodeURIComponent(gs.mood || 'Tense')}`;
     if (won) {
           try { localStorage.setItem('cureParts', JSON.stringify(inventory.filter(n => n.startsWith('Cure part')))); } catch (e) { /* storage unavailable */ }
+    // KAN-110: everything else in the bag comes along to Antarctica (the plane used up the fuel and coordinates)
+    const items = inventory.filter(n => !n.startsWith('Cure part') && !['Jet fuel canister', 'Flight coordinates'].includes(n));
+    try { localStorage.setItem('carried', JSON.stringify({ items, notes: Object.fromEntries(items.filter(n => itemNotes[n]).map(n => [n, itemNotes[n]])) })); } catch (e) { /* storage unavailable */ }
     const next = game.stage.stage === 1 ? 4 : 0; // KAN-130: Brazil, then Antarctica (last room)
     try { localStorage.setItem('unlockedStage', String(Math.min(4, Math.max(+localStorage.getItem('unlockedStage') || 1, next)))); } catch (e) {}
         if (next) {
@@ -1547,6 +1821,7 @@ const clock = new THREE.Clock();
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function animate() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  tickMachine();
   yaw += (targetYaw - yaw) * 0.12; pitch += (targetPitch - pitch) * 0.12;
   const sway = reduceMotion ? 0 : Math.sin(t * 0.6) * 0.008;
   camera.position.set(CAM_POS.x + sway, CAM_POS.y + sway * 0.5, CAM_POS.z);
