@@ -844,7 +844,7 @@ function resetWalk() { CAM_POS.copy(START_POS); targetYaw = yaw = 0; keys.clear(
 
 
 /* ---------- Game: talks to the AI server (backend/server.js) through /api ---------- */
-let game = null, secondsLeft = Infinity, timerId = null, hintLevel = 0, wrong = 0, startTime = 0, chaosShown = false, totalSeconds = Infinity;
+let game = null, secondsLeft = Infinity, timerId = null, hintLevel = 0, hintsTotal = 0, puzzleObj = null, wrong = 0, startTime = 0, chaosShown = false, totalSeconds = Infinity;
 const gm = t => { $('gmText').textContent = t; };
 let baseObjective = ''; const seen = new Set();
 function renderTracker() {
@@ -1823,6 +1823,7 @@ function stopAmbient() {
 
 function startGame(data, settings) {
   game = data; playing = true; startTime = Date.now(); cabinetOpen = false; resetWalk(); resetCockpit();
+  game.solved = 0; game.total = data.puzzleCount || 1; // KAN-132: several puzzles per room
     const look = LOOKS[data.stage.stage];
     let cureParts = [];
   try { if (data.stage.stage > 1) cureParts = JSON.parse(localStorage.getItem('cureParts') || '[]'); } catch (e) { /* storage unavailable */ }
@@ -1878,9 +1879,14 @@ function inspect(g) {
     if (LOOKS[game.stage.stage].aiReacts && !u.decoy) reactToObject(u);
     return;
   }
+  puzzleObj = u.name; showPuzzle();
+}
+// KAN-132: shows the CURRENT puzzle (rooms can have 1-3, solved in order)
+function showPuzzle() {
   const p = game.puzzle;
-  $('pzMeta').textContent = `${p.type} · ${p.difficulty || ''}`;
-  $('pzTitle').textContent = u.name; $('pzQuestion').textContent = p.puzzle_text;
+  const lock = game.total > 1 ? ` · Lock ${game.solved + 1} of ${game.total}` : '';
+  $('pzMeta').textContent = `${p.type} · ${p.difficulty || ''}${lock}`;
+  $('pzTitle').textContent = puzzleObj; $('pzQuestion').textContent = p.puzzle_text;
   $('pzClues').textContent = p.clue_locations?.length ? 'Look at: ' + p.clue_locations.join(' · ') : '';
   $('pzAnswer').placeholder = p.answer_format || 'Type your answer'; $('pzAnswer').value = ''; $('feedback').textContent = '';
   const e = game.evaluation;
@@ -1894,8 +1900,17 @@ async function check() {
   $('pzCheck').disabled = true;
   try {
     const r = await api('check', { id: game.id, answer });
-    if (r.correct) {
-      cabinetOpen = true; addItem(CURE_PART[game.stage.stage]); $('feedback').className = 'ok';
+    if (r.correct && r.next) { // KAN-132: more locks to go
+      game.solved = r.solved; game.puzzle = r.next; game.evaluation = r.nextEvaluation;
+      hintsTotal += hintLevel; hintLevel = 0; $('pzHint').textContent = 'Hint 1 of 3 · −1:00'; $('pzHint').disabled = false;
+      $('feedback').className = 'ok'; $('feedback').textContent = `Correct! Lock ${r.solved} of ${r.total} opens. Another lock remains…`;
+      setTimeout(() => { // show the next lock, and say clearly that it changed
+        showPuzzle();
+        $('feedback').className = 'ok'; $('feedback').textContent = `Lock ${r.solved} opened. This is a NEW puzzle: lock ${r.solved + 1} of ${r.total}.`;
+      }, 1400);
+    }
+    else if (r.correct) { // last lock: Angela's cure-part flow
+      game.solved = game.total; cabinetOpen = true; addItem(CURE_PART[game.stage.stage]); $('feedback').className = 'ok';
       if (game.stage.stage === 4) { $('feedback').textContent = 'Correct! The cryo vault hisses open. You have the cold stabiliser.'; gm('Load both cure parts into the cure synthesiser by the back wall.'); renderTracker(); setTimeout(() => $('puzzleOverlay').classList.add('hidden'), 2400); $('pzCheck').disabled = false; return; }
       if (game.stage.stage === 1) { $('feedback').textContent = 'Correct! The cabinet unlocks. You have the fungal enzyme. Head for the plane on the roof!'; renderTracker(); setTimeout(toThePlane, 1800); $('pzCheck').disabled = false; return; }
       const m = missing();
@@ -1951,10 +1966,11 @@ function endGame(won) {
   $('endTitle').textContent = won ? 'YOU ESCAPED' : 'MISSION FAILED';
   $('endText').textContent = won ? game.room.endings?.escaped : game.room.endings?.failed;
   const s = Math.round((Date.now() - startTime) / 1000);
-  $('endStats').textContent = `Time ${Math.floor(s / 60)}m ${s % 60}s · Wrong answers ${wrong} · Hints used ${hintLevel}`;
+  const hintsUsed = hintsTotal + hintLevel;
+  $('endStats').textContent = `Time ${Math.floor(s / 60)}m ${s % 60}s · Puzzles ${game.solved}/${game.total} · Wrong answers ${wrong} · Hints used ${hintsUsed}`;
     lastRun = { outcome: won ? 'escaped' : 'failed', seconds: s };
     const gs = game.settings, parts = inventory.filter(n => n.startsWith('Cure part')).length;
-    $('resultsBtn').href = `/?results=1&outcome=${won ? 'escaped' : 'failed'}&stage=${game.stage.stage}&seconds=${s}&hints=${hintLevel}&wrong=${wrong}&parts=${parts}&difficulty=${encodeURIComponent(gs.difficulty)}&time=${encodeURIComponent(gs.timeLimit)}&chaos=${encodeURIComponent(gs.chaos)}&mood=${encodeURIComponent(gs.mood || 'Tense')}`;
+    $('resultsBtn').href = `/?results=1&outcome=${won ? 'escaped' : 'failed'}&stage=${game.stage.stage}&seconds=${s}&hints=${hintsUsed}&wrong=${wrong}&parts=${parts}&solved=${game.solved}&total=${game.total}&difficulty=${encodeURIComponent(gs.difficulty)}&time=${encodeURIComponent(gs.timeLimit)}&chaos=${encodeURIComponent(gs.chaos)}&mood=${encodeURIComponent(gs.mood || 'Tense')}`;
     if (won) {
           try { localStorage.setItem('cureParts', JSON.stringify(inventory.filter(n => n.startsWith('Cure part')))); } catch (e) { /* storage unavailable */ }
     // KAN-110: everything else in the bag comes along to Antarctica (the plane used up the fuel and coordinates)
@@ -1989,7 +2005,7 @@ document.querySelectorAll('.stars5').forEach(el => {
 $('rateSend').addEventListener('click', async () => {
   $('rateSend').disabled = true;
   try {
-    await api('rating', { id: game.id, fair: ratings.fair, fun: ratings.fun, outcome: lastRun.outcome, hints: hintLevel, seconds: lastRun.seconds });
+    await api('rating', { id: game.id, fair: ratings.fair, fun: ratings.fun, outcome: lastRun.outcome, hints: hintsTotal + hintLevel, seconds: lastRun.seconds });
     $('rateMsg').textContent = 'Thanks, saved.';
   } catch (err) { $('rateMsg').textContent = 'Could not save: ' + err.message; $('rateSend').disabled = false; }
 });

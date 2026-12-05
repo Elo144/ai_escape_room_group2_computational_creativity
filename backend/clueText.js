@@ -31,7 +31,7 @@ function findObject(objects, name) {
   });
 }
 
-export function attachClues(room, puzzle, { slots = SCENE_SLOTS } = {}) {
+export function attachClues(room, puzzle, { slots = SCENE_SLOTS, label = "" } = {}) {
   // Work on a copy so a failed attempt never changes the original room.
   const objects = (room?.objects || []).map(o => ({ ...o }));
   const visible = objects.slice(0, slots);
@@ -39,14 +39,15 @@ export function attachClues(room, puzzle, { slots = SCENE_SLOTS } = {}) {
   const problems = [];
 
   for (const clue of clues) {
-    const text = String(clue?.text ?? "").trim();
+    const text = String(clue?.text ?? "").trim().replace(/^lock\s*\d+\s*:\s*/i, ""); // the AI sometimes adds its own "Lock 2:" label
     if (!text) { problems.push(`the clue for "${clue?.object}" has no text`); continue; }
     if (leaksAnswer(text, puzzle?.answer)) { problems.push(`the clue on "${clue?.object}" gives away the whole answer`); continue; }
     if (KEYPAD.some(k => norm(clue?.object).includes(k))) continue; // the keypad isn't a clue object
     const i = findObject(visible, clue?.object);
     if (i === -1) { problems.push(`"${clue?.object}" is not one of the objects in the room`); continue; }
     const desc = String(visible[i].description ?? "").trim();
-    if (!norm(desc).includes(norm(text))) visible[i].description = desc ? `${desc} ${text}` : text;
+    const shown = label ? `${label} ${text}` : text; // KAN-132: "Lock 2:" tells the player which lock a clue is for
+    if (!norm(desc).includes(norm(text))) visible[i].description = desc ? `${desc} ${shown}` : shown;
   }
 
   // Every place the puzzle tells the player to look must have clue text on it.

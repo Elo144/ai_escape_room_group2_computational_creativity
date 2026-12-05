@@ -175,6 +175,7 @@ export function pickVariant(stage, difficulty = "Medium") {
     answer: variant.answer,
     puzzleType: content.puzzleType,
     facts: [...content.setting, ...variant.facts],
+    setting: content.setting, // KAN-132: shared facts only, for extra puzzles (no variant answer clues)
     variantId: variant.id,
   };
 }

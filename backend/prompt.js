@@ -365,6 +365,8 @@ function buildEvaluatorPrompt({
 
       "The player only sees the puzzle_text and each object's description in ROOM DATA (the puzzle's clue texts have already been added to those descriptions). If the answer cannot be worked out from those alone, without hints, score solvable 2 or lower.",
 
+      "Some rooms have several locks. Clue text starting with \"Lock N:\" for a different lock number belongs to that other lock: it is not a contradiction and must not lower the scores. Judge this puzzle only on its own clues and any unlabelled text.",
+
       "Score each category from 1 to 5: logical, solvable, difficulty and on_theme.",
 
       `PASS MARK: ${PASS_MARK}. Set pass to true only when every score is ${PASS_MARK} or higher. Otherwise set pass to false.`,
