@@ -78,6 +78,44 @@
   .stars5{display:flex;gap:6px}
   .star{width:34px;height:34px;border:1px solid var(--void-500);background:var(--void-900);color:var(--ash-100);cursor:pointer;font-family:var(--font-mono)}
   .star.on{background:var(--toxic-500);color:var(--void-900);border-color:var(--toxic-500)}
+  /* ---------- KAN-30 news intro + KAN-126 mission briefing and story panel ---------- */
+  #newsOverlay{background:#050606;z-index:12;overflow:hidden}
+  #newsOverlay::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);animation:flick 4s infinite}
+  @keyframes flick{0%,100%{opacity:.9}47%{opacity:.9}48%{opacity:.4}49%{opacity:1}}
+  .news{width:min(860px,94vw);position:relative;z-index:1}
+  .news-top{display:flex;align-items:center;gap:12px}
+  .news-live{background:var(--blood-500);color:#fff;font-family:var(--font-hud);font-weight:700;letter-spacing:.12em;padding:6px 12px;border-radius:2px;animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{opacity:.55}}
+  .news-chan{font-family:var(--font-mono);font-size:13px;color:var(--ash-300)}
+  .news h1{font-family:var(--font-display);font-weight:400;font-size:clamp(40px,7vw,76px);line-height:.95;margin:18px 0 6px;color:var(--ash-100)}
+  .news h1 span{color:var(--blood-500)}
+  .news-lines{min-height:190px;margin:18px 0;border-left:3px solid var(--blood-500);padding-left:18px}
+  .news-lines p{font-size:19px;line-height:28px;margin:0 0 10px;opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s}
+  .news-lines p.on{opacity:1;transform:none}
+  .ticker{position:fixed;left:0;right:0;bottom:0;background:var(--blood-500);color:#fff;font-family:var(--font-hud);font-weight:700;font-size:18px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;padding:10px 0;z-index:1}
+  .ticker span{display:inline-block;padding-left:100%;animation:tick 38s linear infinite}
+  @keyframes tick{to{transform:translateX(-100%)}}
+  #briefOverlay .card{width:min(900px,94vw);max-height:92vh;overflow:auto;padding:20px 28px}
+  #briefOverlay .card p,#briefOverlay li{font-size:15px;line-height:21px}
+  .brief-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}
+  @media (max-width:700px){.brief-cols{grid-template-columns:1fr}}
+  .brief-title{font-family:var(--font-display);font-weight:400;font-size:40px;line-height:1;margin:4px 0 0}
+  .brief-sec{margin-top:12px} .brief-sec p{margin:4px 0}
+  .brief-sec ul{margin:6px 0 0;padding-left:20px} .brief-sec li{margin:4px 0;line-height:22px}
+  .brief-sec li b{color:var(--hazard-400);font-weight:600}
+  .brief-goal{border:1px solid var(--hazard-400);background:rgba(255,199,39,.06);border-radius:4px;padding:10px 14px}
+  #briefStatus{min-height:22px}
+  .story{background:transparent;color:var(--hazard-400);border-color:var(--hazard-400);padding:9px 16px;font-size:15px}
+  #storyPanel{position:fixed;left:16px;top:96px;width:min(420px,92vw);max-height:calc(100vh - 300px);display:flex;flex-direction:column;z-index:7;background:var(--void-700);border:1px solid var(--void-600);border-radius:6px;box-shadow:0 12px 32px rgba(0,0,0,.6)}
+  #storyPanel .head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--void-600)}
+  #storyPanel .head b{font-family:var(--font-hud);letter-spacing:.08em;color:var(--hazard-400)}
+  #storyPanel .head button{background:none;border:0;color:var(--ash-300);font-size:20px;cursor:pointer}
+  #storyBody{overflow:auto;padding:12px 16px 16px;font-size:15px;line-height:22px}
+  #storyBody h3{font-family:var(--font-hud);font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--ash-300);margin:14px 0 4px}
+  #storyBody h3:first-child{margin-top:0}
+  #storyBody p{margin:4px 0} #storyBody ul{margin:4px 0;padding-left:18px} #storyBody li{margin:3px 0}
+  #storyBody li b{color:var(--hazard-400);font-weight:600}
+  @media (prefers-reduced-motion: reduce){.ticker span,#newsOverlay::after,.news-live{animation:none}}
 </style>
 </head>
 <body>
@@ -92,6 +130,7 @@
 <div class="bar bottom hidden" id="hudBottom">
   <span class="label">Game master</span><span id="gmText" aria-live="polite">Drag to look around. Click glowing objects.</span>
   <select class="objects" id="objectList" aria-label="Objects in this room"></select>
+  <button class="btn story" id="storyBtn" aria-expanded="false">Story</button>
   <button class="btn ask" id="askBtn">Ask the AI</button>
 </div>
 <div id="chaos" class="hidden" role="alert"><b>CHAOS EVENT</b> · <span id="chaosText"></span></div>
@@ -103,6 +142,32 @@
   <div class="chatbox"><input id="chatInput" placeholder="Ask the Game Master…" autocomplete="off"><button class="btn primary" id="chatSend">Send</button></div>
 </aside>
 
+<aside id="storyPanel" class="hidden" aria-label="Story so far">
+  <div class="head"><b>STORY SO FAR</b><button id="storyClose" aria-label="Close story">×</button></div>
+  <div id="storyBody"></div>
+</aside>
+<!-- KAN-30: breaking-news intro, shown before the first room (Brazil) while the AI builds it -->
+<div class="overlay hidden" id="newsOverlay" role="dialog" aria-label="Breaking news">
+  <div class="news">
+    <div class="news-top"><span class="news-live">BREAKING NEWS</span><span class="news-chan">EMERGENCY BROADCAST NETWORK · LIVE · <span id="newsClock">03:17</span></span></div>
+    <h1>GLOBAL OUTBREAK: <span>CONTAINMENT LOST</span></h1>
+    <div class="news-lines" id="newsLines" aria-live="polite"></div>
+    <div class="row"><button class="btn primary" id="newsNext">Continue</button><button class="btn secondary" id="newsSkip">Skip intro</button></div>
+  </div>
+  <div class="ticker" aria-hidden="true"><span id="newsTicker"></span></div>
+</div>
+<!-- KAN-126: mission briefing before every room (the AI builds the room in the background) -->
+<div class="overlay hidden" id="briefOverlay" role="dialog" aria-label="Mission briefing">
+  <div class="card">
+    <div class="tape"></div>
+    <span class="label" id="briefKicker">Mission briefing</span>
+    <div class="brief-title" id="briefTitle"></div>
+    <p class="muted" id="briefPlace"></p>
+    <div id="briefBody"></div>
+    <p id="briefStatus" class="muted" aria-live="polite"></p>
+    <div class="row"><button class="btn primary" id="briefGo" disabled>Building the room…</button><button class="btn secondary hidden" id="briefRetry">Try again</button></div>
+  </div>
+</div>
 <!-- Start: used when the page is opened directly (the team's settings screen skips this) -->
 <div class="overlay" id="startOverlay">
   <div class="card">
@@ -231,21 +296,85 @@ function setBackdrop(look) {
 let canopyTex = null;
 function canopyTexture() {
   if (canopyTex) return canopyTex;
-  const c = document.createElement('canvas'); c.width = 2048; c.height = 1024;
+  // KAN-127: painted dusk jungle (style guide: dark, muted greens/browns/greys, one warm light, eye level, no people/text)
+  const CW = 2048, CH = 1024;
+  const c = document.createElement('canvas'); c.width = CW; c.height = CH;
   const g = c.getContext('2d');
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const sky = g.createLinearGradient(0, 0, 0, 1024);
-  sky.addColorStop(0, '#8fa97a'); sky.addColorStop(0.5, '#d3dcb0'); sky.addColorStop(0.52, '#6f8a52'); sky.addColorStop(1, '#0d1a0e');
-  g.fillStyle = sky; g.fillRect(0, 0, 2048, 1024);
-  [['#8aa56c', 0.50, 12], ['#64844a', 0.55, 16], ['#4a6c3c', 0.61, 20], ['#2f4d2d', 0.69, 24], ['#1b3320', 0.79, 28]].forEach(([col, base, n]) => {
-    g.fillStyle = col;
-    for (let i = 0; i < n * 2; i++) {
-      const x = rnd() * 2048, y = (base + (rnd() - 0.5) * 0.04) * 1024, r = 50 + rnd() * 90;
-      g.beginPath(); g.ellipse(x, y, r * 1.5, r, 0, 0, Math.PI * 2); g.fill();
+  const rgba = (r, gr, b, a) => `rgba(${r | 0},${gr | 0},${b | 0},${a})`;
+  // stormy grey-green dusk sky
+  const sky = g.createLinearGradient(0, 0, 0, CH * 0.62);
+  sky.addColorStop(0, '#161d19'); sky.addColorStop(0.55, '#3c473d'); sky.addColorStop(1, '#5d6252');
+  g.fillStyle = sky; g.fillRect(0, 0, CW, CH);
+  // the one warm light: a low sun behind the rain, slightly right of centre
+  const sx = CW * 0.6, sy = CH * 0.43;
+  const sun = g.createRadialGradient(sx, sy, 0, sx, sy, CH * 0.75);
+  sun.addColorStop(0, 'rgba(255,196,120,0.9)'); sun.addColorStop(0.08, 'rgba(240,160,90,0.55)'); sun.addColorStop(0.35, 'rgba(170,120,80,0.18)'); sun.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = sun; g.fillRect(0, 0, CW, CH);
+  const disc = g.createRadialGradient(sx, sy, 0, sx, sy, 70);
+  disc.addColorStop(0, 'rgba(255,226,170,1)'); disc.addColorStop(0.45, 'rgba(255,190,110,0.9)'); disc.addColorStop(1, 'rgba(255,170,90,0)');
+  g.fillStyle = disc; g.beginPath(); g.arc(sx, sy, 70, 0, 7); g.fill();
+  // brushy storm clouds
+  for (let i = 0; i < 320; i++) {
+    const y = rnd() * CH * 0.48, near = Math.hypot(rnd() * CW - sx, y - sy) < 500;
+    g.fillStyle = near ? rgba(120 + rnd() * 40, 100 + rnd() * 30, 80, 0.06) : rgba(22 + rnd() * 30, 30 + rnd() * 30, 26 + rnd() * 20, 0.08 + rnd() * 0.08);
+    g.beginPath(); g.ellipse(rnd() * CW, y, 90 + rnd() * 260, 12 + rnd() * 34, (rnd() - 0.5) * 0.25, 0, 7); g.fill();
+  }
+  // light rays through the rain
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < 7; k++) {
+    const a = -0.9 + k * 0.3 + rnd() * 0.1, len = CH * 1.2, w = 0.03 + rnd() * 0.04;
+    g.fillStyle = 'rgba(255,200,140,0.035)'; g.beginPath(); g.moveTo(sx, sy);
+    g.lineTo(sx + Math.sin(a - w) * len, sy + Math.cos(a - w) * len); g.lineTo(sx + Math.sin(a + w) * len, sy + Math.cos(a + w) * len); g.fill();
+  }
+  g.restore();
+  // layers of rainforest from far to near: trunks, painted crowns, a warm rim on the sun side, mist
+  const layers = [
+    { base: 0.5, col: [86, 98, 84], trunks: 7, mist: 0.32, n: 220 }, { base: 0.585, col: [64, 78, 58], trunks: 9, mist: 0.26, n: 260 },
+    { base: 0.675, col: [44, 57, 40], trunks: 11, mist: 0.2, n: 300 }, { base: 0.78, col: [28, 37, 26], trunks: 13, mist: 0.12, n: 340 },
+    { base: 0.9, col: [15, 21, 14], trunks: 0, mist: 0, n: 380 }
+  ];
+  layers.forEach((L, li) => {
+    const [r, gr, b] = L.col, y0 = L.base * CH;
+    for (let t = 0; t < Math.ceil(L.trunks / 3); t++) {
+      // an emergent rainforest giant: thin trunk above the canopy, flat umbrella crown
+      const x = rnd() * CW, w = 4 + li * 3, top = y0 - CH * (0.1 + rnd() * 0.08);
+      g.fillStyle = rgba(r - 16, gr - 18, b - 16, 1); g.fillRect(x - w / 2, top, w, y0 - top + 20);
+      for (let k = 0; k < 14; k++) {
+        const lit = Math.max(0, 1 - Math.abs(x - sx) / 700) * (1 - li * 0.18), v = (rnd() - 0.5) * 16;
+        g.fillStyle = rgba(r - 6 + v + lit * 45, gr - 6 + v + lit * 25, b - 6 + v, 0.85);
+        g.beginPath(); g.ellipse(x + (rnd() - 0.5) * (90 + li * 30), top + (rnd() - 0.7) * 26, 30 + rnd() * (30 + li * 12), 12 + rnd() * 10, 0, 0, 7); g.fill();
+      }
     }
-    g.fillRect(0, (base + 0.04) * 1024, 2048, 1024);
+    for (let i = 0; i < L.n; i++) {
+      const x = rnd() * CW, y = y0 + (rnd() - 0.65) * CH * 0.1, rx = 26 + rnd() * (60 + li * 26), ry = rx * (0.45 + rnd() * 0.3), v = (rnd() - 0.5) * 20;
+      const lit = Math.max(0, 1 - Math.abs(x - sx) / 700) * (1 - li * 0.18);
+      g.fillStyle = rgba(r + v + lit * 50, gr + v + lit * 28, b + v, 0.55 + rnd() * 0.4);
+      g.beginPath(); g.ellipse(x, y, rx, ry, (rnd() - 0.5) * 0.6, 0, 7); g.fill();
+    }
+    g.fillStyle = rgba(r, gr, b, 1); g.fillRect(0, y0 + CH * 0.035, CW, CH);
+    if (L.mist) {
+      const m = g.createLinearGradient(0, y0 - CH * 0.06, 0, y0 + CH * 0.09);
+      m.addColorStop(0, 'rgba(150,158,140,0)'); m.addColorStop(0.5, `rgba(150,158,140,${L.mist})`); m.addColorStop(1, 'rgba(150,158,140,0)');
+      g.fillStyle = m; g.fillRect(0, y0 - CH * 0.06, CW, CH * 0.15);
+    }
   });
-  g.fillStyle = 'rgba(225, 235, 205, 0.14)'; g.fillRect(0, 0.46 * 1024, 2048, 0.12 * 1024);
+  // hanging vines and leaves in the foreground, silhouetted against the light
+  for (let i = 0; i < 16; i++) {
+    const x = rnd() * CW, len = CH * (0.12 + rnd() * 0.35), sway = (rnd() - 0.5) * 80;
+    g.strokeStyle = 'rgba(10,15,10,0.92)'; g.lineWidth = 2 + rnd() * 5;
+    g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + sway, len * 0.4, x - sway, len * 0.7, x + sway * 0.5, len); g.stroke();
+    for (let l = 0; l < 5; l++) { g.fillStyle = 'rgba(12,20,12,0.9)'; g.beginPath(); g.ellipse(x + sway * 0.3 + (rnd() - 0.5) * 30, len * (0.3 + l * 0.15), 14, 6, rnd() * 3, 0, 7); g.fill(); }
+  }
+  // fine rain and painterly grain
+  g.strokeStyle = 'rgba(190,200,190,0.06)'; g.lineWidth = 1;
+  for (let i = 0; i < 900; i++) { const x = rnd() * CW, y = rnd() * CH; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 6, y + 28); g.stroke(); }
+  const img = g.getImageData(0, 0, CW, CH), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (rnd() - 0.5) * 14; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  g.putImageData(img, 0, 0);
+  // darken the top and bottom edges
+  const vg = g.createLinearGradient(0, 0, 0, CH); vg.addColorStop(0, 'rgba(0,0,0,0.45)'); vg.addColorStop(0.25, 'rgba(0,0,0,0)'); vg.addColorStop(0.85, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.5)');
+  g.fillStyle = vg; g.fillRect(0, 0, CW, CH);
   canopyTex = new THREE.CanvasTexture(c);
   return canopyTex;
 }
@@ -271,7 +400,7 @@ function labBench(x, z, rotY = 0) {
   for (let i = 0; i < 5; i++) { const v = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.16, 12), mat(0x7cff4f, 0.2, 0, { emissive: 0x3fae2a, emissiveIntensity: 1.2, transparent: true, opacity: 0.85 })); v.position.set(-0.6 + i * 0.12, 0.99, -0.2); g.add(v); }
   return g;
 }
-const bench1 = labBench(-1.6, -3.2); labBench(1.9, -2.4, -0.15);
+const bench1 = labBench(-1.6, -3.2); const bench2 = labBench(1.9, -2.4, -0.15);
 const chair = box(0.45, 0.06, 0.45, M.darkMetal, 0.4, 0.25, -1.2); chair.rotation.set(0.2, 0.6, 1.3);
 for (let i = 0; i < 8; i++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.3), mat(0xe8e2d4, 0.9)); p.rotation.set(-Math.PI / 2, 0, Math.random() * 6); p.position.set(-1 + Math.random() * 3, 0.005, -2 + Math.random() * 2.5); p.receiveShadow = true; scene.add(p); }
 const door = new THREE.Group(); door.position.set(4.9, 1.05, 0.6); door.rotation.y = Math.PI / 2; scene.add(door); box(1.1, 2.1, 0.08, M.door, 0, 0, 0, door);
@@ -297,10 +426,14 @@ const boardTex = new THREE.CanvasTexture(boardCanvas); boardTex.colorSpace = THR
 const board = new THREE.Group(); board.position.set(-4.5, 1.6, -4.4); board.rotation.y = Math.PI / 2; scene.add(board);
 box(2.0, 1.0, 0.04, M.frame, 0, 0, 0, board);
 const boardFace = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.92), new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.6 })); boardFace.position.z = 0.025; board.add(boardFace);
+let boardJungle = false, lastBoard = ['', ''];
 function drawBoard(title, text) {
+  lastBoard = [title, text];
   const c = boardCanvas.getContext('2d');
-  c.fillStyle = '#f2efe6'; c.fillRect(0, 0, 1024, 512);
-  c.fillStyle = '#1b2a6b'; c.font = 'bold 44px Barlow, sans-serif'; c.fillText(title.toUpperCase().slice(0, 34), 40, 70);
+  c.fillStyle = boardJungle ? '#e3d5b4' : '#f2efe6'; c.fillRect(0, 0, 1024, 512);
+  if (boardJungle) { c.fillStyle = 'rgba(90,60,30,0.18)'; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(120 + i * 170, 420 - (i % 2) * 300, 40 + i * 6, 0, 7); c.fill(); } }
+  c.fillStyle = boardJungle ? '#6b2412' : '#1b2a6b'; c.font = 'bold 44px Barlow, sans-serif'; c.fillText(title.toUpperCase().slice(0, 34), 40, 70);
+  if (boardJungle) c.fillStyle = '#2b2118';
   c.font = '32px Barlow, sans-serif'; wrap(c, text, 40, 140, 940);
   boardTex.needsUpdate = true;
 }
@@ -373,6 +506,124 @@ box(0.8, 0.6, 0.8, woodMat, 4.1, 0.3, -0.9, jungle); box(0.6, 0.5, 0.6, woodMat,
 const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), mat(0x553300, 0.5, 0, { emissive: 0xffaa33, emissiveIntensity: 2 })); lantern.position.set(1.5, 2.6, -4.8); jungle.add(lantern);
 const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, H - 2.6, 4), woodMat); cord.position.set(1.5, (H + 2.6) / 2, -4.8); jungle.add(cord);
 
+/* ---------- KAN-108: treehouse versions of the 5 objects and the cure cabinet ---------- */
+// Every object keeps its lab look for other rooms; the jungle theme hides the lab parts and shows these.
+const labParts = [], jungleParts = [];
+function skin(group, build, keep = []) {
+  group.children.forEach(c => { if (!keep.includes(c)) labParts.push(c); });
+  const g = new THREE.Group(); g.visible = false; build(g); group.add(g); jungleParts.push(g);
+  g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); if (interactive.includes(group)) o.userData.owner = group; o.castShadow = true; o.receiveShadow = true; } });
+}
+function rod(a, b, r, material, parent) {
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, A.distanceTo(B), 6), material);
+  m.position.copy(A).add(B).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
+  parent.add(m); return m;
+}
+const plankOne = plank.clone(); plankOne.repeat.set(1, 1); plankOne.needsUpdate = true;
+const J = {
+  plank: new THREE.MeshStandardMaterial({ map: plankOne, color: 0xd9b48c, roughness: 0.9 }),
+  darkWood: mat(0x3a281a, 0.95), rope: mat(0xb39364, 1), rust: mat(0x6e4429, 0.7, 0.5), olive: mat(0x4b5332, 0.75, 0.3),
+  iron: mat(0x2d2a26, 0.5, 0.8), brass: mat(0xc9a227, 0.35, 0.85), paper: mat(0xe3d5b4, 0.95),
+  jar: new THREE.MeshStandardMaterial({ color: 0xa9c4a0, roughness: 0.1, transparent: true, opacity: 0.45 }),
+  murk: mat(0x2f4a22, 0.8, 0, { emissive: 0x3d6b2a, emissiveIntensity: 0.5 }),
+  amber: mat(0x442200, 0.4, 0, { emissive: 0xffb347, emissiveIntensity: 1.4 }),
+  red: mat(0x220000, 0.4, 0, { emissive: 0xff4a4d, emissiveIntensity: 1.0 }),
+  cure: mat(0x1d4010, 0.2, 0, { emissive: 0x7cff4f, emissiveIntensity: 2.2 }),
+  day: new THREE.MeshBasicMaterial({ color: 0xc6dca8 })
+};
+function stencil(text, w, h) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w);
+  const g = c.getContext('2d'); g.fillStyle = '#ffc727'; g.font = `bold ${Math.round(c.height * 0.5)}px "Barlow Condensed", Impact, sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, c.height / 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.9 }));
+}
+
+// 1) Incident report: paper pinned to a rough plank board (the paper is the board's canvas face)
+skin(board, g => {
+  box(2.3, 1.3, 0.05, J.plank, 0, 0, -0.03, g);
+  for (const [w, h, x, y] of [[2.4, 0.09, 0, 0.66], [2.4, 0.09, 0, -0.66], [0.09, 1.4, 1.17, 0], [0.09, 1.4, -1.17, 0]]) box(w, h, 0.08, J.darkWood, x, y, 0.01, g);
+  for (const [x, y] of [[-0.88, 0.4], [0.88, 0.4], [-0.88, -0.4], [0.88, -0.4]]) { const n = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), J.red); n.position.set(x, y, 0.04); g.add(n); }
+  rod([-0.9, 0.7, 0], [-0.6, 1.0, 0], 0.012, J.rope, g); rod([0.9, 0.7, 0], [0.6, 1.0, 0], 0.012, J.rope, g);
+}, [boardFace]);
+
+// 2) Generator fuse box: rusty fuse panel on a plank, cabled to a petrol generator on the floor
+skin(fuse, g => {
+  box(0.04, 1.0, 0.8, J.plank, 0.03, 0, 0, g);
+  box(0.16, 0.6, 0.45, J.rust, -0.07, 0, 0, g);
+  box(0.02, 0.07, 0.4, mat(0xffc727, 0.6), -0.16, 0.23, 0, g);
+  for (const z of [-0.12, 0, 0.12]) box(0.05, 0.11, 0.05, J.iron, -0.17, -0.02, z, g);
+  box(0.02, 0.05, 0.05, J.red, -0.16, -0.2, 0.15, g);
+  const gx = -0.75, fy = -1.45;
+  box(0.95, 0.06, 0.6, J.iron, gx, fy + 0.05, 0, g);
+  box(0.8, 0.45, 0.5, mat(0x8a6d1f, 0.65, 0.4), gx, fy + 0.32, 0, g);
+  const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.55, 12), mat(0xb5371f, 0.5, 0.4)); tank.rotation.x = Math.PI / 2; tank.position.set(gx, fy + 0.68, 0); g.add(tank);
+  for (const [x, z] of [[-0.42, -0.27], [0.42, -0.27], [-0.42, 0.27], [0.42, 0.27]]) rod([gx + x, fy + 0.08, z], [gx + x, fy + 0.62, z], 0.015, J.iron, g);
+  rod([gx + 0.3, fy + 0.55, 0.2], [gx + 0.3, fy + 0.95, 0.2], 0.025, J.iron, g);
+  box(0.05, 0.05, 0.05, J.amber, gx - 0.25, fy + 0.4, 0.26, g);
+  rod([gx + 0.35, fy + 0.5, -0.1], [-0.1, -0.3, -0.1], 0.018, mat(0x111111, 0.8), g);
+  rod([gx + 0.35, fy + 0.45, -0.05], [-0.1, -0.32, -0.02], 0.018, mat(0x111111, 0.8), g);
+});
+
+// 3) Field radio terminal: an army field radio with a glowing dial and an antenna
+skin(computer, g => {
+  box(0.55, 0.3, 0.32, J.olive, 0, 0.15, 0, g);
+  box(0.5, 0.24, 0.01, mat(0x1e221a, 0.7), 0, 0.15, 0.162, g);
+  box(0.2, 0.06, 0.01, J.amber, -0.11, 0.22, 0.168, g);
+  box(0.16, 0.1, 0.01, mat(0x0d0d0d, 0.9), -0.11, 0.1, 0.168, g);
+  for (const x of [0.06, 0.14, 0.22]) { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 12), J.iron); d.rotation.x = Math.PI / 2; d.position.set(x, 0.17, 0.18); g.add(d); }
+  rod([0.22, 0.3, -0.1], [0.26, 1.15, -0.14], 0.008, J.iron, g);
+  box(0.08, 0.2, 0.06, mat(0x1a1a1a, 0.6), -0.37, 0.1, 0.05, g).rotation.z = 0.25;
+  rod([-0.33, 0.04, 0.05], [-0.26, 0.05, 0.05], 0.008, mat(0x111111, 0.8), g);
+  box(0.22, 0.01, 0.3, J.paper, 0.45, 0.005, 0.05, g).rotation.y = 0.3;
+});
+
+// 4) Specimen table: the bench top stays (now wood); jars, a microscope, a cage and the maintenance key
+const benchKeep = [bench1.children[0], bench1.children[1]];
+skin(bench1, g => {
+  [-0.95, -0.75, -0.55, -0.35].forEach((x, i) => {
+    const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.22, 14), J.jar); jar.position.set(x, 1.02, -0.15 + (i % 2) * 0.12); g.add(jar);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.1 + i * 0.03, 10), J.murk); m.position.set(x, 0.96 + i * 0.015, -0.15 + (i % 2) * 0.12); g.add(m);
+  });
+  box(0.16, 0.03, 0.12, J.iron, 0.25, 0.925, -0.2, g); rod([0.25, 0.93, -0.24], [0.25, 1.2, -0.24], 0.02, J.iron, g);
+  rod([0.25, 1.2, -0.24], [0.25, 1.12, -0.1], 0.03, J.iron, g);
+  box(0.42, 0.3, 0.32, J.darkWood, 0.85, 1.06, -0.15, g);
+  for (const x of [-0.15, -0.05, 0.05, 0.15]) rod([0.85 + x, 0.92, 0.02], [0.85 + x, 1.2, 0.02], 0.006, J.iron, g);
+  box(0.11, 0.015, 0.04, J.brass, 0.15, 0.92, 0.25, g).rotation.y = 0.5;
+  box(0.12, 0.005, 0.07, J.paper, 0.45, 0.915, 0.22, g).rotation.y = -0.2;
+}, benchKeep);
+// the other bench becomes a plain wooden supply table (no steel shelf or lab vials)
+skin(bench2, g => { box(0.3, 0.12, 0.22, J.paper, -0.6, 0.95, 0.1, g); box(0.28, 0.1, 0.2, mat(0x7a2e1e, 0.9), -0.6, 1.06, 0.1, g); }, [bench2.children[0], bench2.children[1]]);
+
+// 5) Rope-bridge door: gappy planks with daylight behind them and a rope handle
+skin(door, g => {
+  g.position.z = -0.07; // stand just in front of the wall so the daylight can show through the gaps
+  const day = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 2.1), J.day); day.position.z = 0.035; day.rotation.y = Math.PI; g.add(day);
+  for (let i = 0; i < 5; i++) box(0.2, 2.1 - (i % 2) * 0.06, 0.06, J.plank, -0.44 + i * 0.22, (i % 2) * -0.03, 0, g);
+  box(1.12, 0.12, 0.04, J.darkWood, 0, 0.62, -0.05, g); box(1.12, 0.12, 0.04, J.darkWood, 0, -0.62, -0.05, g);
+  box(0.1, 1.45, 0.04, J.darkWood, 0, 0, -0.05, g).rotation.z = 0.78;
+  for (const x of [-0.63, 0.63]) box(0.12, 2.3, 0.14, J.darkWood, x, 0.08, 0, g);
+  const loop = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.016, 8, 16), J.rope); loop.position.set(0.38, 0, -0.1); g.add(loop);
+  rod([0.38, 0.08, -0.1], [0.38, 0.18, -0.06], 0.014, J.rope, g);
+});
+
+// The cure cabinet: an iron-banded wooden crate with the glowing enzyme visible through a small window
+skin(cabinet, g => {
+  box(0.62, 1.7, 1.15, J.plank, 0, 0.85, 0, g);
+  for (const z of [-0.29, 0, 0.29]) box(0.01, 1.7, 0.02, J.darkWood, 0.315, 0.85, z, g);
+  for (const y of [0.3, 0.85, 1.45]) box(0.64, 0.08, 1.17, J.iron, 0, y, 0, g);
+  box(0.66, 0.06, 1.2, J.darkWood, 0, 1.72, 0, g);
+  box(0.02, 0.34, 0.34, M.glass, 0.32, 1.15, -0.25, g);
+  box(0.02, 0.38, 0.04, J.iron, 0.325, 1.15, -0.43, g); box(0.02, 0.38, 0.04, J.iron, 0.325, 1.15, -0.07, g);
+  const vial = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.26, 12), J.cure); vial.position.set(0.18, 1.15, -0.25); g.add(vial);
+  const glow = new THREE.PointLight(0x7cff4f, 1.2, 2.2, 2); glow.position.set(0.5, 1.15, -0.25); g.add(glow);
+  box(0.06, 0.22, 0.16, J.red, 0.33, 1.15, 0.33, g);
+  box(0.04, 0.13, 0.09, J.iron, 0.33, 0.92, 0.33, g);
+  const label = stencil('CURE · SEALED', 0.6, 0.16); label.rotation.y = Math.PI / 2; label.position.set(0.33, 0.6, 0); g.add(label);
+});
+
 // switch between the lab and the treehouse
 const labLook = { wall: M.wall.color.getHex(), ceiling: M.ceiling.color.getHex(), floor: M.floor.color.getHex(), bench: M.bench.color.getHex(), benchTop: M.benchTop.color.getHex() };
 const benchWood = new Map([[labLook.bench, 0x6b5238], [labLook.benchTop, 0x2e2218]]);
@@ -393,6 +644,8 @@ function applyTheme(theme) {
   M.floor.map = j ? plank : null; M.floor.roughness = j ? 0.85 : 0.38; M.floor.metalness = j ? 0 : 0.1; M.floor.needsUpdate = true;
   M.bench.color.setHex(j ? 0x6b5238 : labLook.bench); M.benchTop.color.setHex(j ? 0x2e2218 : labLook.benchTop);
   recolorBench(bench1, j);
+  labParts.forEach(p => { p.visible = !j; }); jungleParts.forEach(p => { p.visible = j; });
+  boardJungle = j; drawBoard(...lastBoard);
   fireGlow.position.set(1.5, j ? 2.4 : 0.8, j ? -4.8 : BACK + 0.8);
 }
 
@@ -431,6 +684,99 @@ function renderTracker() { $('objective').textContent = `${baseObjective} · Obj
 /* ---------- Inventory (stages that define start / finds in LOOKS) ---------- */
 const INV_SLOTS = 6; let inventory = [];
 const CURE_PART = { 1: 'Cure part: Fungal enzyme', 4: 'Cure part: Cold stabiliser' };
+
+/* ---------- KAN-126: storyline for each room (briefing before the room + Story tab) ---------- */
+// What every item is for, shown in the briefing and in the Story tab.
+const ITEM_INFO = {
+  'Half-full flare': 'Light and a distress signal. Keep it: you will need to signal the extraction helicopter in Antarctica.',
+  'Incident report': 'Pinned to the wall. It explains how the override code is built.',
+  'Maintenance key': 'Found on the specimen table. The cure machine in Antarctica has a locked maintenance panel.',
+  'Cure part: Fungal enzyme': 'Cure part 1, from Brazil. The cure machine cannot make the cure without it.',
+  'Cure part: Cold stabiliser': 'Cure part 2, from Antarctica. It keeps the cure stable once it is mixed.'
+};
+const STORY = {
+  1: {
+    kicker: 'Stage 1 of 2 · Mission briefing', title: 'VERDANT PROTOCOL', place: 'Amazonas Research Annex · Brazil',
+    who: 'A field researcher who survived the outbreak. You have no weapons and no team, only a radio and a half-full flare. You never fight the infected: you stay ahead of them.',
+    why: 'The cure research was split in two to keep it safe. The first half, a fungal enzyme, is sealed in the cure cabinet of this treehouse field station high in the Amazon canopy. At 03:17 every containment lock in the station engaged at once, and nobody has answered the radio since.',
+    goal: 'Find the override code, open the sealed cure cabinet and take <b>Cure part 1: Fungal enzyme</b>. Then get out across the rope bridge before the timer runs out.',
+    items: ['Half-full flare', 'Incident report', 'Maintenance key', 'Cure part: Fungal enzyme'],
+    next: 'Vostok Deep Lab, Antarctica, where the cure machine combines both cure parts.'
+  },
+  4: {
+    kicker: 'Stage 2 of 2 · Final mission', title: 'WHITEOUT', place: 'Vostok Deep Lab · Antarctica',
+    who: 'The same survivor, now carrying the fungal enzyme from Brazil, packed in ice.',
+    why: 'Vostok Deep Lab holds the last working cure machine. It combines the two cure parts into the first dose of the cure. The station is running on emergency power and a whiteout has buried the entrance.',
+    goal: 'Unlock <b>Cure part 2: Cold stabiliser</b>, load both parts into the cure machine and make the cure before the power fails.',
+    items: ['Cure part: Fungal enzyme', 'Cure part: Cold stabiliser'],
+    next: 'This is the last lab. Make the cure, then signal the helicopter and get out.'
+  }
+};
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const itemList = names => '<ul>' + names.map(n => `<li><b>${esc(n.replace('Cure part: ', ''))}</b>${n.startsWith('Cure part') ? ' (cure part)' : ''} – ${esc(ITEM_INFO[n] || 'Might be useful later.')}</li>`).join('') + '</ul>';
+function showBriefing(stage) {
+  const st = STORY[stage]; if (!st) return;
+  $('briefKicker').textContent = st.kicker; $('briefTitle').textContent = st.title; $('briefPlace').textContent = st.place;
+  $('briefBody').innerHTML =
+    `<div class="brief-cols"><div class="brief-sec"><span class="label">Who you are</span><p>${st.who}</p></div>` +
+    `<div class="brief-sec"><span class="label">Why you are here</span><p>${st.why}</p></div></div>` +
+    `<div class="brief-sec brief-goal"><span class="label">Your goal</span><p>${st.goal}</p></div>` +
+    `<div class="brief-cols"><div class="brief-sec"><span class="label">What you carry and what you will find</span>${itemList(st.items)}</div>` +
+    `<div class="brief-sec"><span class="label">Next</span><p>${st.next}</p><p class="muted">Drag to look around and click glowing objects. Open the <b>Story</b> tab at the bottom any time to re-read this.</p></div></div>`;
+  $('briefOverlay').classList.remove('hidden');
+}
+const clueLog = new Map();
+function renderStory() {
+  if (!game) return;
+  const st = STORY[game.stage.stage] || {}, r = game.room || {};
+  const clues = [...clueLog].map(([n, d]) => `<li><b>${esc(n)}</b> – ${esc(d || 'Nothing useful here.')}</li>`).join('');
+  $('storyBody').innerHTML =
+    `<h3>${esc(st.title || '')} · ${esc(st.place || game.stage.place || '')}</h3><p>${st.why || ''}</p>` +
+    (r.story_intro ? `<h3>Field report</h3><p>${esc(r.story_intro)}</p>` : '') +
+    `<h3>Your goal</h3><p>${st.goal || esc(r.objective)}</p>` +
+    `<h3>Your items</h3>${inventory.length ? itemList(inventory) : '<p class="muted">Nothing yet.</p>'}` +
+    `<h3>Clues you have found</h3>${clues ? '<ul>' + clues + '</ul>' : '<p class="muted">Click the glowing objects in the room to find clues.</p>'}` +
+    (st.next ? `<h3>Next</h3><p>${st.next}</p>` : '');
+}
+function toggleStory(open) {
+  const show = open ?? $('storyPanel').classList.contains('hidden');
+  $('storyPanel').classList.toggle('hidden', !show); $('storyBtn').setAttribute('aria-expanded', String(show));
+  if (show) renderStory();
+}
+$('storyBtn').addEventListener('click', () => toggleStory());
+$('storyClose').addEventListener('click', () => toggleStory(false));
+
+/* ---------- KAN-30: breaking-news intro before the first room ---------- */
+const NEWS_LINES = [
+  'This is the Emergency Broadcast Network. If you can hear this, stay where you are.',
+  'Eighteen hours ago a virus escaped a research lab. It has now been reported on every continent.',
+  'Before the network went dark, scientists split the only cure research between two remote labs to keep it safe.',
+  'The Amazonas Research Annex in Brazil holds the first half. The Vostok Deep Lab in Antarctica holds the machine that completes it.',
+  'Both labs have stopped responding. Any survivor who can reach them: find the cure.'
+];
+const NEWS_TICKER = 'INFECTION REPORTED ON EVERY CONTINENT • CITIES UNDER QUARANTINE • AMAZONAS RESEARCH ANNEX, BRAZIL: LAST SIGNAL 03:17 • VOSTOK DEEP LAB, ANTARCTICA: RUNNING ON EMERGENCY POWER • DO NOT APPROACH THE INFECTED • STAY TUNED FOR UPDATES • ';
+let newsTimer = null, newsShown = 0;
+function showNews() {
+  $('newsLines').innerHTML = NEWS_LINES.map(t => `<p>${t}</p>`).join('');
+  $('newsTicker').textContent = NEWS_TICKER.repeat(2);
+  const now = new Date(); $('newsClock').textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  newsShown = 0; $('newsOverlay').classList.remove('hidden'); $('newsNext').focus();
+  const step = () => { const ps = $('newsLines').children; if (newsShown < ps.length) ps[newsShown++].classList.add('on'); else clearInterval(newsTimer); };
+  step(); newsTimer = setInterval(step, 2200);
+}
+function closeNews() {
+  clearInterval(newsTimer); $('newsOverlay').classList.add('hidden');
+  try { sessionStorage.setItem('newsSeen', '1'); } catch (e) { /* storage unavailable */ }
+  $('briefGo').focus({ preventScroll: true });
+}
+$('newsSkip').addEventListener('click', closeNews);
+$('newsNext').addEventListener('click', () => {
+  const ps = $('newsLines').children;
+  if (newsShown < ps.length) { [...ps].forEach(p => p.classList.add('on')); newsShown = ps.length; clearInterval(newsTimer); }
+  else closeNews();
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('newsOverlay').classList.contains('hidden')) closeNews(); });
+const newsSeen = () => { try { return sessionStorage.getItem('newsSeen') === '1'; } catch (e) { return false; } };
 function renderInventory() {
   const total = Math.max(INV_SLOTS, inventory.length);
   $('invSlots').innerHTML = Array.from({ length: total }, (_, i) => inventory[i]
@@ -443,6 +789,7 @@ function addItem(name) {
   if (!name || inventory.includes(name)) return;
   if (inventory.length >= INV_SLOTS && !name.startsWith('Cure part')) return;
   inventory.push(name); renderInventory();
+  if (!$('storyPanel').classList.contains('hidden')) renderStory();
 }
 async function api(path, body) {
   const res = await fetch('/api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -451,20 +798,38 @@ async function api(path, body) {
   return data;
 }
 
+let pending = null, lastSettings = null;
+function setStatus(text, cls = 'muted') {
+  for (const id of ['status', 'briefStatus']) { $(id).className = cls; $(id).textContent = text; }
+}
+// Show the news (first room only) and the briefing, and build the room with the AI in the background.
+function begin(settings) {
+  $('startOverlay').classList.add('hidden');
+  showBriefing(settings.stage);
+  if (settings.stage === 1 && !newsSeen()) showNews();
+  generate(settings);
+}
+$('briefGo').addEventListener('click', () => { if (pending) startGame(pending.data, pending.settings); });
+$('briefRetry').addEventListener('click', () => { if (lastSettings) generate(lastSettings); });
 async function generate(settings) {
-  $('generateBtn').disabled = true; $('status').className = 'muted';
-  $('status').textContent = 'Starting…';
+  lastSettings = settings; pending = null;
+  $('generateBtn').disabled = true; setStatus('Starting…');
+  $('briefGo').disabled = true; $('briefGo').textContent = 'Building the room…'; $('briefRetry').classList.add('hidden');
   applyLook(LOOKS[settings.stage]);
   applyMood(settings.mood);
   const rid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
   const poll = setInterval(async () => {
-    try { const j = await (await fetch('/api/progress/' + rid)).json(); if (j.status) $('status').textContent = j.status; } catch (e) { /* keep the last status */ }
+    try { const j = await (await fetch('/api/progress/' + rid)).json(); if (j.status && !pending) setStatus(j.status); } catch (e) { /* keep the last status */ }
   }, 1500);
-  try { startGame(await api('room', { ...settings, rid }), settings); }
-  catch (err) { $('status').className = 'err'; $('status').textContent = 'Could not generate the room: ' + err.message; $('generateBtn').disabled = false; $('settingsGrid').classList.remove('hidden'); }
+  try {
+    pending = { data: await api('room', { ...settings, rid }), settings };
+    setStatus('Room ready. The timer starts when you enter.', 'ok');
+    $('briefGo').disabled = false; $('briefGo').textContent = 'Enter the room';
+  }
+  catch (err) { setStatus('Could not generate the room: ' + err.message, 'err'); $('generateBtn').disabled = false; $('briefRetry').classList.remove('hidden'); }
   finally { clearInterval(poll); }
 }
-$('generateBtn').addEventListener('click', () => generate({ stage: +$('stage').value, difficulty: $('difficulty').value, chaos: $('chaosLevel').value, timeLimit: $('timeLimit').value, mood: $('mood').value }));
+$('generateBtn').addEventListener('click', () => begin({ stage: +$('stage').value, difficulty: $('difficulty').value, chaos: $('chaosLevel').value, timeLimit: $('timeLimit').value, mood: $('mood').value }));
 
 // ---- ambient sound (KAN-129): generated with Web Audio, no files needed ----
 let ambient = null;
@@ -571,7 +936,7 @@ function startGame(data, settings) {
   baseObjective = r.objective; seen.clear(); renderTracker();
   gm(r.story_intro);
   if (settings.chaos === 'High') { alarm.intensity = 18; scene.fog.density *= 1.4; bloom.strength = 0.75; }
-  $('startOverlay').classList.add('hidden'); $('hudTop').classList.remove('hidden'); $('hudBottom').classList.remove('hidden');
+  $('startOverlay').classList.add('hidden'); $('briefOverlay').classList.add('hidden'); $('newsOverlay').classList.add('hidden'); clueLog.clear(); $('hudTop').classList.remove('hidden'); $('hudBottom').classList.remove('hidden');
   totalSeconds = settings.timeLimit === 'Unlimited' ? Infinity : Number(settings.timeLimit) * 60; secondsLeft = totalSeconds;
   clearInterval(timerId); timerId = setInterval(tick, 1000); tick();
 }
@@ -596,7 +961,8 @@ async function reactToObject(u) {
 function inspect(g) {
   const u = g.userData;
     if (!u.isPuzzle) {
-          seen.add(u.name); renderTracker();
+          seen.add(u.name); renderTracker(); clueLog.set(u.name, u.description);
+    if (!$('storyPanel').classList.contains('hidden')) renderStory();
     gm(`${u.name}: ${u.description || 'Nothing useful here.'}`);
     if (g === board) drawBoard(u.name, u.description || '');
     const found = LOOKS[game.stage.stage].finds?.[SLOTS.indexOf(g)];
@@ -711,7 +1077,7 @@ const startStage = LOOKS[+params.get('stage')] ? +params.get('stage') : 1;
 $('stage').value = String(startStage); applyLook(LOOKS[startStage]);
 if (params.has('difficulty')) {
   $('settingsGrid').classList.add('hidden'); $('startSub').textContent = `${LOOKS[startStage].name} · entering the facility`;
-  generate({ stage: startStage, difficulty: params.get('difficulty'), chaos: params.get('chaos') || 'Medium', timeLimit: params.get('time') || '25', mood: params.get('mood') || 'Tense' });
+  begin({ stage: startStage, difficulty: params.get('difficulty'), chaos: params.get('chaos') || 'Medium', timeLimit: params.get('time') || '25', mood: params.get('mood') || 'Tense' });
 }
 
 /* ---------- Render loop ---------- */
