@@ -31,7 +31,7 @@ function findObject(objects, name) {
   });
 }
 
-export function attachClues(room, puzzle, { slots = SCENE_SLOTS } = {}) {
+export function attachClues(room, puzzle, { slots = SCENE_SLOTS, label = "" } = {}) {
   // Work on a copy so a failed attempt never changes the original room.
   const objects = (room?.objects || []).map(o => ({ ...o }));
   const visible = objects.slice(0, slots);
@@ -46,7 +46,8 @@ export function attachClues(room, puzzle, { slots = SCENE_SLOTS } = {}) {
     const i = findObject(visible, clue?.object);
     if (i === -1) { problems.push(`"${clue?.object}" is not one of the objects in the room`); continue; }
     const desc = String(visible[i].description ?? "").trim();
-    if (!norm(desc).includes(norm(text))) visible[i].description = desc ? `${desc} ${text}` : text;
+    const shown = label ? `${label} ${text}` : text; // KAN-132: "Lock 2:" tells the player which lock a clue is for
+    if (!norm(desc).includes(norm(text))) visible[i].description = desc ? `${desc} ${shown}` : shown;
   }
 
   // Every place the puzzle tells the player to look must have clue text on it.

@@ -957,6 +957,8 @@ function ResultsScreen({
   hintsUsed,
   wrongAttempts,
   curePartsFound,
+  puzzlesSolved,
+  puzzlesTotal = 1,
   onPlayAgain,
   onChangeSettings,
   onBack,
@@ -969,6 +971,8 @@ function ResultsScreen({
   hintsUsed: number;
   wrongAttempts: number;
   curePartsFound?: number;
+  puzzlesSolved?: number;
+  puzzlesTotal?: number;
   onPlayAgain: () => void;
   onChangeSettings: () => void;
   onBack?: () => void;
@@ -1031,7 +1035,7 @@ function ResultsScreen({
           </div>
           <div className="result-stats">
             <div><span>Time taken</span><strong>{minutes}:{seconds}</strong></div>
-            <div><span>Puzzles solved</span><strong>{result === "escaped" ? 1 : 0} / 1</strong></div>
+            <div><span>Puzzles solved</span><strong>{puzzlesSolved ?? (result === "escaped" ? puzzlesTotal : 0)} / {puzzlesTotal}</strong></div>
             <div><span>Hints used</span><strong>{hintsUsed}</strong></div>
             <div><span>Wrong attempts</span><strong>{wrongAttempts}</strong></div>
             {curePartsFound !== undefined && <div><span>Cure parts</span><strong>{curePartsFound} / 2</strong></div>}
@@ -1192,6 +1196,8 @@ type RunStats = {
   hints: number;
   wrong: number;
   parts: number;
+  solved?: number;
+  total: number;
   difficulty: string;
   time: string;
   chaos: string;
@@ -1210,6 +1216,8 @@ function readRunStats(): RunStats | null {
     hints: num("hints"),
     wrong: num("wrong"),
     parts: Math.min(2, num("parts")),
+    total: Math.min(3, Math.max(1, num("total"))), // KAN-132: puzzles in the room
+    solved: p.has("solved") ? Math.min(3, num("solved")) : undefined,
     difficulty: p.get("difficulty") || "Medium",
     time: p.get("time") || "25",
     chaos: p.get("chaos") || "Medium",
@@ -1261,6 +1269,8 @@ export default function App() {
           hintsUsed={run.hints}
           wrongAttempts={run.wrong}
           curePartsFound={run.parts}
+          puzzlesSolved={run.solved}
+          puzzlesTotal={run.total}
           onPlayAgain={() => { window.location.href = roomLink(run, run.stage); }}
           onChangeSettings={() => { window.history.replaceState(null, "", "/"); setStage(run.stage); setScreen("configure"); }}
           onBack={() => { window.history.replaceState(null, "", "/"); markStartSeen(); setScreen("landing"); }}
