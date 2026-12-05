@@ -278,6 +278,7 @@ function buildPuzzlePrompt({
   answer,
   facts,
   settings,
+  visibleObjects = (room?.objects || []).slice(0, 5).map(o => o.name),
 }) {
   const requestedType = PUZZLE_TYPES.includes(puzzleType)
     ? puzzleType
@@ -310,6 +311,14 @@ function buildPuzzlePrompt({
 
       "The puzzle_text and clue_locations are player-facing and must not reveal the answer. Put the answer only in the answer field.",
 
+      // Clue text fix: the room is written before the puzzle, so the puzzle must
+      // supply the exact words the player reads on each clue object.
+      `VISIBLE OBJECTS: the player can only click these objects: ${visibleObjects.map(n => `"${n}"`).join(", ")} (plus the sealed cure cabinet keypad, where the answer is typed). Every clue_location must be one of these exact names.`,
+
+      "CLUES: for every clue_location, add an entry to clues with the exact object name and the text the player reads when they click that object. This text is added to the object's description in the game, so it must contain the actual information needed (the numbers, words or symbols), not just say that a clue is there.",
+
+      "Using only puzzle_text and the clue texts, a player must be able to work out the answer without asking for hints. No clue text may contain the complete answer.",
+
       block("ROOM DATA", room),
 
       block("FACTS", facts),
@@ -320,6 +329,7 @@ function buildPuzzlePrompt({
       difficulty: "string",
       puzzle_text: "string",
       clue_locations: ["string"],
+      clues: [{ object: "exact object name", text: "string" }],
       answer: "string",
       answer_format: "string",
       solution_steps: ["string"],
@@ -344,6 +354,10 @@ function buildEvaluatorPrompt({
   const user = withFormat(
     [
       "Strictly test the puzzle against the room. Fail anything that is not clearly fair, solvable and supported by visible clues.",
+
+      "The player only sees the puzzle_text and each object's description in ROOM DATA (the puzzle's clue texts have already been added to those descriptions). If the answer cannot be worked out from those alone, without hints, score solvable 2 or lower.",
+
+      "Some rooms have several locks. Clue text starting with \"Lock N:\" for a different lock number belongs to that other lock: it is not a contradiction and must not lower the scores. Judge this puzzle only on its own clues and any unlabelled text.",
 
       "Score each category from 1 to 5: logical, solvable, difficulty and on_theme.",
 

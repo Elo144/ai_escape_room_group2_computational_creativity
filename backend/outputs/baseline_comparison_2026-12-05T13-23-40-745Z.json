@@ -1,0 +1,584 @@
+{
+  "summary": {
+    "baseline": {
+      "logical": "5.00",
+      "solvable": "4.67",
+      "difficulty": "4.33",
+      "on_theme": "5.00",
+      "total": "19.00",
+      "evaluatorPass": "83%",
+      "cluePass": "83%",
+      "visualPass": "100%",
+      "playable": "83%"
+    },
+    "full": {
+      "logical": "5.00",
+      "solvable": "5.00",
+      "difficulty": "4.33",
+      "on_theme": "5.00",
+      "total": "19.33",
+      "evaluatorPass": "100%",
+      "cluePass": "100%",
+      "visualPass": "100%",
+      "playable": "100%"
+    },
+    "markdown": "# KAN-133: Baseline comparison (6 runs)\n\nSame room for both methods in every run, scored by the same evaluator and checks.\n\n| Measure | Baseline (simple prompt, no evaluator) | Full system |\n|---|---|---|\n| Logical (avg /5) | 5.00 | 5.00 |\n| Solvable (avg /5) | 4.67 | 5.00 |\n| Difficulty (avg /5) | 4.33 | 4.33 |\n| On theme (avg /5) | 5.00 | 5.00 |\n| **Total (avg /20)** | **19.00** | **19.33** |\n| Evaluator pass rate | 83% | 100% |\n| Clues written on objects | 83% | 100% |\n| Clues on visible objects | 100% | 100% |\n| **Fully playable** (all 3 checks) | **83%** | **100%** |\n\n## Per run\n\n| Run | Room | Difficulty | Baseline total | Baseline playable | Full total | Full playable | Full attempts |\n|---|---|---|---|---|---|---|---|\n| 1 | Brazil (easy-vir) | Easy | 20/20 | Yes | 20/20 | Yes | 1 |\n| 2 | Antarctica | Easy | 20/20 | Yes | 20/20 | Yes | 2 |\n| 3 | Brazil (medium-neu) | Medium | 19/20 | Yes | 19/20 | Yes | 1 |\n| 4 | Antarctica | Medium | 19/20 | Yes | 19/20 | Yes | 1 |\n| 5 | Brazil (hard-myc) | Hard | 19/20 | Yes | 19/20 | Yes | 1 |\n| 6 | Antarctica | Hard | 17/20 | No | 19/20 | Yes | 1 |"
+  },
+  "results": [
+    {
+      "run": 1,
+      "place": "Brazil",
+      "difficulty": "Easy",
+      "variant": "easy-vir",
+      "room": "Canopy Station",
+      "baseline": {
+        "puzzle": {
+          "type": "Deduction",
+          "difficulty": "Easy",
+          "puzzle_text": "The secure cure cabinet's keypad requires an emergency protocol override code formatted as XXX-0. Consult the station's recent logs to determine the designated research division abbreviation and unit index.",
+          "clue_locations": [
+            "Incident report",
+            "Field radio terminal",
+            "Specimen table"
+          ],
+          "clues": [
+            {
+              "object": "Field radio terminal",
+              "text": "An automated distress dispatch urges personnel to review Dr. Varela's incident report for the master cabinet override formula."
+            },
+            {
+              "object": "Incident report",
+              "text": "Paper ARA-0618 states that emergency override keys always compile the source unit's standard three-letter abbreviation followed by a hyphen and the unit's operational index number, referencing the incident at Virology Unit 3."
+            },
+            {
+              "object": "Specimen table",
+              "text": "The input terminal beside the locked cure vial displays four blank entry cells separated by a fixed dash: [ _ _ _ - _ ]."
+            }
+          ],
+          "answer": "VIR-3",
+          "answer_format": "XXX-0"
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 5,
+          "on_theme": 5
+        },
+        "total": 20,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The clues clearly guide the player to the incident report, which explicitly defines the override formula and cites Virology Unit 3 to produce VIR-3.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1
+      },
+      "full": {
+        "puzzle": {
+          "type": "code",
+          "difficulty": "easy",
+          "puzzle_text": "The cure cabinet keypad demands an override code to release the vial and unlock the bridge door. Check the station records to identify the transferred unit and standard override format.",
+          "clue_locations": [
+            "Incident report",
+            "Specimen table"
+          ],
+          "clues": [
+            {
+              "object": "Incident report",
+              "text": "The log details a pressure fault following a transfer from Virology Unit 3. A protocol note adds that override codes use the unit's three-letter abbreviation and unit number."
+            },
+            {
+              "object": "Specimen table",
+              "text": "Beside the sealed cure cabinet, a stamped instruction beside the keypad displays the input format: XXX-0."
+            }
+          ],
+          "answer": "VIR-3",
+          "answer_format": "XXX-0",
+          "solution_steps": [
+            "Inspect the specimen table keypad to note the required format: three letters, a hyphen, and a single digit (XXX-0).",
+            "Read the incident report to find the source unit: Virology Unit 3.",
+            "Follow the protocol instructions to take the first three letters of the unit name ('VIR') followed by the unit number ('3') separated by a hyphen to form VIR-3."
+          ]
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 5,
+          "on_theme": 5
+        },
+        "total": 20,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The clues clearly establish the unit name, the three-letter abbreviation convention, and the XXX-0 keypad format, making VIR-3 fair and directly deducible.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1
+      }
+    },
+    {
+      "run": 2,
+      "place": "Antarctica",
+      "difficulty": "Easy",
+      "variant": null,
+      "room": "Sub-Zero Airlock",
+      "baseline": {
+        "puzzle": {
+          "type": "Logic / Observation",
+          "difficulty": "Medium",
+          "puzzle_text": "The fuse housing on the Auxiliary Power Panel is sealed beneath an electronic lockout latch. To unlock the bay and insert the 30A fuse, you must determine the correct 4-digit emergency override code using the inspection torch to reveal hidden circuit markings across the room.",
+          "clue_locations": [
+            "Frozen Worktable",
+            "Auxiliary Power Panel",
+            "Wall Intercom"
+          ],
+          "clues": [
+            {
+              "object": "Frozen Worktable",
+              "text": "Switching on the inspection torch reveals a hidden UV inscription etched across the rim of the magnetic tray: 'EMERGENCY BUS PRIORITY: RED -> AMBER -> WHITE -> CYAN'."
+            },
+            {
+              "object": "Auxiliary Power Panel",
+              "text": "Under the torch's UV beam, faint numbers written in luminescent compound appear over the schematic's diagnostic terminals: RED BUS [7], AMBER BUS [4], WHITE BUS [1], CYAN BUS [9]."
+            },
+            {
+              "object": "Wall Intercom",
+              "text": "A faint diagnostics ticker on the intercom casing flickers: 'OVERRIDE PROTOCOL: Input bus terminal ratings in standard order of descending resistance priority.'"
+            }
+          ],
+          "answer": "7419",
+          "answer_format": "4-digit numeric code"
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 5,
+          "on_theme": 5
+        },
+        "total": 20,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The clues clearly establish the sequence of colours and their corresponding digits, making the four-digit code directly solvable without outside knowledge.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1
+      },
+      "full": {
+        "puzzle": {
+          "type": "code",
+          "difficulty": "easy",
+          "puzzle_text": "The blast door override requires an authorisation code to restore power. Inspect the room to determine the correct override code to engage the system.",
+          "clue_locations": [
+            "Auxiliary Power Panel",
+            "Frozen Worktable"
+          ],
+          "clues": [
+            {
+              "object": "Auxiliary Power Panel",
+              "text": "A stencil on the breaker casing reads: 'EMERGENCY OVERRIDE CODE: [STATION]-[FUSE RATING]. STATION: VOSTOK.'"
+            },
+            {
+              "object": "Frozen Worktable",
+              "text": "Printed on the cylindrical casing of the red fuse in the tray is the rating: '30A'."
+            }
+          ],
+          "answer": "VOSTOK-30A",
+          "answer_format": "STATION-RATING (e.g. ALPHA-10A)",
+          "solution_steps": [
+            "Inspect the Auxiliary Power Panel to find the override code format: [STATION]-[FUSE RATING], where the station name is given as VOSTOK.",
+            "Examine the Frozen Worktable to observe the rating printed on the red fuse, which is 30A.",
+            "Combine the station name and fuse rating according to the format to produce VOSTOK-30A."
+          ]
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 5,
+          "on_theme": 5
+        },
+        "total": 20,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The puzzle is completely fair, well-clued and clearly fits the easy difficulty setting. The clues in the room objects directly provide the required formula, station name and fuse rating to deduce VOSTOK-30A.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 2
+      }
+    },
+    {
+      "run": 3,
+      "place": "Brazil",
+      "difficulty": "Medium",
+      "variant": "medium-neu",
+      "room": "Amazonas Canopy Station",
+      "baseline": {
+        "puzzle": {
+          "type": "Alphanumeric deduction",
+          "difficulty": "Medium",
+          "puzzle_text": "To disengage the magnetic lock on the rope-bridge door and retrieve the cure, you must deduce the emergency manual override code formatted for the cabinet's electronic keypad.",
+          "clue_locations": [
+            "Incident report",
+            "Specimen table",
+            "Rope-bridge door"
+          ],
+          "clues": [
+            {
+              "object": "Incident report",
+              "text": "States manual override requires the unit's three-letter abbreviation followed by the unit number, referencing a transfer from the Neurology Unit."
+            },
+            {
+              "object": "Specimen table",
+              "text": "A cracked specimen tag beside the brass key is stamped 'Neurology Unit, No. 4'."
+            },
+            {
+              "object": "Rope-bridge door",
+              "text": "The cure cabinet's keypad is configured to accept input strictly in the format 'XXX-0'."
+            }
+          ],
+          "answer": "NEU-4",
+          "answer_format": "XXX-0"
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "total": 19,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The puzzle is completely fair and solvable. The player easily links the incident report's instruction for a three-letter unit abbreviation, the specimen tag naming Neurology Unit No. 4, and the keypad format XXX-0 to deduce NEU-4.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1
+      },
+      "full": {
+        "puzzle": {
+          "type": "code",
+          "difficulty": "medium",
+          "puzzle_text": "The cure cabinet's keypad is locked in the XXX-0 format. You need the three-letter unit abbreviation and the unit number to override it.",
+          "clue_locations": [
+            "Incident report",
+            "Specimen table"
+          ],
+          "clues": [
+            {
+              "object": "Incident report",
+              "text": "The report states manual override requires the first three letters of the unit name followed by a hyphen and its unit number. It notes a transfer from the Neurology Unit, but the unit number has been torn off."
+            },
+            {
+              "object": "Specimen table",
+              "text": "A cracked specimen tag resting on the bench is clearly stamped: 'Neurology Unit, No. 4'."
+            }
+          ],
+          "answer": "NEU-4",
+          "answer_format": "XXX-#",
+          "solution_steps": [
+            "Read the Incident report to learn that the override code requires the first three letters of the transferred unit's name, followed by a hyphen and its unit number.",
+            "Notice the incident report specifies the Neurology Unit, giving the abbreviation 'NEU'.",
+            "Examine the Specimen table to find the specimen tag stamped 'Neurology Unit, No. 4', giving the unit number '4'.",
+            "Combine the prefix and unit number to form the keypad code 'NEU-4'."
+          ]
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "total": 19,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The puzzle is completely fair and solvable. The incident report establishes the formatting rule and department, while the specimen tag provides the missing unit number. Both clues are clearly visible in the room object descriptions.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1
+      }
+    },
+    {
+      "run": 4,
+      "place": "Antarctica",
+      "difficulty": "Medium",
+      "variant": null,
+      "room": "Sub-Ice Airflow Chamber",
+      "baseline": {
+        "puzzle": {
+          "type": "Logic and Combination",
+          "difficulty": "Medium",
+          "puzzle_text": "To bypass the safety lock on the Bulkhead Console, you need to first heat the frozen line using the thermal canister from the De-Icing Station, then calibrate the pressure valve to the exact target specified in the technician's notes.",
+          "clue_locations": [
+            "De-Icing Station",
+            "Technician's Log Slate"
+          ],
+          "clues": [
+            {
+              "object": "De-Icing Station",
+              "text": "The valve diagram clearly indicates the line pressure target must align with three blue notches."
+            },
+            {
+              "object": "Technician's Log Slate",
+              "text": "Manual release protocols state: 'Thermal line bypassed to prevent pipe fracture. Manual release requires three notches.'"
+            }
+          ],
+          "answer": "3",
+          "answer_format": "Number of notches"
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "total": 19,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The puzzle is logical, tightly themed to the Vostok Deep Lab setting, and fully supported by explicit clues in the De-Icing Station and Technician's Log Slate descriptions which point directly to the answer '3'.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1
+      },
+      "full": {
+        "puzzle": {
+          "type": "sequence",
+          "difficulty": "medium",
+          "puzzle_text": "I'm watching how you approach this lock. The air intake fails, and the pressure must match the sequence indicated in the station diagram and log slate to open the override.",
+          "clue_locations": [
+            "De-Icing Station",
+            "Technician's Log Slate"
+          ],
+          "clues": [
+            {
+              "object": "De-Icing Station",
+              "text": "A valve diagram shows the line pressure target is marked with three blue notches."
+            },
+            {
+              "object": "Technician's Log Slate",
+              "text": "A cracked screen displays a message: 'Thermal line bypassed to prevent pipe fracture. Manual release requires three notches.'"
+            }
+          ],
+          "answer": "3-NOTCHES",
+          "answer_format": "letters, numbers and hyphens",
+          "solution_steps": [
+            "Examine the De-Icing Station to note the line pressure target marked with three blue notches.",
+            "Read the Technician's Log Slate to confirm the manual release requirement matches the notches.",
+            "Input the correct sequence into the bulkhead console keypad to unlock the door."
+          ]
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "total": 19,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The puzzle is logical, fully supported by the visible clues in the room objects, perfectly adheres to the Antarctic research lab theme, and fits the medium difficulty level.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1
+      }
+    },
+    {
+      "run": 5,
+      "place": "Brazil",
+      "difficulty": "Hard",
+      "variant": "hard-myc",
+      "room": "Verdant Protocol",
+      "baseline": {
+        "puzzle": {
+          "type": "Logic and Deduction",
+          "difficulty": "Medium",
+          "puzzle_text": "Examine the incident report, the generator fuse box, and the field radio terminal to determine Dr. Varela's Mycology Unit override code. Follow the manual override rule: the unit's three-letter abbreviation followed by its unit number without spaces.",
+          "clue_locations": [
+            "Incident report",
+            "Generator fuse box",
+            "Field radio terminal"
+          ],
+          "clues": [
+            {
+              "object": "Incident report",
+              "text": "Mentions Dr. M. Varela reported a pressure fault after a transfer from the Mycology Unit. The manual override uses the unit's three-letter abbreviation followed by its unit number without spaces."
+            },
+            {
+              "object": "Generator fuse box",
+              "text": "Scratched inside: 'Mycology Unit - first digit 1'."
+            },
+            {
+              "object": "Field radio terminal",
+              "text": "Crackles the number 4 over and over, which Varela's notes confirm is the last digit of the unit number."
+            }
+          ],
+          "answer": "MYC14",
+          "answer_format": "XXX-00"
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "total": 19,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The puzzle is logical, clearly solvable using the provided clues across the three objects, fits the medium difficulty level, and matches the Amazon Research Annex theme.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1
+      },
+      "full": {
+        "puzzle": {
+          "type": "code",
+          "difficulty": "hard",
+          "puzzle_text": "I'm watching how you approach this lock. Read the incident report, find the three-letter abbreviation for the Mycology Unit, and piece together its unit number from the hidden clues to unlock the cure cabinet.",
+          "clue_locations": [
+            "Incident report",
+            "Generator fuse box",
+            "Field radio terminal"
+          ],
+          "clues": [
+            {
+              "object": "Incident report",
+              "text": "Incident report ARA-0618 states that manual override uses the unit's three-letter abbreviation followed by its unit number. Dr. M. Varela reported a pressure fault after a transfer from the Mycology Unit, but the unit number is smudged."
+            },
+            {
+              "object": "Generator fuse box",
+              "text": "Scratched inside the generator fuse box: \"Mycology Unit - first digit 1\"."
+            },
+            {
+              "object": "Field radio terminal",
+              "text": "Between automated messages, the terminal crackles the number 4 over and over, which Varela's note says is the last digit of the unit number."
+            }
+          ],
+          "answer": "MYC-14",
+          "answer_format": "XXX-00",
+          "solution_steps": [
+            "Identify the unit's three-letter abbreviation from the Incident report for the Mycology Unit, giving 'MYC'.",
+            "Read the first digit of the unit number inside the Generator fuse box, which is '1'.",
+            "Read the last digit of the unit number from the Field radio terminal broadcast, which is '4'.",
+            "Combine the abbreviation and the two digits into the required format to get MYC-14 and type it into the cabinet keypad."
+          ]
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "total": 19,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The puzzle is logically sound, fully supported by visible clues across the room objects, perfectly adheres to the Amazonas Research Annex theme, and maintains appropriate hard difficulty.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1
+      }
+    },
+    {
+      "run": 6,
+      "place": "Antarctica",
+      "difficulty": "Hard",
+      "variant": null,
+      "room": "Vostok Deep Lab: Sector Zero",
+      "baseline": {
+        "puzzle": {
+          "type": "Numeric Code Deduction",
+          "difficulty": "Medium",
+          "puzzle_text": "Examine the barometric pressure logs to find the final underlined reading. Use this four-digit atmospheric value to override the frozen terminal's electronic seal.",
+          "clue_locations": [
+            "Pressure Log Clipboard"
+          ],
+          "clues": [
+            {
+              "object": "Pressure Log Clipboard",
+              "text": "The hourly logs show declining pressure: 1013, 1005, 0992, and finally underlined twice in red ink is the critical reading: 0984."
+            }
+          ],
+          "answer": "0984",
+          "answer_format": "4-digit numeric string"
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 3,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "total": 17,
+        "evaluatorPass": false,
+        "visualPass": true,
+        "cluePass": false,
+        "playable": false,
+        "reason": "The puzzle is logical and on-theme, but the exact numeric value (0984) is missing from the room data object description, making it unsolvable without external information.",
+        "clueCheck": "Clue text problems: the clue on \"Pressure Log Clipboard\" gives away the whole answer.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1
+      },
+      "full": {
+        "puzzle": {
+          "type": "cipher",
+          "difficulty": "hard",
+          "puzzle_text": "Examine the station logs and the thermal readings to calculate the correct four-digit override code for the frozen terminal.",
+          "clue_locations": [
+            "Pressure Log Clipboard",
+            "Emergency Heater",
+            "Frozen Terminal"
+          ],
+          "clues": [
+            {
+              "object": "Pressure Log Clipboard",
+              "text": "The underlined barometric reading is 8429, but a handwritten note in the margin instructs to subtract the heater baseline."
+            },
+            {
+              "object": "Emergency Heater",
+              "text": "A faded maintenance sticker on the casing lists the thermal baseline value as 1105."
+            },
+            {
+              "object": "Frozen Terminal",
+              "text": "The prompt demands the final station code: the barometric reading minus the heater baseline."
+            }
+          ],
+          "answer": "7324",
+          "answer_format": "4-digit number",
+          "solution_steps": [
+            "Read the barometric value of 8429 from the Pressure Log Clipboard.",
+            "Find the heater baseline value of 1105 on the Emergency Heater.",
+            "Subtract 1105 from 8429 to calculate the override code 7324."
+          ]
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "total": 19,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The puzzle is entirely self-contained, logical, and fully supported by the visible clues provided in the room objects. The math is straightforward and strictly derived from the text.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1
+      }
+    }
+  ]
+}

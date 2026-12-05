@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node server.js",
     "prompts": "node printPrompts.js",
-    "evaluate-images": "node evaluateImages.js"
+    "evaluate-images": "node evaluateImages.js",
+    "compare": "node baselineComparison.js"
   },
   "dependencies": {
     "dotenv": "^16.4.5",
