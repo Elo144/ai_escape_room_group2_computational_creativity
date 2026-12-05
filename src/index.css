@@ -2905,3 +2905,156 @@ footer {
   .broadcast i,
   .signal-bars i { opacity: 1; }
 }
+
+/* KAN-52: ending scenes */
+.ending { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #0b0a08; }
+.end-bg { position: absolute; inset: 0; background-size: cover; background-position: center; z-index: 0; }
+
+/* ---------- success: dark screen slowly brightens, helicopter lifts off the pad ---------- */
+.end-bg-dawn { opacity: 0; animation: end-fade-to-full 9s ease-in-out 1.5s forwards; }
+@keyframes end-fade-to-full { to { opacity: 1; } }
+.end-light {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(circle at 74% 38%, rgba(255, 205, 130, 0.55), transparent 45%);
+  opacity: 0; animation: end-brighten 8s ease-in-out 3s forwards;
+}
+@keyframes end-brighten { to { opacity: 1; } }
+
+.end-bird {
+  position: absolute; left: 0; top: var(--y); width: 30px; z-index: 2;
+  fill: none; stroke: #26331f; stroke-width: 1.6; stroke-linecap: round;
+  animation: end-bird 26s linear calc(var(--d) + 6s) infinite backwards;
+}
+.end-bird path { transform-box: fill-box; transform-origin: center; animation: end-flap 0.5s ease-in-out infinite alternate; }
+@keyframes end-bird { from { transform: translateX(-6vw); } to { transform: translateX(110vw); } }
+@keyframes end-flap { from { transform: scaleY(1); } to { transform: scaleY(0.4); } }
+
+/* ---------- helicopter ---------- */
+.end-stage { position: absolute; z-index: 3; width: clamp(180px, 22vw, 360px); }
+.end-heli { position: relative; width: 100%; }
+.end-heli svg { display: block; width: 100%; height: auto; overflow: visible; }
+.end-tail { transform-box: fill-box; transform-origin: center; animation: end-spin 0.25s linear infinite; }
+@keyframes end-spin { to { transform: rotate(360deg); } }
+.end-rotor {
+  position: absolute; left: 12%; right: 12%; top: 9%; height: 7px; border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgba(157, 171, 130, 0.65), transparent);
+  filter: blur(1px); animation: end-rotor-flicker 0.12s linear infinite;
+}
+@keyframes end-rotor-flicker { 0%, 100% { transform: scaleX(1); opacity: 0.75; } 50% { transform: scaleX(0.86); opacity: 0.4; } }
+
+/* success: sits on the bottom-left pad, then lifts off and fades */
+.ending-won .end-stage { left: 22.8%; bottom: calc(21% - 20px); transform: translateX(-50%); }
+.ending-won .end-heli svg { transform: scaleX(-1); }
+.ending-won .end-heli { animation: end-liftoff-fade 8.5s cubic-bezier(0.45, 0, 0.55, 1) 2.5s forwards; }
+@keyframes end-liftoff-fade {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  25% { transform: translate(0, -5vh) scale(1); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translate(46vw, -72vh) scale(0.35) rotate(5deg); opacity: 0; }
+}
+
+/* ---------- failure: helicopter flies in, is shot, falls, fires grow ---------- */
+.ending-lost .end-stage { left: 50%; bottom: 38%; transform: translateX(-50%); }
+.ending-lost .end-heli {
+  animation: end-fly-in 3.2s ease-out forwards, end-shotdown 4s ease-in 5s forwards;
+}
+@keyframes end-fly-in {
+  from { transform: translate(-70vw, -18vh) rotate(-4deg); opacity: 0; }
+  to { transform: translate(0, 0) rotate(0); opacity: 1; }
+}
+@keyframes end-shotdown {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  25% { transform: translate(2vw, 5vh) rotate(16deg); opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translate(12vw, 52vh) rotate(75deg) scale(0.7); opacity: 0; }
+}
+.end-trail {
+  position: absolute; right: -25%; top: 20%; width: 70%; height: 60%; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, rgba(255, 140, 40, 0.8), rgba(40, 20, 10, 0.7) 50%, transparent 72%);
+  filter: blur(14px); animation: end-trail-on 0.4s ease 5s forwards;
+}
+@keyframes end-trail-on { to { opacity: 1; } }
+
+.end-tracer {
+  position: absolute; z-index: 4; height: 3px; width: 18vw; opacity: 0; rotate: -28deg;
+  background: linear-gradient(90deg, transparent, #ffd37a, #fff);
+  box-shadow: 0 0 10px 2px rgba(255, 190, 90, 0.7);
+  animation: end-tracer 0.55s linear forwards;
+}
+.end-tracer-a { left: 6%; bottom: 20%; animation-delay: 3.6s; }
+.end-tracer-b { left: 12%; bottom: 17%; animation-delay: 4s; }
+.end-tracer-c { left: 3%; bottom: 23%; animation-delay: 4.4s; }
+@keyframes end-tracer {
+  0% { translate: 0 0; opacity: 1; }
+  100% { translate: 30vw -16vh; opacity: 0; }
+}
+.end-flash {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 210, 140, 0.95), transparent 42%);
+  animation: end-flash 0.7s ease-out 4.9s forwards;
+}
+@keyframes end-flash { 0% { opacity: 0; } 25% { opacity: 0.9; } 100% { opacity: 0; } }
+
+.end-red {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at 50% 100%, rgba(220, 60, 10, 0.55), rgba(120, 10, 0, 0.25) 60%, transparent);
+  animation: end-red 4s ease 4.8s forwards;
+}
+@keyframes end-red { to { opacity: 1; } }
+.end-smoke {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
+  background: linear-gradient(to top, rgba(10, 6, 4, 0.75), transparent 60%);
+  animation: end-darken 6s ease 5s forwards;
+}
+@keyframes end-darken { to { opacity: 1; } }
+.end-fire {
+  position: absolute; display: block; z-index: 2; bottom: -12%; width: 32vw; height: 42vh; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 150, 40, 0.9), rgba(200, 50, 10, 0.5) 45%, transparent 70%);
+  filter: blur(30px); scale: 0; pointer-events: none;
+  animation: end-fire-grow 6s ease-out forwards, end-flicker 0.4s ease-in-out infinite alternate;
+}
+.end-fire-a { left: -6%; animation-delay: 5.4s, 0s; }
+.end-fire-b { left: 22%; animation-delay: 6s, 0.1s; }
+.end-fire-c { left: 50%; animation-delay: 6.6s, 0.2s; }
+.end-fire-d { right: -6%; animation-delay: 7.2s, 0.3s; }
+@keyframes end-fire-grow { to { scale: 1; } }
+@keyframes end-flicker { from { opacity: 0.7; } to { opacity: 1; } }
+
+/* ---------- closing text and buttons ---------- */
+.end-final {
+  position: absolute; left: 0; right: 0; top: 26%; z-index: 6; padding: 36px 24px; text-align: center;
+  background: radial-gradient(ellipse at center, rgba(7, 10, 8, 0.62), transparent 72%);
+  visibility: hidden; opacity: 0; animation: end-final-in 1.4s ease 10.5s forwards;
+}
+.ending-lost .end-final { animation-delay: 9s; }
+@keyframes end-final-in { from { visibility: visible; opacity: 0; } to { visibility: visible; opacity: 1; } }
+.end-final > span {
+  display: block; font-family: "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: 0.32em; font-size: 13px; color: #c5d58b; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+}
+.end-final > h1 {
+  margin: 8px 0; font-family: "Barlow Condensed", "Oswald", "Arial Narrow", sans-serif; font-weight: 700;
+  text-transform: uppercase; font-size: clamp(48px, 9vw, 120px); line-height: 0.95; color: #f4efe2;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.8);
+}
+.end-final > h1 em { font-style: normal; color: #c5d58b; }
+.end-final > p {
+  margin: 0 0 6px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 14px; color: #f4efe2;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+}
+.end-actions { width: 100%; margin: 26px 0 0; padding: 0 24px; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; }
+.end-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin: 0 auto; }
+.end-line {
+  margin: 18px 0 0; text-align: center; font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 13px; letter-spacing: 0.08em; color: #f4efe2; opacity: 0.85; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+}
+.end-skip {
+  position: absolute; right: 24px; bottom: 24px; z-index: 7; padding: 10px 22px; cursor: pointer;
+  font-family: "IBM Plex Mono", ui-monospace, monospace; letter-spacing: 0.2em; font-size: 13px; color: #f4efe2;
+  background: rgba(10, 10, 8, 0.55); border: 1px solid rgba(197, 213, 139, 0.6);
+}
+.ending .hud, .ending .coordinates, .ending .radio-transcript { z-index: 7; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ending *, .ending *::before, .ending *::after { animation-duration: 0.01s !important; animation-delay: 0s !important; }
+}
