@@ -1,8 +1,9 @@
 import { FormEvent, ReactNode, useEffect, useState } from "react";
 import StartScreen from "./StartScreen";
+import EndingScene from "./EndingScene";
 // FormEvent doesn't exist in the react folder?
 
-type Screen = "start" | "landing" | "configure" | "game" | "results";
+type Screen = "start" | "landing" | "configure" | "game" | "results" | "ending";
 type Modal = "how" | "settings" | null;
 type Feedback = "idle" | "correct" | "incorrect";
 type Result = "escaped" | "failed" | null;
@@ -958,6 +959,7 @@ function ResultsScreen({
   onPlayAgain,
   onChangeSettings,
   onBack,
+  onContinue,
   nextHref,
 }: {
   result: Exclude<Result, null>;
@@ -969,6 +971,7 @@ function ResultsScreen({
   onPlayAgain: () => void;
   onChangeSettings: () => void;
   onBack?: () => void;
+  onContinue?: () => void;
   nextHref: string;
 }) {
   useEffect(() => {
@@ -1048,6 +1051,7 @@ function ResultsScreen({
             </div>
           </div>
           <div className="result-actions">
+            {onContinue && <button className="primary-button" onClick={onContinue}>Watch ending <Icon name="arrow" /></button>}
             <button className="primary-button" onClick={onPlayAgain}>Play again <Icon name="arrow" /></button>
             <button className="secondary-button" onClick={onChangeSettings}>Change settings <Icon name="gear" /></button>
             {onBack && <button className="secondary-button" onClick={onBack}>Back to archive <Icon name="map" /></button>}
@@ -1215,6 +1219,15 @@ export default function App() {
           onChangeSettings={() => { window.history.replaceState(null, "", "/"); setStage(run.stage); setScreen("configure"); }}
           onBack={() => { window.history.replaceState(null, "", "/"); markStartSeen(); setScreen("landing"); }}
           nextHref={roomLink(run, 4)}
+          onContinue={run.outcome === "failed" || run.stage === 4 ? () => setScreen("ending") : undefined}
+        />
+              
+      )}
+            {screen === "ending" && run && (
+        <EndingScene
+          outcome={run.outcome}
+          onResults={() => setScreen("results")}
+          onDone={() => { window.history.replaceState(null, "", "/"); markStartSeen(); setScreen("landing"); }}
         />
       )}
       {screen === "landing" && <Landing onStart={(n) => { setStage(n); setScreen("configure"); }} onModal={setModal} />}
