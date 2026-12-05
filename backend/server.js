@@ -14,6 +14,7 @@ import crypto from "crypto";
 import { fileURLToPath } from "url";
 import { checkCluesVisible } from "./visualChecks.js"; // KAN-120 visual check
 import { pickVariant } from "./stageContent.js";
+import { attachClues } from "./clueText.js"; // clue text fix: write the puzzle's clues onto the room objects
 import {
   STAGES,
   PUZZLE_TYPES,
@@ -147,7 +148,7 @@ app.post("/api/room", async (req, res) => {
     console.log(`  room: "${room.title}" with ${room.objects?.length ?? 0} objects`);
 
     // 2. Puzzle (KAN-98) + 3. Evaluator (KAN-99): up to 3 attempts, feeding the evaluator's fix back in
-    let puzzle, evaluation, feedback = [];
+    let puzzle, evaluation, feedback = [], finalRoom = room, best = null;
     for (let attempt = 1; attempt <= 3; attempt++) {
       const type = stageContent.puzzleType || PUZZLE_TYPES[Math.floor(Math.random() * PUZZLE_TYPES.length)];
         setProgress(rid, attempt === 1 ? "The AI is writing the puzzle…" : `Regenerating – puzzle failed the check (attempt ${attempt} of 3)…`);
@@ -159,7 +160,10 @@ app.post("/api/room", async (req, res) => {
       console.log(`  puzzle ${attempt}: generated successfully using ${pRes.model}`);
       console.log(`  evaluator ${attempt}: starting...`);
       setProgress(rid, "Evaluator checking puzzle…");
-      const evalPrompt = buildEvaluatorPrompt({ puzzle, room, settings });
+      // Clue text fix: add each clue's text to its object, then test the puzzle against what the player will actually see
+      const attached = attachClues(room, puzzle);
+      console.log(`  clue text: ${attached.check.pass ? "PASS" : "FAIL"} – ${attached.check.reason}`);
+      const evalPrompt = buildEvaluatorPrompt({ puzzle, room: attached.room, settings });
       const eRes = await askJSON(evalPrompt, "evaluator");
       console.log(`  evaluator ${attempt}: completed using ${eRes.model}`);
       //const pRes = await askJSON(puzzlePrompt, "puzzle");
@@ -173,22 +177,29 @@ app.post("/api/room", async (req, res) => {
       console.log(`  puzzle ${attempt} (${type}): evaluator ${evaluation.pass ? "PASS" : "FAIL"} ${JSON.stringify(evaluation.scores)}`);
       // KAN-120: are all the clues on objects the player can actually see in the 3D room?
       setProgress(rid, "Checking the clues are visible in the room…");
-      const visual = checkCluesVisible(room, puzzle);
+      const visual = checkCluesVisible(attached.room, puzzle);
       evaluation.visual = visual;
-      log.steps.push({ step: `visual check attempt ${attempt}`, output: visual });
+      evaluation.clueText = attached.check;
+      log.steps.push({ step: `visual check attempt ${attempt}`, output: visual }, { step: `clue text check attempt ${attempt}`, output: attached.check });
       console.log(`  visual check: ${visual.pass ? "PASS" : "FAIL"} – ${visual.reason}`);
-      if (evaluation.pass && visual.pass) break;
+      // Keep the best attempt: a puzzle the player can actually solve beats a higher-scoring one they can't
+      const total = Object.values(evaluation.scores || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+      const rank = (visual.pass && attached.check.pass ? 100 : 0) + (evaluation.pass ? 50 : 0) + total;
+      if (!best || rank > best.rank) best = { rank, puzzle, evaluation, room: attached.room };
+      if (evaluation.pass && visual.pass && attached.check.pass) break;
       feedback = [`Evaluator feedback on the previous puzzle (fix this): ${evaluation.fix || evaluation.reason}`];
       if (!visual.pass) feedback.push(`Visual check failed (fix this): ${visual.reason} ${visual.fix}`);
+      if (!attached.check.pass) feedback.push(`Clue text check failed (fix this): ${attached.check.reason} ${attached.check.fix}`);
     }
+    ({ puzzle, evaluation, room: finalRoom } = best);
 
     setProgress(rid, "Room ready.");
     if (rid) setTimeout(() => progress.delete(rid), 60000);
     const id = crypto.randomUUID();
-    sessions.set(id, { room, puzzle, settings, evaluation, stage, wrong: [], history: [] });
+    sessions.set(id, { room: finalRoom, puzzle, settings, evaluation, stage, wrong: [], history: [] });
     log.file = save("room", log);
     console.log(`  saved outputs/${log.file}`);
-    res.json({ id, stage: STAGES[stage], room, puzzle: publicPuzzle(puzzle), evaluation, settings });
+    res.json({ id, stage: STAGES[stage], room: finalRoom, puzzle: publicPuzzle(puzzle), evaluation, settings });
   } catch (err) {
     console.error("Generation failed:", err.message);
     res.status(502).json({ error: `The AI could not generate a room: ${err.message}` });
