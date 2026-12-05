@@ -70,7 +70,19 @@
   #invSlots{display:flex;gap:6px}
   .slot{width:44px;height:44px;display:grid;place-items:center;border:1px dashed var(--void-500);border-radius:2px;font-family:var(--font-mono);font-weight:700;color:var(--toxic-500);background:var(--void-900)}
   .slot.full{border-style:solid;border-color:var(--toxic-500)}
-  .slot.full{width:auto;padding:0 10px;font-size:12px;font-family:var(--font-ui)}
+  .slot.full{width:58px;height:58px;padding:2px;font-size:9px;line-height:10px;font-family:var(--font-ui);display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer;color:var(--ash-100);overflow:hidden}
+  .slot.full img{width:52px;height:38px;object-fit:contain}
+  .slot.full span{width:54px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .slot.full:hover{background:var(--void-700);box-shadow:0 0 12px rgba(124,255,79,.35)}
+  .slot{width:58px;height:58px}
+  .item-card{width:min(940px,95vw);display:grid;grid-template-columns:480px 1fr;gap:22px;align-items:start}
+  .item-view{position:relative;background:radial-gradient(circle at 50% 40%,#2a3330,#0f1211);border:1px solid var(--void-600);border-radius:4px}
+  #itemCanvas{display:block;width:480px;height:360px;cursor:grab}
+  .item-hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--ash-300)}
+  #itName{margin:4px 0 6px} #itInfo{margin:0 0 12px;color:var(--ash-100)}
+  .writing{background:#efe6cf;color:#1b1b1b;border-radius:3px;padding:8px 12px;margin-bottom:8px;font-family:var(--font-mono);font-size:14px}
+  .writing .label{color:#6b2412} .writing p{margin:4px 0 0}
+  @media (max-width:760px){.item-card{grid-template-columns:1fr}#itemCanvas{width:100%;height:auto}}
     .slot.cure{border-color:var(--hazard-400);color:var(--hazard-400)}
     .rate{margin-top:14px;padding-top:12px;border-top:1px solid var(--void-600);display:grid;gap:8px}
   .rate-row{display:flex;align-items:center;gap:10px;font-size:14px}
@@ -106,11 +118,13 @@
   #storyBody h3:first-child{margin-top:0}
   #storyBody p{margin:4px 0} #storyBody ul{margin:4px 0;padding-left:18px} #storyBody li{margin:3px 0}
   #storyBody li b{color:var(--hazard-400);font-weight:600}
+  #toast{position:fixed;left:50%;top:92px;transform:translateX(-50%);z-index:8;background:var(--void-800);border:1px solid var(--toxic-500);color:var(--toxic-500);font-family:var(--font-hud);font-weight:700;letter-spacing:.06em;padding:8px 18px;border-radius:4px;box-shadow:0 0 24px rgba(124,255,79,.25)}
 </style>
 </head>
 <body>
 <div class="vignette"></div>
 <div id="tag" class="hidden"></div>
+<div id="toast" class="hidden" aria-live="polite"></div>
 
 <div class="bar top hidden" id="hudTop">
   <span class="label" id="stageLabel">Objective</span><span id="objective"></span>
@@ -185,6 +199,18 @@
   </div>
 </div>
 
+<div class="overlay hidden" id="itemOverlay" role="dialog" aria-label="Item close-up">
+  <div class="card item-card">
+    <div class="item-view"><canvas id="itemCanvas" width="480" height="360"></canvas><span class="item-hint">Drag to turn it</span></div>
+    <div class="item-side">
+      <span class="label">From your inventory</span>
+      <h2 id="itName"></h2>
+      <p id="itInfo"></p>
+      <div id="itWriting"></div>
+      <div class="row"><button class="btn secondary" id="itFlip">Turn over</button><button class="btn secondary" id="itDrop">Drop</button><button class="btn primary" id="itClose">Back</button></div>
+    </div>
+  </div>
+</div>
 <div class="overlay hidden" id="endOverlay">
   <div class="card" id="endCard">
     <h1 id="endTitle"></h1>
@@ -219,7 +245,7 @@ const params = new URLSearchParams(location.search);
 
 /* ---------- Look of each stage (style guide: 3D art direction) ---------- */
 const LOOKS = {
-  1: { name: 'Brazil',     img: '/stage-brazil.jpg',     canopy: true, theme: 'jungle', start: ['Half-full flare'], finds: { 0: 'Incident report', 3: 'Maintenance key' }, aiReacts: true, sun: 0xc8e09a, fog: 0x0f1f12, fogD: 0.05, fire: 3, particles: 'rain', pColor: 0x9fb8c8 },
+  1: { name: 'Brazil',     img: '/stage-brazil.jpg',     canopy: true, theme: 'jungle', start: ['Half-full flare'], finds: { 0: 'Incident report', 1: 'Jet fuel canister', 2: 'Flight coordinates', 3: 'Maintenance key' }, aiReacts: true, sun: 0xc8e09a, fog: 0x0f1f12, fogD: 0.05, fire: 3, particles: 'rain', pColor: 0x9fb8c8 },
   2: { name: 'New York',   img: '/img/nyc-sunset.jpg',   sun: 0xf5b25c, fog: 0x2a1a10, fogD: 0.035, fire: 6,  particles: 'embers', pColor: 0xff7a1a, x: -11.5, y: -1, w: 64 },
   3: { name: 'Europe',     img: '/stage-europe.jpg',     sun: 0xdfe8f0, fog: 0x1a1f24, fogD: 0.03,  fire: 0,  particles: 'snow',   pColor: 0xe9ede8 },
   4: { name: 'Antarctica', img: '/stage-antarctica.jpg', sun: 0x9fc4ff, fog: 0x1a2433, fogD: 0.045, fire: 0,  particles: 'snow',   pColor: 0xffffff }
@@ -489,7 +515,6 @@ for (let i = 0; i < 9; i++) {
   const tip = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12, 0), leafLight); tip.position.set(vx, H - len, vz); jungle.add(tip);
 }
 // supply crates and a hanging lantern
-box(0.8, 0.6, 0.8, woodMat, 4.1, 0.3, -0.9, jungle); box(0.6, 0.5, 0.6, woodMat, 4.1, 0.85, -0.9, jungle); box(0.7, 0.5, 0.7, woodMat, 3.4, 0.25, -0.3, jungle);
 const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), mat(0x553300, 0.5, 0, { emissive: 0xffaa33, emissiveIntensity: 2 })); lantern.position.set(1.5, 2.6, -4.8); jungle.add(lantern);
 const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, H - 2.6, 4), woodMat); cord.position.set(1.5, (H + 2.6) / 2, -4.8); jungle.add(cord);
 
@@ -622,6 +647,77 @@ function recolorBench(group, on) {
     if (wood !== undefined) o.material.color.setHex(on ? wood : o.userData.origColor);
   });
 }
+/* ---------- Decoys: extra things to search so the real clues are harder to spot (Brazil) ---------- */
+// Only shown and clickable in the treehouse. They give believable but useless text, a few with red-herring numbers.
+const decoys = [];
+function decoy(name, text, [x, y, z], rotY, build) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rotY; build(g); jungle.add(g);
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  makeInteractive(g, name); interactive.pop(); g.userData.description = text; g.userData.decoy = true; decoys.push(g);
+}
+const D_ = { canvas: mat(0x6f6a3c, 0.95), net: new THREE.MeshStandardMaterial({ color: 0xd8d4c0, roughness: 1, transparent: true, opacity: 0.35, side: THREE.DoubleSide }),
+  rubber: mat(0x2a2d22, 0.7), mud: mat(0x4a3622, 1), tin: mat(0x8d9290, 0.4, 0.7), blue: mat(0x1f5fd6, 0.4, 0, { emissive: 0x0a2a7a, emissiveIntensity: 0.6 }),
+  water: mat(0x2b3a2a, 0.1, 0.2), white: mat(0xe6e2d6, 0.8), redX: mat(0x8f1d14, 0.8) };
+const books = [0x6b2a1a, 0x2c4a2a, 0x7a5a2a, 0x283a5a, 0x5a2a4a, 0x8a6a3a].map(c => mat(c, 0.9));
+
+decoy('Supply crates', 'Tinned beans, dead torch batteries and a torn mosquito net. Nothing you need.', [3.75, 0, -0.6], 0.1, g => {
+  box(0.8, 0.6, 0.8, woodMat, 0.35, 0.3, -0.3, g); box(0.6, 0.5, 0.6, woodMat, 0.35, 0.85, -0.3, g); box(0.7, 0.5, 0.7, woodMat, -0.35, 0.25, 0.3, g);
+  for (const y of [0.15, 0.45]) box(0.82, 0.04, 0.82, J.darkWood, 0.35, y, -0.3, g);
+});
+decoy('Hammock', 'A damp hammock with a balled-up blanket. Someone slept here the night the locks failed.', [-4.3, 0, 0.3], 0, g => {
+  const sling = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.5, 14, 1, true, -Math.PI / 2, Math.PI), new THREE.MeshStandardMaterial({ color: 0x8a7f4a, roughness: 1, side: THREE.DoubleSide }));
+  sling.rotation.x = Math.PI / 2; sling.position.set(0, 1.55, 0); sling.scale.set(1, 1, 0.8); g.add(sling);
+  for (const s of [-1, 1]) { rod([0, 1.5, s * 0.75], [-0.35, 2.15, s * 1.05], 0.014, J.rope, g); }
+  rod([-0.38, 2.15, -1.05], [-0.38, 2.15, 1.05], 0.03, J.darkWood, g);
+  const blanket = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 0), mat(0x7a2e1e, 1, 0, { flatShading: true })); blanket.position.set(0, 1.32, 0.15); blanket.scale.set(1.2, 0.5, 1.6); g.add(blanket);
+});
+decoy('Empty bird cage', 'An empty bird cage, its door hanging open. Whatever lived here got out.', [-3.1, 2.15, -0.5], 0, g => {
+  rod([0, 0.45, 0], [0, H - 2.15, 0], 0.008, J.iron, g);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.012, 6, 16), J.brass); ring.rotation.x = Math.PI / 2; g.add(ring);
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; rod([Math.cos(a) * 0.2, 0, Math.sin(a) * 0.2], [0, 0.45, 0], 0.006, J.brass, g); }
+  box(0.14, 0.18, 0.01, J.brass, 0.22, 0.02, 0.1, g).rotation.y = 0.9;
+});
+decoy('Machete', 'A machete on a hook, blade rusted orange. Good for vines, useless on a lock.', [-4.9, 1.55, -3.05], Math.PI / 2, g => {
+  box(0.1, 0.1, 0.08, J.iron, 0, 0.42, 0, g);
+  const blade = box(0.14, 0.75, 0.02, mat(0xa88a6a, 0.45, 0.7), 0.03, -0.1, 0.04, g); blade.rotation.z = 0.08;
+  box(0.05, 0.6, 0.022, J.rust, 0.08, -0.12, 0.045, g).rotation.z = 0.08;
+  box(0.07, 0.26, 0.045, J.darkWood, 0, 0.4, 0.04, g);
+});
+decoy('Butterfly display', 'Pinned blue morpho butterflies. A label reads: "Collected 2019, sector 7." Pretty, but no help.', [-3.95, 1.95, BACK + 0.14], 0, g => {
+  box(0.9, 0.6, 0.06, J.darkWood, 0, 0, 0, g); box(0.82, 0.52, 0.02, D_.white, 0, 0, 0.03, g);
+  for (const [x, y] of [[-0.25, 0.1], [0.05, 0.12], [0.28, -0.05], [-0.1, -0.13]]) { for (const s of [-1, 1]) { const w = box(0.08, 0.1, 0.005, D_.blue, x + s * 0.045, y, 0.045, g); w.rotation.z = s * 0.4; } }
+});
+decoy('Field journals', 'Shelves of field journals, pages swollen by the rain. The ink has run. Nothing readable.', [3.7, 0, BACK + 0.25], 0, g => {
+  for (const y of [0.02, 0.6, 1.2, 1.8]) box(1.3, 0.04, 0.4, woodMat, 0, y, 0, g);
+  box(0.04, 1.84, 0.4, woodMat, -0.63, 0.92, 0, g); box(0.04, 1.84, 0.4, woodMat, 0.63, 0.92, 0, g);
+  for (const y of [0.04, 0.62, 1.22]) { let x = -0.56; let i = 0; while (x < 0.5) { const w = 0.06 + (i * 7 % 5) * 0.012, h = 0.32 + (i * 3 % 4) * 0.05; const b = box(w, h, 0.28, books[i % books.length], x + w / 2, y + h / 2, 0, g); if (i % 7 === 3) b.rotation.z = 0.25; x += w + 0.01; i++; } }
+});
+decoy('River map', 'An old river map. The route south is crossed out in red: FLOODED. Not your way out.', [4.88, 1.75, -5.0], -Math.PI / 2, g => {
+  box(0.9, 0.65, 0.01, J.paper, 0, 0, 0, g);
+  for (let i = 0; i < 6; i++) box(0.16, 0.025, 0.005, mat(0x3f6fa0, 0.8), -0.35 + i * 0.13, Math.sin(i) * 0.12, 0.008, g).rotation.z = Math.cos(i) * 0.6;
+  for (const s of [-1, 1]) box(0.5, 0.04, 0.005, D_.redX, 0.1, -0.05, 0.012, g).rotation.z = s * 0.6;
+});
+decoy('First-aid tin', 'Bandages and iodine, and an empty space where the antivenom should be.', [4.93, 1.45, -1.9], -Math.PI / 2, g => {
+  box(0.45, 0.32, 0.12, D_.white, 0, 0, 0, g); box(0.2, 0.06, 0.01, D_.redX, 0, 0, 0.065, g); box(0.06, 0.2, 0.01, D_.redX, 0, 0, 0.065, g);
+});
+decoy('Muddy boots', 'Rubber boots, size 44, still wet. The mud trail stops at the cabinet.', [4.2, 0, 1.3], -0.5, g => {
+  for (const x of [-0.1, 0.1]) { box(0.11, 0.32, 0.13, D_.rubber, x, 0.16, 0, g); box(0.11, 0.08, 0.28, D_.rubber, x, 0.04, 0.08, g); box(0.12, 0.06, 0.3, D_.mud, x, 0.02, 0.08, g); }
+});
+decoy('Camp stove', 'A camp stove and a dented coffee pot. The coffee is cold and the gas is empty.', [-2.65, 0.91, -2.94], 0.3, g => {
+  box(0.3, 0.12, 0.25, D_.tin, 0, 0.06, 0, g);
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.2, 10), D_.tin); pot.position.set(0.02, 0.22, 0); g.add(pot);
+  rod([0.09, 0.28, 0], [0.15, 0.18, 0], 0.01, J.iron, g);
+});
+decoy('Rain barrel', 'A barrel of rainwater for drinking. A drowned moth floats on top.', [-4.25, 0, BACK + 0.6], 0, g => {
+  const b = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.85, 14), woodMat); b.position.y = 0.43; g.add(b);
+  for (const y of [0.15, 0.7]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.015, 6, 20), J.iron); r.rotation.x = Math.PI / 2; r.position.y = y; g.add(r); }
+  const w = new THREE.Mesh(new THREE.CircleGeometry(0.3, 16), D_.water); w.rotation.x = -Math.PI / 2; w.position.y = 0.8; g.add(w);
+});
+decoy('Footlocker', 'A footlocker. An old combination is scratched into the lid: 4-1-7. It has rusted shut and will not open.', [-0.7, 0, -2.05], 0.15, g => {
+  box(0.8, 0.4, 0.45, J.olive, 0, 0.2, 0, g); box(0.82, 0.04, 0.47, J.iron, 0, 0.4, 0, g);
+  box(0.08, 0.1, 0.03, J.brass, 0, 0.3, 0.24, g);
+});
+
 function applyTheme(theme) {
   const j = theme === 'jungle';
   jungle.visible = j; glass.visible = !j; fluo.visible = !j; chair.visible = !j;
@@ -632,6 +728,8 @@ function applyTheme(theme) {
   M.bench.color.setHex(j ? 0x6b5238 : labLook.bench); M.benchTop.color.setHex(j ? 0x2e2218 : labLook.benchTop);
   recolorBench(bench1, j);
   labParts.forEach(p => { p.visible = !j; }); jungleParts.forEach(p => { p.visible = j; });
+  if (typeof pickupList !== 'undefined') syncPickups();
+  decoys.forEach(d => { const i = interactive.indexOf(d); if (j && i < 0) interactive.push(d); if (!j && i >= 0) interactive.splice(i, 1); });
   boardJungle = j; drawBoard(...lastBoard);
   fireGlow.position.set(1.5, j ? 2.4 : 0.8, j ? -4.8 : BACK + 0.8);
 }
@@ -667,9 +765,12 @@ $('objectList').addEventListener('change', e => { const g = interactive[+e.targe
 let game = null, secondsLeft = Infinity, timerId = null, hintLevel = 0, wrong = 0, startTime = 0, chaosShown = false, totalSeconds = Infinity;
 const gm = t => { $('gmText').textContent = t; };
 let baseObjective = ''; const seen = new Set();
-function renderTracker() { $('objective').textContent = `${baseObjective} · Objects checked ${seen.size}/${SLOTS.length}`; }
+function renderTracker() {
+  const need = (game ? NEEDED[game.stage.stage] || [] : []).map(n => (inventory.includes(n) ? '✓ ' : '○ ') + n.replace(' canister', '')).join(' · ');
+  $('objective').textContent = `${baseObjective} · Searched ${seen.size}/${interactive.filter(g => !g.userData.pickup && !g.userData.isPuzzle).length}${need ? ' · For the plane: ' + need : ''}`;
+}
 /* ---------- Inventory (stages that define start / finds in LOOKS) ---------- */
-const INV_SLOTS = 6; let inventory = [];
+const INV_SLOTS = 10; let inventory = [];
 const CURE_PART = { 1: 'Cure part: Fungal enzyme', 4: 'Cure part: Cold stabiliser' };
 
 /* ---------- KAN-126: storyline for each room (briefing before the room + Story tab) ---------- */
@@ -678,6 +779,8 @@ const ITEM_INFO = {
   'Half-full flare': 'Light and a distress signal. Keep it: you will need to signal the extraction helicopter in Antarctica.',
   'Incident report': 'Pinned to the wall. It explains how the override code is built.',
   'Maintenance key': 'Found on the specimen table. The cure machine in Antarctica has a locked maintenance panel.',
+  'Jet fuel canister': 'Found by the generator. The bush plane on the roof cannot reach Antarctica without it.',
+  'Flight coordinates': 'Taken from the field radio. The only route to the Vostok Deep Lab through the storm.',
   'Cure part: Fungal enzyme': 'Cure part 1, from Brazil. The cure machine cannot make the cure without it.',
   'Cure part: Cold stabiliser': 'Cure part 2, from Antarctica. It keeps the cure stable once it is mixed.'
 };
@@ -686,10 +789,10 @@ const STORY = {
     kicker: 'Stage 1 of 2 · Mission briefing', title: 'VERDANT PROTOCOL', place: 'Amazonas Research Annex · Brazil',
     who: 'A field researcher who survived the outbreak. You have no weapons and no team, only a radio and a half-full flare. You never fight the infected: you stay ahead of them.',
     why: 'The cure research was split in two to keep it safe. The first half, a fungal enzyme, is sealed in the cure cabinet of this treehouse field station high in the Amazon canopy. At 03:17 every containment lock in the station engaged at once, and nobody has answered the radio since.',
-    goal: 'Find the override code, open the sealed cure cabinet and take <b>Cure part 1: Fungal enzyme</b>. Then get out across the rope bridge before the timer runs out.',
-    items: ['Half-full flare', 'Incident report', 'Maintenance key', 'Cure part: Fungal enzyme'],
+    goal: 'Find the override code, open the sealed cure cabinet and take <b>Cure part 1: Fungal enzyme</b>. The bush plane on the roof is your way to Antarctica: you also need <b>jet fuel</b> and the <b>flight coordinates</b> before the timer runs out.',
+    items: ['Half-full flare', 'Incident report', 'Jet fuel canister', 'Flight coordinates', 'Maintenance key', 'Cure part: Fungal enzyme'],
     carry: 'You carry a half-full flare.',
-    next: 'Vostok Deep Lab, Antarctica, where the cure machine combines both cure parts.'
+    next: 'Climb to the roof and fly the bush plane to the Vostok Deep Lab, Antarctica, where the cure machine combines both cure parts.'
   },
   4: {
     kicker: 'Stage 2 of 2 · Final mission', title: 'WHITEOUT', place: 'Vostok Deep Lab · Antarctica',
@@ -751,7 +854,18 @@ const CLIPS = {
     [3.9, 'The first half of the cure is sealed in this crate.'],
     [7.5, 'The override code is somewhere in this room.'],
     [10.9, 'Then escape across the rope bridge, before the timer runs out.'],
-    [14.3, 'Verdant Protocol. The clock starts when you enter.']] }
+    [14.3, 'Verdant Protocol. The clock starts when you enter.']] },
+  travel: { src: '/video/brazil-to-antarctica.mp4', cues: [
+    [0.4, 'You have the first half of the cure.'],
+    [3.2, 'Across the rope bridge, and up to the roof.'],
+    [7.3, 'The plane is fuelled. Coordinates set.'],
+    [13.8, 'Next stop: the Vostok Deep Lab, in Antarctica.'],
+    [18.8, 'Hold on. We are flying into the storm.']] },
+  4: { src: '/video/antarctica-arrival.mp4', cues: [
+    [0.4, 'Touchdown. Minus sixty-two outside.'],
+    [4.2, 'The lab is five hundred metres away. Run.'],
+    [8.4, 'Get inside before the power fails.'],
+    [11.3, 'Whiteout. The final lab.']] }
 };
 const clipSeen = k => { try { return sessionStorage.getItem('seen-' + k) === '1'; } catch (e) { return false; } };
 const markClipSeen = k => { try { sessionStorage.setItem('seen-' + k, '1'); } catch (e) { /* storage unavailable */ } };
@@ -772,6 +886,7 @@ function playClip(key, done) {
   v.ontimeupdate = () => { while (next < clip.cues.length && v.currentTime >= clip.cues[next][0]) say(clip.cues[next++][1]); };
   v.onended = endClip;
   // browsers only allow sound and speech after a click on this page, so show a Play button if needed
+  $('clipPlay').textContent = key === 'news' ? '▶ Play broadcast' : '▶ Play';
   v.play().catch(() => { $('clipPlay').classList.remove('hidden'); $('clipPlay').focus(); });
 }
 function endClip() {
@@ -782,20 +897,350 @@ function endClip() {
 }
 $('clipPlay').addEventListener('click', () => { $('clipPlay').classList.add('hidden'); $('clipVid').play(); });
 $('clipSkip').addEventListener('click', endClip);
+$('nextStageBtn').addEventListener('click', e => { if (!CLIPS.travel) return; e.preventDefault(); const go = $('nextStageBtn').href; $('endOverlay').classList.add('hidden'); playClip('travel', () => { location.href = go; }); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('clipOverlay').classList.contains('hidden')) endClip(); });
+/* ---------- KAN-126: a cluttered field lab. Scenery on every surface, items to pick up, and a close-up view ---------- */
+// Lots of small things like a real lab bench (bottles, beakers, tissues, cables, papers). Most are just scenery.
+// The named ones can be picked up. Any item in the inventory can be opened to turn it over and read what is written on it.
+let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+const pickOne = a => a[Math.floor(rnd() * a.length)];
+function cyl(rt, rb, h, m, x, y, z, p, seg = 14) { const c = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); c.position.set(x, y, z); p.add(c); return c; }
+const HAND = '"Bradley Hand", "Segoe Print", "Comic Sans MS", cursive';
+// a canvas texture with wrapped text that shrinks until it fits
+function textTex(text, { w = 512, h = 256, bg = '#f2efe6', fg = '#1b1b1b', size = 56, font = 'Barlow, Arial, sans-serif', weight = 'bold', hand = false, align = 'center', pad = 22, lines = null, draw = null } = {}) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); }
+  if (draw) draw(g, w, h);
+  const fam = hand ? HAND : font; g.fillStyle = fg; g.textBaseline = 'top'; g.textAlign = align;
+  const parts = lines || String(text || '').split('\n');
+  let s = size, rows;
+  for (; s > 12; s -= 2) {
+    g.font = `${hand ? '' : weight} ${s}px ${fam}`; rows = [];
+    for (const para of parts) { let line = ''; for (const word of para.split(' ')) { const t = line ? line + ' ' + word : word; if (g.measureText(t).width > w - pad * 2 && line) { rows.push(line); line = word; } else line = t; } rows.push(line); }
+    if (rows.length * s * 1.2 <= h - pad * 2) break;
+  }
+  const x = align === 'center' ? w / 2 : pad; let y = (h - rows.length * s * 1.2) / 2;
+  for (const r of rows) { g.fillText(r, x, y); y += s * 1.2; }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const texMat = (t, extra = {}) => new THREE.MeshStandardMaterial({ map: t, roughness: 0.85, ...extra });
+// a label wrapped round a cylinder, centred on the side facing +z (or the back, at angle PI)
+function wrapLabel(r, h, len, tex, y, p, at = 0) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 24, 1, true, at - len / 2, len), texMat(tex, { transparent: true })); m.position.y = y; p.add(m); return m; }
+// a flat sheet lying on its back (front faces up, back faces down); the close-up stands it up
+function sheet(w, d, frontTex, backTex, p, y = 0.002, yb = y - 0.001) {
+  const fg = new THREE.PlaneGeometry(w, d); fg.rotateX(-Math.PI / 2); const f = new THREE.Mesh(fg, texMat(frontTex)); f.position.y = y; p.add(f);
+  const bg = new THREE.PlaneGeometry(w, d); bg.rotateY(Math.PI); bg.rotateX(-Math.PI / 2); const b = new THREE.Mesh(bg, texMat(backTex || textTex('', { w: 64, h: 64, bg: '#e6dfcf' }))); b.position.y = yb; p.add(b); return f;
+}
+
+const C = {
+  glass: new THREE.MeshStandardMaterial({ color: 0xb8ccc6, roughness: 0.25, transparent: true, opacity: 0.32, depthWrite: false, envMapIntensity: 0.4 }),
+  amber: new THREE.MeshStandardMaterial({ color: 0x8a4a10, roughness: 0.15, transparent: true, opacity: 0.82 }),
+  green: new THREE.MeshStandardMaterial({ color: 0x2f6b3a, roughness: 0.15, transparent: true, opacity: 0.8 }),
+  liquid: [0x3f8a2a, 0xb5772a, 0x2f7aa8, 0xa8324a, 0x9a968c, 0x8a7a30].map(c => mat(c, 0.35, 0, { transparent: true, opacity: 0.85 })),
+  white: mat(0xf2efe6, 0.9), tissue: mat(0xcfcac0, 1, 0, { flatShading: true }), purple: mat(0x6a4cff, 0.55), black: mat(0x161616, 0.6),
+  red: mat(0xb5371f, 0.5, 0.3), orange: mat(0xd9731f, 0.5), yellow: mat(0xe8c547, 0.7), steel: mat(0x7d8484, 0.55, 0.6, { envMapIntensity: 0.35 }), cork: mat(0x9b7650, 0.9),
+  card: mat(0xa77d50, 0.95), paper: mat(0xe8e0cc, 0.95), coffee: mat(0x2a1608, 0.2), agar: mat(0xe0c070, 0.5, 0, { transparent: true, opacity: 0.8 }),
+  mould: mat(0x5a9a2a, 0.9, 0, { emissive: 0x2a5a10, emissiveIntensity: 0.3 }), brass: mat(0xc9a227, 0.35, 0.85), rust: mat(0x6e4429, 0.7, 0.5),
+  cables: [0x161616, 0xd8d8d8, 0xb5371f, 0xd9731f, 0x3a7bd5].map(c => mat(c, 0.6))
+};
+const LABELS = ['ETHANOL 70%', 'NaCl 0.9%', 'BUFFER pH 7', 'H2O', 'ACETONE', 'B-12', 'SAMPLE 3', 'TRIS', 'DO NOT DRINK', 'AGAR', 'KEEP COLD'].map((t, i) => textTex(t, { w: 256, h: 128, size: 40, hand: i % 3 === 2, bg: i % 2 ? '#f2efe6' : '#fff4c4' }));
+
+/* Scenery pieces (base at y = 0 of the surface they sit on) */
+const SCENERY = {
+  bottle(p, x, z) { const m = pickOne([C.amber, C.green, C.glass, C.amber]), h = 0.12 + rnd() * 0.12, r = 0.025 + rnd() * 0.018;
+    cyl(r, r, h, m, x, h / 2, z, p, 12); cyl(r * 0.4, r * 0.9, h * 0.25, m, x, h + h * 0.12, z, p, 10); cyl(r * 0.42, r * 0.42, 0.02, rnd() < 0.5 ? C.black : C.cork, x, h * 1.25 + 0.01, z, p, 8);
+    if (m === C.glass) cyl(r * 0.85, r * 0.85, h * (0.2 + rnd() * 0.6), pickOne(C.liquid), x, h * 0.25, z, p, 10);
+    if (rnd() < 0.7) { const l = wrapLabel(r * 1.02, h * 0.4, 1.6, pickOne(LABELS), h * 0.45, p); l.position.x = x; l.position.z = z; l.rotation.y = rnd() * 6; } },
+  beaker(p, x, z) { const r = 0.03 + rnd() * 0.03, h = r * 2.3; const b = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 16, 1, true), C.glass); b.position.set(x, h / 2, z); p.add(b);
+    const fill = 0.15 + rnd() * 0.6; cyl(r * 0.94, r * 0.94, h * fill, pickOne(C.liquid), x, h * fill / 2, z, p, 14); },
+  flask(p, x, z) { const r = 0.04 + rnd() * 0.03, h = r * 2; cyl(r * 0.3, r, h, C.glass, x, h / 2, z, p, 16); cyl(r * 0.28, r * 0.28, h * 0.6, C.glass, x, h * 1.3, z, p, 10);
+    cyl(r * 0.25, r * 0.85, h * 0.5, pickOne(C.liquid), x, h * 0.25, z, p, 14); },
+  jar(p, x, z) { const r = 0.035 + rnd() * 0.02, h = 0.08 + rnd() * 0.06; cyl(r, r, h, C.glass, x, h / 2, z, p, 14); cyl(r * 0.9, r * 0.9, h * 0.6, pickOne([C.liquid[0], C.liquid[5], C.mould, C.coffee]), x, h * 0.3, z, p, 12);
+    cyl(r * 1.05, r * 1.05, 0.015, pickOne([C.black, C.red, C.steel]), x, h + 0.007, z, p, 14); },
+  tissue(p, x, z) { const t = new THREE.Mesh(new THREE.IcosahedronGeometry(0.03 + rnd() * 0.03, 0), C.tissue); t.position.set(x, 0.02, z); t.scale.set(1.3, 0.6, 1); t.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); p.add(t); },
+  paper(p, x, z) { const n = 1 + Math.floor(rnd() * 3); for (let i = 0; i < n; i++) { const s = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.21), C.paper); s.rotation.set(-Math.PI / 2, 0, rnd() * 6); s.position.set(x + (rnd() - 0.5) * 0.05, 0.002 + i * 0.002, z + (rnd() - 0.5) * 0.05); p.add(s); } },
+  rack(p, x, z) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rnd() * 6; p.add(g); box(0.22, 0.015, 0.06, C.steel, 0, 0.005, 0, g); box(0.22, 0.015, 0.06, C.steel, 0, 0.06, 0, g);
+    for (let i = 0; i < 6; i++) { if (rnd() < 0.2) continue; cyl(0.009, 0.009, 0.12, C.glass, -0.09 + i * 0.036, 0.06, 0, g, 8); cyl(0.008, 0.008, 0.04 + rnd() * 0.05, pickOne(C.liquid), -0.09 + i * 0.036, 0.03, 0, g, 8); } },
+  pen(p, x, z) { const c = cyl(0.005, 0.005, 0.14, pickOne([C.black, C.red, C.purple, C.yellow]), x, 0.005, z, p, 6); c.rotation.set(0, 0, Math.PI / 2); c.rotation.y = rnd() * 6; },
+  can(p, x, z) { const h = 0.1; cyl(0.033, 0.033, h, C.steel, x, h / 2, z, p, 14); cyl(0.0335, 0.0335, h * 0.6, pickOne([C.red, C.green, C.yellow, C.orange]), x, h / 2, z, p, 14); },
+  carton(p, x, z) { const w = 0.15 + rnd() * 0.2, h = 0.1 + rnd() * 0.18; const b = box(w, h, w * 0.8, C.card, x, h / 2, z, p); b.rotation.y = rnd() * 6; },
+  tissuebox(p, x, z) { const b = box(0.22, 0.09, 0.11, C.white, x, 0.045, z, p); b.rotation.y = rnd() * 6; const t = new THREE.Mesh(new THREE.IcosahedronGeometry(0.03, 0), C.tissue); t.position.set(x, 0.1, z); p.add(t); },
+  gloves(p, x, z) { const b = box(0.2, 0.07, 0.11, C.purple, x, 0.035, z, p); b.rotation.y = rnd() * 6; },
+  coil(p, x, z) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.08 + rnd() * 0.06, 0.008, 6, 24), pickOne(C.cables)); t.rotation.x = Math.PI / 2; t.position.set(x, 0.01, z); p.add(t); },
+  bucket(p, x, z) { cyl(0.14, 0.11, 0.26, pickOne([C.orange, C.steel]), x, 0.13, z, p, 16); },
+  books(p, x, z) { const n = 2 + Math.floor(rnd() * 4); let y = 0; for (let i = 0; i < n; i++) { const t = 0.02 + rnd() * 0.025; const b = box(0.16, t, 0.22, pickOne(books), x, y + t / 2, z, p); b.rotation.y = rnd() * 0.5; y += t; } }
+};
+const BENCH_MIX = ['bottle', 'bottle', 'beaker', 'beaker', 'flask', 'jar', 'jar', 'tissue', 'tissue', 'paper', 'rack', 'pen', 'can', 'tissuebox', 'gloves', 'books'];
+const FLOOR_MIX = ['paper', 'paper', 'tissue', 'tissue', 'carton', 'carton', 'coil', 'can', 'bottle', 'bucket', 'books'];
+function surface(x, y, z, rotY) { const s = new THREE.Group(); s.position.set(x, y, z); s.rotation.y = rotY; jungle.add(s); s.userData.taken = []; return s; }
+const free = (s, x, z, r) => s.userData.taken.every(([a, b, rr]) => Math.hypot(a - x, b - z) > rr + r) && !(s.userData.blocked || []).some(([x0, x1, z0, z1]) => x > x0 - r && x < x1 + r && z > z0 - r && z < z1 + r);
+function scatter(s, [x0, x1, z0, z1], count, mix, r = 0.06) {
+  for (let n = 0, tries = 0; n < count && tries < count * 40; tries++) {
+    const x = x0 + rnd() * (x1 - x0), z = z0 + rnd() * (z1 - z0); if (!free(s, x, z, r)) continue;
+    s.userData.taken.push([x, z, r]); SCENERY[pickOne(mix)](s, x, z); n++;
+  }
+}
+
+/* Surfaces in the treehouse */
+const onBench1 = surface(-1.6, 0.91, -3.2, 0); onBench1.userData.blocked = [[-1.05, -0.25, -0.25, 0.08], [0.12, 0.38, -0.32, -0.02], [0.6, 1.1, -0.35, 0.05], [0.05, 0.25, 0.18, 0.32], [0.36, 0.54, 0.15, 0.3], [-1.25, -0.85, 0.1, 0.42]];
+const onBench2 = surface(1.9, 0.91, -2.4, -0.15); onBench2.userData.blocked = [[-0.2, 1.0, -0.42, 0.3], [-0.8, -0.4, -0.06, 0.26]];
+const onWork = surface(-3.35, 0.83, 0.35, Math.PI / 2);
+const onCrate = surface(4.1, 1.1, -0.9, 0.1);
+const onLocker = surface(-0.7, 0.42, -2.05, 0.15);
+const onFloor = surface(0, 0, 0, 0); onFloor.userData.blocked = [[-2.95, -0.25, -3.75, -2.65], [0.55, 3.25, -3.05, -1.75], [-4.95, -4.25, -2.25, -0.95], [3.0, 4.7, -1.45, 0.25], [4.25, 5, -0.3, 1.5], [3.85, 4.55, 0.95, 1.65],
+  [-1.2, -0.2, -2.4, -1.7], [-4.65, -3.85, -5.8, -5.0], [2.95, 4.45, -5.9, -5.4], [3.4, 5, -4.4, -2.9], [-3.75, -2.95, -0.45, 1.15], [-4.75, -3.85, -0.85, 1.45], [-2.2, 2.2, -0.6, 2]];
+
+/* The workbench by the hammock (a place to search) */
+decoy('Cluttered workbench', 'Tools, wire and empty bottles everywhere. Someone was fixing something here in a hurry.', [-3.35, 0, 0.35], Math.PI / 2, g => {
+  box(1.4, 0.05, 0.6, J.plank, 0, 0.805, 0, g); box(1.4, 0.04, 0.5, J.darkWood, 0, 0.3, 0, g);
+  for (const [x, z] of [[-0.65, -0.25], [0.65, -0.25], [-0.65, 0.25], [0.65, 0.25]]) box(0.06, 0.8, 0.06, J.darkWood, x, 0.4, z, g);
+  box(1.4, 0.5, 0.03, J.plank, 0, 1.1, -0.3, g); // pegboard
+  for (const [x, y] of [[-0.45, 1.2], [-0.2, 1.05], [0.15, 1.2], [0.45, 1.1]]) box(0.03, 0.18, 0.02, pickOne([C.steel, C.rust, C.black]), x, y, -0.27, g);
+});
+
+/* Items that can be picked up. model: how it looks, front/back: writing on it, info: what the player is told */
+const ITEMS = {
+  'Coffee mug': { model: 'mug', color: 0xd8d0c0, front: "WORLD'S OKAYEST VIROLOGIST", back: 'Dr A. Souza\n3 sugars. Always 3.', info: 'Cold coffee with a skin on top.' },
+  'Sample vial': { model: 'vial', liquid: 0, front: 'ARA-07\n03:17\nDO NOT OPEN', info: 'A sealed vial of cloudy green liquid.' },
+  'Cracked test tube': { model: 'tube', front: 'CULTURE B\nFAILED', info: 'Cracked down one side. Empty.' },
+  'Torch': { model: 'torch', front: 'PROPERTY OF ARA', info: 'Click. Nothing. The batteries are dead.' },
+  'Purple glove': { model: 'glove', front: 'SIZE M', info: 'One nitrile glove, torn at the thumb.' },
+  'Field notebook': { model: 'notebook', color: 0x2c4a2a, front: 'FIELD NOTES\nVOL. 4', back: 'Day 41. Rain again. Generator coughing. 14 days to resupply. Nobody believes me about the samples.', hand: true, info: 'Water-stained, most pages stuck together.' },
+  'Pencil stub': { model: 'pencil', front: 'HB', info: 'Chewed at one end.' },
+  'Dead batteries': { model: 'batteries', front: 'AA 1.5V', info: 'Two batteries. Both flat.' },
+  'Compass': { model: 'compass', info: 'The needle spins and never settles. Useless this close to the generator.' },
+  'Team photo': { model: 'photo', back: 'ARA crew, 2024.\nBefore.', info: 'Five people smiling in the rain. One face has been scratched out.' },
+  'Bug spray': { model: 'spray', front: 'DEET 50%\nJUNGLE STRENGTH', info: 'Nearly empty. Smells awful.' },
+  'Matchbox': { model: 'matchbox', front: 'HOTEL AMAZONAS\nMANAUS', back: '3 matches left', info: 'Damp. Three matches rattle inside.' },
+  'Tin of beans': { model: 'can', front: 'FEIJÃO\n400 g', info: 'Unopened. Nobody has a tin opener.' },
+  'Rusty key': { model: 'key', tag: 'LOCKER 12', info: 'A rusty key. There is no locker 12 in this treehouse.' },
+  'Pipette': { model: 'pipette', info: 'A glass pipette with a perished rubber bulb.' },
+  'Petri dish': { model: 'petri', front: 'SAMPLE 9\n12/05', info: 'Something green is growing in it. Best not to open it.' },
+  'Snake specimen jar': { model: 'snakejar', front: 'SPECIMEN 41\nMicrurus', info: 'A coral snake coiled in yellow alcohol.' },
+  'Walkie-talkie': { model: 'walkie', front: 'CH 9', info: 'Static. Nobody answers on channel 9.' },
+  'Screwdriver': { model: 'screwdriver', info: 'A flathead screwdriver, rusty at the tip.' },
+  'Measuring tape': { model: 'tape', front: '5 m', info: 'The tape is stuck at 1.47 m.' },
+  'Toothbrush': { model: 'toothbrush', info: 'Somebody left in a real hurry.' },
+  'Pill bottle': { model: 'pills', front: 'ANTIMALARIAL\n1 daily', back: 'Rx: J. Okafor', info: 'A few tablets rattle inside.' },
+  'Sticky note': { model: 'sticky', front: 'WIFI: canopy-24\n(no signal anyway)', info: 'Stuck to the bench with tape.' },
+  'USB stick': { model: 'usb', front: 'BACKUP?', info: 'Nothing here can read it.' },
+  'Postcard': { model: 'postcard', front: 'GREETINGS FROM RIO', back: 'Wish you were here.\nBack on the 14th.\n– M.', info: 'Sugarloaf Mountain at sunset, bent at one corner.' },
+  // items from the room's objects (their writing includes what the AI wrote about the object they came from)
+  'Half-full flare': { model: 'flare', front: 'MARINE FLARE\n50%', info: ITEM_INFO['Half-full flare'] },
+  'Incident report': { model: 'report', info: ITEM_INFO['Incident report'] },
+  'Maintenance key': { model: 'key', tag: 'MAINT.\nPANEL', brass: true, info: ITEM_INFO['Maintenance key'] },
+  'Jet fuel canister': { model: 'jerrycan', front: 'JET A-1\n20 L\nFLAMMABLE', info: ITEM_INFO['Jet fuel canister'] },
+  'Flight coordinates': { model: 'coords', info: ITEM_INFO['Flight coordinates'] },
+  'Cure part: Fungal enzyme': { model: 'cure', color: 0x7cff4f, front: 'ENZYME\nPART 1', info: ITEM_INFO['Cure part: Fungal enzyme'] },
+  'Cure part: Cold stabiliser': { model: 'cure', color: 0x4fc3ff, front: 'STABILISER\nPART 2', info: ITEM_INFO['Cure part: Cold stabiliser'] }
+};
+for (const [n, d] of Object.entries(ITEMS)) ITEM_INFO[n] ??= d.info;
+const itemNotes = {}; // what the room object said, written on the item found there
+
+// Build an item model. Base at y = 0. Flat items lie with their front facing up (d.flat = true).
+function buildItem(name) {
+  const d = ITEMS[name] || { model: 'box', info: 'Might be useful later.' }, g = new THREE.Group(); d.flat = false;
+  const note = itemNotes[name];
+  const L = (t, o = {}) => textTex(t, { w: 512, h: 256, size: 60, ...o });
+  switch (d.model) {
+    case 'mug': { cyl(0.045, 0.042, 0.1, mat(d.color, 0.5), 0, 0.05, 0, g, 24); cyl(0.04, 0.04, 0.005, C.coffee, 0, 0.092, 0, g, 20);
+      const h = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.007, 8, 16, Math.PI), mat(d.color, 0.5)); h.rotation.z = -Math.PI / 2; h.position.set(0.045, 0.05, 0); g.add(h);
+      wrapLabel(0.0455, 0.06, 2.0, L(d.front, { bg: '#d8d0c0', fg: '#6b2412' }), 0.05, g); wrapLabel(0.0455, 0.06, 2.0, L(d.back, { bg: '#d8d0c0', hand: true }), 0.05, g, Math.PI); break; }
+    case 'vial': case 'tube': case 'cure': { const tube = d.model === 'tube', r = tube ? 0.011 : 0.016, h = tube ? 0.13 : 0.09, t = new THREE.Group();
+      cyl(r, r, h, C.glass, 0, h / 2 + r, 0, t, 12); const b = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), C.glass); b.position.y = r; t.add(b);
+      if (!tube) { const liq = d.model === 'cure' ? mat(d.color, 0.2, 0, { emissive: d.color, emissiveIntensity: 2 }) : C.liquid[0]; cyl(r * 0.85, r * 0.85, h * 0.7, liq, 0, h * 0.35 + r, 0, t, 12); cyl(r * 1.1, r * 1.1, 0.02, d.model === 'cure' ? C.steel : C.red, 0, h + r + 0.01, 0, t, 12); }
+      wrapLabel(r * 1.03, h * 0.45, 2.4, L(d.front, { bg: '#fff4c4', hand: d.model === 'vial' }), h * 0.55 + r, t);
+      if (tube) { box(0.0015, h * 0.6, 0.002, C.black, 0, h * 0.5, r * 1.01, t).rotation.z = 0.2; t.rotation.z = Math.PI / 2; t.position.set(h / 2, r, 0); }
+      g.add(t); break; }
+    case 'torch': { const t = new THREE.Group(); cyl(0.016, 0.016, 0.15, C.black, 0, 0.075, 0, t, 14); cyl(0.024, 0.017, 0.04, C.black, 0, 0.17, 0, t, 14); cyl(0.021, 0.021, 0.004, mat(0xddeeff, 0.1, 0, { emissive: 0x222222 }), 0, 0.191, 0, t, 14);
+      wrapLabel(0.0165, 0.05, 2.0, L(d.front, { bg: '#161616', fg: '#e8c547' }), 0.07, t); t.rotation.z = Math.PI / 2; t.position.set(0.096, 0.024, 0); g.add(t); break; }
+    case 'glove': { const m = C.purple; box(0.08, 0.016, 0.1, m, 0, 0.008, 0, g); [-0.03, -0.01, 0.01, 0.03].forEach((x, i) => { const f = cyl(0.008, 0.008, 0.06 - (i % 3) * 0.008, m, x, 0.008, -0.075, g, 8); f.rotation.x = Math.PI / 2; });
+      const th = cyl(0.009, 0.009, 0.05, m, 0.05, 0.008, -0.01, g, 8); th.rotation.set(Math.PI / 2, 0, -0.8); box(0.085, 0.017, 0.04, m, 0, 0.008, 0.07, g);
+      sheet(0.04, 0.02, L(d.front, { bg: '#6a4cff', fg: '#ffffff' }), null, g, 0.0175).position.z = 0.07; d.flat = true; break; }
+    case 'notebook': case 'photo': case 'postcard': case 'report': case 'coords': case 'sticky': {
+      const sizes = { notebook: [0.15, 0.2], photo: [0.1, 0.075], postcard: [0.15, 0.1], report: [0.18, 0.25], coords: [0.15, 0.1], sticky: [0.075, 0.075] }, [w, h] = sizes[d.model];
+      const tw = 512, th = Math.round(512 * h / w); let front, back;
+      if (d.model === 'notebook') { front = textTex(d.front, { w: tw, h: th, bg: '#2c4a2a', fg: '#e8c547', size: 64 }); back = textTex(d.back, { w: tw, h: th, bg: '#efe6cf', hand: true, size: 44, align: 'left' }); box(w, 0.015, h, mat(d.color, 0.9), 0, 0.0075, 0, g); }
+      if (d.model === 'photo') { front = textTex('', { w: tw, h: th, bg: '#3f5a3a', draw: (c, W, H) => { c.fillStyle = '#7fa070'; c.fillRect(0, H * 0.6, W, H * 0.4); for (let i = 0; i < 5; i++) { const x = W * (0.15 + i * 0.175); c.fillStyle = ['#d9a066', '#8a5a3a', '#e0b88a', '#5a3a2a', '#c48a5a'][i]; c.beginPath(); c.arc(x, H * 0.42, W * 0.05, 0, 7); c.fill(); c.fillStyle = ['#b5371f', '#3a7bd5', '#e8c547', '#2c4a2a', '#d9731f'][i]; c.fillRect(x - W * 0.06, H * 0.5, W * 0.12, H * 0.3); } c.strokeStyle = '#111'; c.lineWidth = 6; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(W * 0.68, H * 0.3 + k * 6); c.lineTo(W * 0.79, H * 0.38 + k * 4); c.stroke(); } c.strokeStyle = '#fff'; c.lineWidth = 18; c.strokeRect(0, 0, W, H); } }); back = textTex(d.back, { w: tw, h: th, bg: '#f2efe6', hand: true, size: 56 }); }
+      if (d.model === 'postcard') { front = textTex(d.front, { w: tw, h: th, fg: '#ffffff', size: 40, draw: (c, W, H) => { const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#ff9a4a'); gr.addColorStop(1, '#4a2a6a'); c.fillStyle = gr; c.fillRect(0, 0, W, H); c.fillStyle = '#1a1a2a'; c.beginPath(); c.moveTo(W * 0.45, H); c.quadraticCurveTo(W * 0.6, H * 0.1, W * 0.75, H); c.fill(); c.beginPath(); c.moveTo(W * 0.2, H); c.quadraticCurveTo(W * 0.3, H * 0.5, W * 0.45, H); c.fill(); }, bg: null }); back = textTex(d.back, { w: tw, h: th, bg: '#f2efe6', hand: true, size: 44 }); }
+      if (d.model === 'sticky') { front = textTex(d.front, { w: tw, h: th, bg: '#f7e26b', hand: true, size: 64 }); back = textTex('', { w: 64, h: 64, bg: '#e8d35a' }); }
+      if (d.model === 'report') { front = textTex(null, { w: tw, h: th, bg: '#f2efe6', size: 34, align: 'left', weight: '600', lines: ['INCIDENT REPORT', '', note || 'The ink has run. Read the board on the wall.'] }); back = textTex('Filed by: night shift\n03:17', { w: tw, h: th, bg: '#e6dfcf', hand: true, size: 40 }); }
+      if (d.model === 'coords') { front = textTex(null, { w: tw, h: th, bg: '#f2efe6', size: 46, lines: ['VOSTOK DEEP LAB', '78°28′ S · 106°48′ E', 'ALT 3,488 m'] }); back = textTex(note || 'Fly south. Do not wait for the storm.', { w: tw, h: th, bg: '#e6dfcf', hand: true, size: 44 }); }
+      if (d.model === 'notebook') sheet(w, h, front, back, g, 0.0155, -0.0005); else sheet(w, h, front, back, g, 0.002); d.flat = true; break; }
+    case 'pencil': { const c = cyl(0.004, 0.004, 0.07, C.yellow, 0, 0.004, 0, g, 6); c.rotation.z = Math.PI / 2; const t = cyl(0.0001, 0.004, 0.012, C.card, 0.041, 0.004, 0, g, 6); t.rotation.z = -Math.PI / 2; break; }
+    case 'batteries': { for (const z of [-0.008, 0.008]) { const b = cyl(0.007, 0.007, 0.05, C.black, 0, 0.007, z, g, 12); b.rotation.z = Math.PI / 2; const l = wrapLabel(0.0072, 0.03, 3.2, L(d.front, { bg: '#d9731f', fg: '#161616' }), 0, g); l.rotation.z = Math.PI / 2; l.position.set(0, 0.007, z); } break; }
+    case 'compass': { cyl(0.035, 0.035, 0.014, C.brass, 0, 0.007, 0, g, 24); const face = new THREE.Mesh(new THREE.CircleGeometry(0.03, 24), texMat(textTex('', { w: 256, h: 256, bg: '#f2efe6', draw: (c) => { c.fillStyle = '#1b1b1b'; c.font = 'bold 44px Barlow, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; [['N', 128, 34], ['S', 128, 222], ['E', 222, 128], ['W', 34, 128]].forEach(([t, x, y]) => c.fillText(t, x, y)); c.strokeStyle = '#999'; c.lineWidth = 3; c.beginPath(); c.arc(128, 128, 120, 0, 7); c.stroke(); } })));
+      face.rotation.x = -Math.PI / 2; face.position.y = 0.0145; g.add(face); const n = box(0.04, 0.002, 0.005, C.red, 0, 0.016, 0, g); n.rotation.y = 2.2; d.flat = true; break; }
+    case 'spray': { cyl(0.025, 0.025, 0.14, C.green, 0, 0.07, 0, g, 18); cyl(0.02, 0.025, 0.02, C.white, 0, 0.15, 0, g, 14); wrapLabel(0.0255, 0.08, 2.4, L(d.front, { bg: '#e8c547', fg: '#2c4a2a' }), 0.07, g); break; }
+    case 'matchbox': { box(0.05, 0.014, 0.035, mat(0xb5371f, 0.8), 0, 0.007, 0, g); sheet(0.048, 0.033, L(d.front, { bg: '#b5371f', fg: '#ffe9a8', size: 54 }), L(d.back, { bg: '#d6c49a', hand: true }), g, 0.0145, -0.0005); d.flat = true; break; }
+    case 'can': { cyl(0.037, 0.037, 0.11, C.steel, 0, 0.055, 0, g, 20); wrapLabel(0.0375, 0.08, Math.PI * 2 - 0.01, L(d.front, { w: 512, h: 128, bg: '#b5371f', fg: '#ffe9a8', size: 50 }), 0.055, g); break; }
+    case 'key': { const m = d.brass ? C.brass : C.rust; const ring = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.004, 8, 16), m); ring.rotation.x = Math.PI / 2; ring.position.set(-0.035, 0.004, 0); g.add(ring);
+      box(0.05, 0.004, 0.008, m, 0, 0.004, 0, g); box(0.004, 0.004, 0.012, m, 0.015, 0.004, 0.008, g); box(0.004, 0.004, 0.008, m, 0.022, 0.004, 0.006, g);
+      rod([-0.05, 0.004, 0], [-0.07, 0.003, 0.02], 0.0015, J.rope, g); const tag = new THREE.Group(); tag.position.set(-0.085, 0, 0.035); tag.rotation.y = 0.4; g.add(tag);
+      box(0.05, 0.002, 0.03, C.paper, 0, 0.001, 0, tag); sheet(0.048, 0.028, L(d.tag, { bg: '#e8e0cc', hand: true, size: 64 }), L(note || '', { bg: '#e8e0cc', hand: true, size: 40 }), tag, 0.0025, -0.0003); d.flat = true; break; }
+    case 'pipette': { const c = cyl(0.003, 0.004, 0.14, C.glass, 0, 0.005, 0, g, 8); c.rotation.z = Math.PI / 2; const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.008, 10, 8), mat(0x7a2e1e, 0.8)); bulb.scale.set(1.6, 1, 1); bulb.position.set(0.075, 0.008, 0); g.add(bulb); break; }
+    case 'petri': { cyl(0.045, 0.045, 0.012, C.glass, 0, 0.006, 0, g, 24); cyl(0.042, 0.042, 0.005, C.agar, 0, 0.003, 0, g, 24); for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.004 + i * 0.001, 6, 4), C.mould); b.position.set(Math.cos(i * 2) * 0.02, 0.006, Math.sin(i * 2) * 0.022); b.scale.y = 0.4; g.add(b); }
+      const lab = new THREE.Mesh(new THREE.CircleGeometry(0.02, 16), texMat(textTex(d.front, { w: 256, h: 256, bg: '#fff4c4', hand: true, size: 54 }))); lab.rotation.x = -Math.PI / 2; lab.position.set(0.012, 0.0125, 0.012); g.add(lab); d.flat = true; break; }
+    case 'snakejar': { cyl(0.05, 0.05, 0.15, C.glass, 0, 0.075, 0, g, 20); cyl(0.047, 0.047, 0.12, mat(0xe8c547, 0.1, 0, { transparent: true, opacity: 0.45 }), 0, 0.06, 0, g, 18); cyl(0.052, 0.052, 0.02, C.black, 0, 0.16, 0, g, 20);
+      for (let i = 0; i < 4; i++) { const s = new THREE.Mesh(new THREE.TorusGeometry(0.028 - i * 0.003, 0.006, 6, 18), mat([0xb5371f, 0x161616, 0xe8c547, 0xb5371f][i], 0.6)); s.rotation.x = Math.PI / 2; s.position.y = 0.02 + i * 0.022; g.add(s); }
+      wrapLabel(0.051, 0.05, 1.6, L(d.front, { bg: '#f2efe6', hand: true }), 0.11, g); break; }
+    case 'walkie': { box(0.06, 0.13, 0.035, C.black, 0, 0.065, 0, g); cyl(0.005, 0.005, 0.08, C.black, 0.018, 0.17, 0, g, 8); box(0.04, 0.025, 0.002, mat(0x2a3a20, 0.4, 0, { emissive: 0x2a3a20 }), 0, 0.1, 0.0185, g);
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.038, 0.023), texMat(textTex(d.front, { w: 256, h: 160, bg: '#9fbf6a', fg: '#16200e', size: 70 }))); scr.position.set(0, 0.1, 0.019); g.add(scr);
+      for (let i = 0; i < 3; i++) box(0.008, 0.004, 0.002, mat(0x333333, 0.6), -0.012 + i * 0.012, 0.04, 0.0185, g); break; }
+    case 'screwdriver': { const h = cyl(0.011, 0.011, 0.08, C.yellow, -0.04, 0.011, 0, g, 6); h.rotation.z = Math.PI / 2; const s = cyl(0.003, 0.003, 0.09, C.steel, 0.045, 0.011, 0, g, 6); s.rotation.z = Math.PI / 2; break; }
+    case 'tape': { const t = cyl(0.03, 0.03, 0.025, C.yellow, 0, 0.0125, 0, g, 20); const lab = new THREE.Mesh(new THREE.CircleGeometry(0.02, 16), texMat(textTex(d.front, { w: 128, h: 128, bg: '#161616', fg: '#e8c547', size: 54 }))); lab.rotation.x = -Math.PI / 2; lab.position.y = 0.0255; g.add(lab); box(0.04, 0.001, 0.012, C.yellow, 0.045, 0.001, 0.02, g); d.flat = true; break; }
+    case 'toothbrush': { const c = box(0.15, 0.008, 0.012, mat(0x3a7bd5, 0.4), 0, 0.004, 0, g); box(0.025, 0.012, 0.012, C.white, 0.06, 0.014, 0, g); break; }
+    case 'pills': { cyl(0.018, 0.018, 0.06, mat(0xd9731f, 0.2, 0, { transparent: true, opacity: 0.75 }), 0, 0.03, 0, g, 14); cyl(0.02, 0.02, 0.016, C.white, 0, 0.066, 0, g, 14); wrapLabel(0.0185, 0.035, 2.2, L(d.front, { bg: '#f2efe6' }), 0.03, g); wrapLabel(0.0185, 0.035, 2.2, L(d.back, { bg: '#f2efe6', hand: true }), 0.03, g, Math.PI); break; }
+    case 'usb': { box(0.045, 0.008, 0.016, C.black, 0, 0.004, 0, g); box(0.012, 0.005, 0.012, C.steel, 0.028, 0.004, 0, g); sheet(0.03, 0.012, L(d.front, { bg: '#ffffff', hand: true }), null, g, 0.0085); d.flat = true; break; }
+    case 'flare': { cyl(0.018, 0.018, 0.2, mat(0xd8341c, 0.5), 0, 0.1, 0, g, 14); cyl(0.02, 0.02, 0.03, C.black, 0, 0.215, 0, g, 14); wrapLabel(0.0185, 0.1, 2.2, L(d.front, { bg: '#e8c547', fg: '#161616' }), 0.1, g); break; }
+    case 'jerrycan': { box(0.17, 0.24, 0.08, mat(0xb5371f, 0.55, 0.3), 0, 0.12, 0, g); for (const x of [-0.04, 0.04]) box(0.015, 0.03, 0.03, mat(0xb5371f, 0.55, 0.3), x, 0.255, 0, g); box(0.1, 0.012, 0.03, mat(0xb5371f, 0.55, 0.3), 0, 0.27, 0, g);
+      cyl(0.015, 0.015, 0.03, C.black, 0.065, 0.25, 0, g, 10).rotation.z = -0.5; const f = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.12), texMat(L(d.front, { w: 256, h: 256, bg: '#e8c547', fg: '#161616', size: 52 }))); f.position.set(0, 0.12, 0.041); g.add(f);
+      const b = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.14), texMat(textTex(note || 'Fill to the line. Do not smoke.', { w: 256, h: 300, bg: '#efe6cf', hand: true, size: 40 }))); b.rotation.y = Math.PI; b.position.set(0, 0.12, -0.041); g.add(b); break; }
+    default: box(0.06, 0.06, 0.06, C.card, 0, 0.03, 0, g);
+  }
+  return wrapUp(g, d);
+}
+function wrapUp(g, d) { g.userData.flat = d.flat; g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } }); return g; }
+// What can be read on an item (shown under the close-up). The back is only shown once it has been turned over.
+function itemWriting(name) {
+  const d = ITEMS[name] || {}, n = itemNotes[name];
+  const front = d.model === 'report' ? n || 'The ink has run.' : d.model === 'coords' ? 'VOSTOK DEEP LAB · 78°28′ S · 106°48′ E · ALT 3,488 m' : d.tag || d.front;
+  const back = d.model === 'report' ? 'Filed by: night shift, 03:17' : ['coords', 'jerrycan', 'key'].includes(d.model) && n ? n : d.back;
+  return { front, back };
+}
+
+/* Placing pickable items in the room */
+const pickups = new Map(), pickupList = [];
+function makePickup(name, parent, x, z, rotY = 0, y = 0) {
+  const g = new THREE.Group(); g.add(buildItem(name));
+  const bb = new THREE.Box3().setFromObject(g), s = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(s.x + 0.07, s.y + 0.07, s.z + 0.07), new THREE.MeshBasicMaterial({ visible: false })); hit.position.copy(c); g.add(hit);
+  g.position.set(x, y, z); g.rotation.y = rotY; parent.add(g);
+  makeInteractive(g, name); interactive.pop(); g.userData.pickup = name; g.userData.home = { parent, x, y, z, rotY };
+  pickups.set(name, g); pickupList.push(g);
+  if (parent.userData.taken) parent.userData.taken.push([x, z, Math.max(s.x, s.z) / 2 + 0.03]);
+  return g;
+}
+[
+  [onBench1, 'Sample vial', -0.15, 0.3], [onBench1, 'Petri dish', 0.78, 0.3], [onBench1, 'Pipette', -0.5, 0.36, 0.3], [onBench1, 'Snake specimen jar', 1.16, -0.36], [onBench1, 'Cracked test tube', -0.72, 0.28, 2.4],
+  [onBench2, 'Coffee mug', -1.02, -0.22, 0.6], [onBench2, 'Field notebook', -1.0, 0.24, 0.2], [onBench2, 'Torch', -0.32, 0.38, 0.9], [onBench2, 'Walkie-talkie', 1.08, -0.22, -0.4], [onBench2, 'Team photo', -0.3, -0.3, 0.3], [onBench2, 'Sticky note', 1.08, 0.3, 0.1],
+  [onWork, 'Screwdriver', -0.42, 0.12, 0.3], [onWork, 'Measuring tape', 0.1, -0.12], [onWork, 'Dead batteries', 0.36, 0.16, 1], [onWork, 'Matchbox', -0.1, 0.2, 0.5], [onWork, 'Rusty key', 0.55, -0.1, 2], [onWork, 'USB stick', -0.55, -0.15, 0.7],
+  [onCrate, 'Tin of beans', 0.1, 0.05], [onCrate, 'Bug spray', -0.16, -0.1],
+  [onLocker, 'Compass', 0.17, 0.02], [onLocker, 'Postcard', -0.14, 0.02, 0.25],
+  [onFloor, 'Purple glove', 1.0, -0.7, 1.2], [onFloor, 'Pill bottle', -2.2, -2.3, 0.4], [onFloor, 'Toothbrush', -3.55, -4.85, 0.8], [onFloor, 'Pencil stub', 2.3, -1.4, 2.0]
+].forEach(([s, n, x, z, r]) => makePickup(n, s, x, z, r || 0));
+
+/* Fill every surface with scenery */
+scatter(onBench1, [-1.2, 1.2, -0.45, 0.45], 34, BENCH_MIX, 0.045);
+scatter(onBench2, [-1.2, 1.2, -0.42, 0.42], 26, BENCH_MIX, 0.045);
+scatter(onWork, [-0.66, 0.66, -0.26, 0.26], 22, ['bottle', 'can', 'coil', 'tissue', 'paper', 'pen', 'jar', 'books', 'carton'], 0.045);
+scatter(onCrate, [-0.26, 0.26, -0.26, 0.26], 3, ['can', 'carton', 'tissue'], 0.05);
+scatter(onLocker, [-0.35, 0.35, -0.18, 0.18], 3, ['paper', 'tissue', 'bottle'], 0.05);
+scatter(onFloor, [-4.6, 4.6, -5.7, 0.3], 60, FLOOR_MIX, 0.12);
+// cables snaking across the floor
+for (const pts of [[[-4.6, -3], [-3.4, -2.5], [-2.2, -2.4], [-1.5, -2.55]], [[4.6, -3.3], [3.6, -2.0], [2.6, -1.6], [1.6, -1.65]], [[-1.4, -2.6], [-0.2, -2.6], [0.8, -1.8], [1.5, -1.7]], [[-4.7, -5.4], [-3.9, -4.2], [-3.0, -3.8]], [[3.3, -5.5], [2.5, -4.6], [2.0, -3.1]], [[-3.0, -0.8], [-2.2, -0.5], [-1.7, -1.2], [-1.0, -1.5]]]) {
+  const curve = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0.012, z))); const t = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.012, 6), pickOne(C.cables)); jungle.add(t);
+}
+
+/* Picking things up and dropping them */
+function syncPickups() { const j = jungle.visible; pickupList.forEach(p => { const want = p.visible && (j || p.userData.anyTheme), i = interactive.indexOf(p); if (want && i < 0) interactive.push(p); if (!want && i >= 0) interactive.splice(i, 1); }); }
+function hidePickup(g) { g.visible = false; const i = interactive.indexOf(g); if (i >= 0) interactive.splice(i, 1); if (hovered === g) { setGlow(g, false); hovered = null; $('tag').classList.add('hidden'); cv.classList.remove('pointing'); } }
+function pickUp(g) {
+  const name = g.userData.pickup;
+  if (!addItem(name)) return;
+  hidePickup(g); gm(`You pick up the ${name.toLowerCase()}. Click it in your inventory to look closer.`);
+}
+function dropItem(name) {
+  if (name.startsWith('Cure part')) return;
+  inventory = inventory.filter(n => n !== name); renderInventory(); renderTracker();
+  const host = jungle.visible ? jungle : scene;
+  let g = pickups.get(name); if (!g) { g = makePickup(name, host, 0, 0); g.userData.home = null; g.userData.anyTheme = true; }
+  host.add(g); g.position.set(-1 + Math.random() * 2, 0, 0.15 + Math.random() * 0.45); g.rotation.set(0, Math.random() * 6, 0);
+  g.visible = true; syncPickups(); closeItem(); toast('− ' + name); gm(`You drop the ${name.toLowerCase()} on the floor.`);
+}
+function resetPickups() {
+  for (const p of [...pickupList]) {
+    const h = p.userData.home;
+    if (!h) { p.removeFromParent(); pickupList.splice(pickupList.indexOf(p), 1); pickups.delete(p.userData.pickup); const i = interactive.indexOf(p); if (i >= 0) interactive.splice(i, 1); continue; }
+    h.parent.add(p); p.position.set(h.x, h.y, h.z); p.rotation.set(0, h.rotY, 0); p.visible = true;
+  }
+  for (const k in itemNotes) delete itemNotes[k];
+  syncPickups();
+}
+
+/* Close-up view of an item from the inventory */
+let itemR = null, itemScene, itemCam, itemPivot, itemOpen = null, itemFlipped = false, iYaw = 0, iPitch = 0, iTYaw = 0, iTPitch = 0, iDrag = null, iRAF = 0, iSpin = true;
+const itemThumbs = new Map();
+function initItemView() {
+  if (itemR) return;
+  itemR = new THREE.WebGLRenderer({ canvas: $('itemCanvas'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+  itemR.setPixelRatio(Math.min(2, devicePixelRatio)); itemR.setSize(480, 360, false); itemR.outputColorSpace = THREE.SRGBColorSpace; itemR.toneMapping = THREE.ACESFilmicToneMapping; itemR.toneMappingExposure = 1.1;
+  itemScene = new THREE.Scene(); itemScene.add(new THREE.HemisphereLight(0xfff4e0, 0x203020, 1.6));
+  const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(1, 2, 3); itemScene.add(key); const rim = new THREE.DirectionalLight(0x9fd0ff, 1.0); rim.position.set(-2, 1, -2); itemScene.add(rim);
+  itemCam = new THREE.PerspectiveCamera(30, 480 / 360, 0.001, 20); itemPivot = new THREE.Group(); itemScene.add(itemPivot);
+  const cvs = $('itemCanvas');
+  cvs.addEventListener('pointerdown', e => { iDrag = [e.clientX, e.clientY]; iSpin = false; cvs.setPointerCapture(e.pointerId); });
+  cvs.addEventListener('pointermove', e => { if (!iDrag) return; iTYaw += (e.clientX - iDrag[0]) * 0.012; iTPitch = THREE.MathUtils.clamp(iTPitch + (e.clientY - iDrag[1]) * 0.01, -1.2, 1.2); iDrag = [e.clientX, e.clientY]; if (Math.cos(iTYaw) < 0) revealBack(); });
+  cvs.addEventListener('pointerup', () => { iDrag = null; });
+}
+function stageItem(name) {
+  itemPivot.clear(); const model = buildItem(name), holder = new THREE.Group(); holder.add(model);
+  if (model.userData.flat) holder.rotation.x = Math.PI / 2 - 0.15;
+  const bb = new THREE.Box3().setFromObject(holder), c = bb.getCenter(new THREE.Vector3()), r = bb.getBoundingSphere(new THREE.Sphere()).radius;
+  holder.position.sub(c); itemPivot.add(holder);
+  const dist = r / Math.sin(THREE.MathUtils.degToRad(itemCam.fov / 2)) * 1.05; itemCam.position.set(0, dist * 0.18, dist); itemCam.lookAt(0, 0, 0);
+}
+function thumbFor(name) {
+  const key = name + '|' + (itemNotes[name] || ''); if (itemThumbs.has(key)) return itemThumbs.get(key);
+  initItemView(); stageItem(name); itemPivot.rotation.set(0.15, -0.5, 0); itemR.render(itemScene, itemCam);
+  const url = $('itemCanvas').toDataURL('image/png'); itemThumbs.set(key, url); if (itemOpen) stageItem(itemOpen); return url;
+}
+function revealBack() { if (itemFlipped || !itemOpen) return; itemFlipped = true; renderWriting(); }
+function renderWriting() {
+  const w = itemWriting(itemOpen), rows = [];
+  if (w.front) rows.push(`<div class="writing"><span class="label">Written on the front</span><p>${esc(w.front).replace(/\n/g, '<br>')}</p></div>`);
+  if (w.back) rows.push(itemFlipped ? `<div class="writing"><span class="label">On the back</span><p>${esc(w.back).replace(/\n/g, '<br>')}</p></div>` : '<p class="muted">Turn it over to see the back.</p>');
+  if (!rows.length) rows.push('<p class="muted">Nothing written on it.</p>');
+  $('itWriting').innerHTML = rows.join('');
+}
+function openItem(name) {
+  initItemView(); itemOpen = name; itemFlipped = false; iYaw = iTYaw = -0.35; iPitch = iTPitch = 0; iSpin = true; stageItem(name);
+  $('itName').textContent = name.replace('Cure part: ', 'Cure part · '); $('itInfo').textContent = ITEM_INFO[name] || ITEMS[name]?.info || 'Might be useful later.';
+  $('itDrop').classList.toggle('hidden', name.startsWith('Cure part')); renderWriting();
+  $('itemOverlay').classList.remove('hidden'); cancelAnimationFrame(iRAF);
+  const loop = () => { if (!itemOpen) return; if (iSpin) iTYaw += 0.004; iYaw += (iTYaw - iYaw) * 0.15; iPitch += (iTPitch - iPitch) * 0.15; itemPivot.rotation.set(iPitch, iYaw, 0); itemR.render(itemScene, itemCam); iRAF = requestAnimationFrame(loop); };
+  loop();
+}
+function closeItem() { itemOpen = null; cancelAnimationFrame(iRAF); $('itemOverlay').classList.add('hidden'); }
+$('itFlip').addEventListener('click', () => { iSpin = false; iTYaw += Math.PI; revealBack(); });
+$('itDrop').addEventListener('click', () => { if (itemOpen) dropItem(itemOpen); });
+$('itClose').addEventListener('click', closeItem);
+$('itemOverlay').addEventListener('click', e => { if (e.target.id === 'itemOverlay') closeItem(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && itemOpen) closeItem(); });
+$('invSlots').addEventListener('click', e => { const s = e.target.closest('.slot.full'); if (s) openItem(inventory[+s.dataset.i]); });
+
 function renderInventory() {
   const total = Math.max(INV_SLOTS, inventory.length);
   $('invSlots').innerHTML = Array.from({ length: total }, (_, i) => inventory[i]
-    ? `<div class="slot full ${inventory[i].startsWith('Cure part') ? 'cure' : ''}" title="${inventory[i]}">${inventory[i]}</div>`
+    ? `<button class="slot full ${inventory[i].startsWith('Cure part') ? 'cure' : ''}" data-i="${i}" title="${esc(inventory[i])} (click to look closer)"><img alt="" src="${thumbFor(inventory[i])}"><span>${esc(inventory[i].replace('Cure part: ', ''))}</span></button>`
     : `<div class="slot" title="Empty"></div>`).join('');
   $('pip1').classList.toggle('on', inventory.includes(CURE_PART[1]));
   $('pip2').classList.toggle('on', inventory.includes(CURE_PART[4]));
 }
+// Items the player must have before leaving a room (Brazil: fuel and coordinates for the plane)
+const NEEDED = { 1: ['Jet fuel canister', 'Flight coordinates'] };
+let cabinetOpen = false, toastT = null;
+const missing = () => (game ? NEEDED[game.stage.stage] || [] : []).filter(n => !inventory.includes(n));
+function toast(text) { $('toast').textContent = text; $('toast').classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.add('hidden'), 2400); }
 function addItem(name) {
-  if (!name || inventory.includes(name)) return;
-  if (inventory.length >= INV_SLOTS && !name.startsWith('Cure part')) return;
-  inventory.push(name); renderInventory();
+  if (!name || inventory.includes(name)) return false;
+  if (inventory.length >= INV_SLOTS && !name.startsWith('Cure part')) { toast('Your bag is full'); gm(`No room for the ${name.toLowerCase()}. Open something in your inventory and drop it first.`); return false; }
+  const lying = pickups.get(name); if (lying && lying.visible) hidePickup(lying);
+  inventory.push(name); renderInventory(); renderTracker();
+  if (!name.startsWith('Cure part')) toast('+ ' + name);
   if (!$('storyPanel').classList.contains('hidden')) renderStory();
+  if (cabinetOpen && playing && !missing().length && NEEDED[game.stage.stage]) { gm('You have everything for the flight. Head for the roof!'); setTimeout(() => endGame(true), 1600); }
+  return true;
 }
 async function api(path, body) {
   const res = await fetch('/api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -927,18 +1372,18 @@ function stopAmbient() {
 }
 
 function startGame(data, settings) {
-  game = data; playing = true; startTime = Date.now();
+  game = data; playing = true; startTime = Date.now(); cabinetOpen = false;
     const look = LOOKS[data.stage.stage];
     let cureParts = [];
   try { if (data.stage.stage > 1) cureParts = JSON.parse(localStorage.getItem('cureParts') || '[]'); } catch (e) { /* storage unavailable */ }
-  inventory = [...(look.start || []), ...cureParts]; renderInventory();
+  inventory = [...(look.start || []), ...cureParts]; resetPickups(); renderInventory();
   $('inventory').classList.remove('hidden');
    const r = data.room;
    startAmbient(game.stage && game.stage.stage);
   // put the AI's objects onto the object slots
   (r.objects || []).slice(0, SLOTS.length).forEach((o, i) => { SLOTS[i].userData.name = o.name; SLOTS[i].userData.description = o.description; });
   const first = r.objects?.[0]; if (first) drawBoard(first.name, first.description);
-  $('objectList').innerHTML = '<option value="">Objects in this room…</option>' + interactive.map((g, i) => `<option value="${i}">${g.userData.name}</option>`).join('');
+  $('objectList').innerHTML = '<option value="">Objects in this room…</option>' + interactive.map((g, i) => [g.userData.name, i, g.userData.pickup]).filter(o => !o[2]).sort((a, b) => a[0].localeCompare(b[0])).map(([n, i]) => `<option value="${i}">${n}</option>`).join('');
   $('stageLabel').textContent = `${data.stage.place} · Objective`;
   baseObjective = r.objective; seen.clear(); renderTracker();
   gm(r.story_intro);
@@ -967,14 +1412,15 @@ async function reactToObject(u) {
 }
 function inspect(g) {
   const u = g.userData;
+  if (u.pickup) { pickUp(g); return; }
     if (!u.isPuzzle) {
           seen.add(u.name); renderTracker(); clueLog.set(u.name, u.description);
     if (!$('storyPanel').classList.contains('hidden')) renderStory();
     gm(`${u.name}: ${u.description || 'Nothing useful here.'}`);
     if (g === board) drawBoard(u.name, u.description || '');
     const found = LOOKS[game.stage.stage].finds?.[SLOTS.indexOf(g)];
-    if (found) addItem(found);
-    if (LOOKS[game.stage.stage].aiReacts) reactToObject(u);
+    if (found && !inventory.includes(found)) { itemNotes[found] = u.description; addItem(found); }
+    if (LOOKS[game.stage.stage].aiReacts && !u.decoy) reactToObject(u);
     return;
   }
   const p = game.puzzle;
@@ -993,7 +1439,16 @@ async function check() {
   $('pzCheck').disabled = true;
   try {
     const r = await api('check', { id: game.id, answer });
-    if (r.correct) { addItem(CURE_PART[game.stage.stage]); $('feedback').className = 'ok'; $('feedback').textContent = 'Correct! The cabinet unlocks.'; setTimeout(() => endGame(true), 900); }
+    if (r.correct) {
+      cabinetOpen = true; addItem(CURE_PART[game.stage.stage]); $('feedback').className = 'ok';
+      const m = missing();
+      if (!m.length) { $('feedback').textContent = 'Correct! The cabinet unlocks.'; setTimeout(() => endGame(true), 900); }
+      else {
+        $('feedback').textContent = `Correct! You have the cure part. Before you can fly to Antarctica you still need: ${m.join(' and ')}.`;
+        gm(`The cure part is yours. The plane still needs: ${m.join(' and ')}. Search the room.`);
+        setTimeout(() => $('puzzleOverlay').classList.add('hidden'), 2600);
+      }
+    }
     else { wrong = r.wrongAttempts; $('feedback').className = 'bad'; $('feedback').textContent = "That's not it. Try again."; if (wrong >= 2 && !chaosShown) chaosEvent(); }
   } catch (err) { $('feedback').className = 'err'; $('feedback').textContent = err.message; }
   $('pzCheck').disabled = false;
