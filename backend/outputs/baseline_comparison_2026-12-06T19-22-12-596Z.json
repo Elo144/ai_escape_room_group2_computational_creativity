@@ -1,0 +1,776 @@
+{
+  "summary": {
+    "baseline": {
+      "logical": "5.00",
+      "solvable": "4.33",
+      "difficulty": "3.67",
+      "on_theme": "5.00",
+      "total": "18.00",
+      "evaluatorPass": "83%",
+      "cluePass": "100%",
+      "visualPass": "100%",
+      "playable": "83%",
+      "novelty": "1.83",
+      "value": "3.33",
+      "surprise": "1.50",
+      "creativity": "2.23",
+      "distinctAnswers": 6
+    },
+    "full": {
+      "logical": "5.00",
+      "solvable": "5.00",
+      "difficulty": "4.50",
+      "on_theme": "5.00",
+      "total": "19.50",
+      "evaluatorPass": "100%",
+      "cluePass": "100%",
+      "visualPass": "100%",
+      "playable": "100%",
+      "novelty": "2.17",
+      "value": "3.33",
+      "surprise": "1.67",
+      "creativity": "2.38",
+      "distinctAnswers": 6
+    },
+    "markdown": "# KAN-133: Baseline comparison (6 runs)\n\nSame room for both methods in every run, scored by the same evaluator and checks.\n\n| Measure | Baseline (simple prompt, no evaluator) | Full system |\n|---|---|---|\n| Logical (avg /5) | 5.00 | 5.00 |\n| Solvable (avg /5) | 4.33 | 5.00 |\n| Difficulty (avg /5) | 3.67 | 4.50 |\n| On theme (avg /5) | 5.00 | 5.00 |\n| **Total (avg /20)** | **18.00** | **19.50** |\n| Evaluator pass rate | 83% | 100% |\n| Clues written on objects | 100% | 100% |\n| Clues on visible objects | 100% | 100% |\n| **Fully playable** (all 3 checks) | **83%** | **100%** |\n| Novelty (avg /5) | 1.83 | 2.17 |\n| Value (avg /5) | 3.33 | 3.33 |\n| Surprise (avg /5) | 1.50 | 1.67 |\n| **Creativity overall (avg /5)** | **2.23** | **2.38** |\n| Different answers across runs | 6 of 6 | 6 of 6 |\n\nHead-to-head (creativity judge, full system vs baseline on the same room): better 2, similar 2, worse 1.\n\n## Per run\n\n| Run | Room | Difficulty | Baseline total | Baseline playable | Baseline creativity | Full total | Full playable | Full creativity | Full vs baseline | Full attempts |\n|---|---|---|---|---|---|---|---|---|---|---|\n| 1 | Brazil (easy-bio) | Easy | 17/20 | Yes | 2.7 | 20/20 | Yes | 3 | better | 1 |\n| 2 | Antarctica (ice-easy-4) | Easy | 19/20 | Yes | 3 | 20/20 | Yes | 3 | better | 1 |\n| 3 | Brazil (medium-ser) | Medium | 19/20 | Yes | 1.7 | 19/20 | Yes | 2.3 | worse | 1 |\n| 4 | Antarctica (ice-medium-1) | Medium | 19/20 | Yes | 1.7 | 19/20 | Yes | 1.3 | similar | 1 |\n| 5 | Brazil (hard-spo) | Hard | 19/20 | Yes | 2.3 | 20/20 | Yes | 3 | - | 1 |\n| 6 | Antarctica (ice-hard-2) | Hard | 15/20 | No | 2 | 19/20 | Yes | 1.7 | similar | 1 |"
+  },
+  "results": [
+    {
+      "run": 1,
+      "place": "Brazil",
+      "difficulty": "Easy",
+      "variant": "easy-bio",
+      "room": "Canopy Field Station",
+      "baseline": {
+        "puzzle": {
+          "type": "Cipher / Deduction",
+          "difficulty": "Easy",
+          "puzzle_text": "The cure cabinet's digital keypad is locked in emergency containment mode, awaiting a manual override sequence. Correlate the station's operational protocols and field notes to determine the correct unit override code to release the fungal enzyme and disarm the rope-bridge door lock.",
+          "clue_locations": [
+            "Incident report",
+            "Field radio terminal",
+            "Specimen table"
+          ],
+          "clues": [
+            {
+              "object": "Field radio terminal",
+              "text": "A looped dispatch message crackles through static: 'Containment protocol active. Reference station incident log for unit designation override syntax before entering code on cabinet console.'"
+            },
+            {
+              "object": "Incident report",
+              "text": "The log specifies: 'Manual override codes consist of the department's standardized 3-letter prefix followed directly by the single-digit unit number.' A scrawled note at the bottom reads: 'Dr. M. Varela - secure sample in Biological Unit 7.'"
+            },
+            {
+              "object": "Specimen table",
+              "text": "The electronic lock on the cure cabinet features an alphanumeric keypad displaying the prompt: 'ENTER UNIT OVERRIDE [____]'."
+            }
+          ],
+          "answer": "BIO7",
+          "answer_format": "3 uppercase letters followed by 1 digit (e.g., ABC1)"
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 2,
+          "on_theme": 5
+        },
+        "total": 17,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The puzzle is entirely self-contained, logical, and easy to solve from the visible descriptions of the incident report and radio terminal, yielding 'BIO7'.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1,
+        "creativity": {
+          "scores": {
+            "novelty": 2,
+            "value": 4,
+            "surprise": 2
+          },
+          "reasons": {
+            "novelty": "The puzzle relies on a standard escape-room cliché of piecing together a four-character code directly from an instructional log entry.",
+            "value": "The clues are clear, fair and fit the easy difficulty setting while remaining grounded in the Amazonas lab narrative.",
+            "surprise": "The solution unfolds predictably from the text with no unexpected mechanical or conceptual twists."
+          },
+          "overall": 2.7,
+          "comparison": "no baseline",
+          "comparison_reason": "No baseline item was supplied for comparison."
+        }
+      },
+      "full": {
+        "puzzle": {
+          "type": "code",
+          "difficulty": "easy",
+          "puzzle_text": "The sealed cure cabinet demands an override code to release the latch on the rope-bridge door. Check the station logs to deduce the required unit code.",
+          "clue_locations": [
+            "Field radio terminal",
+            "Incident report"
+          ],
+          "clues": [
+            {
+              "object": "Field radio terminal",
+              "text": "The radio crackles through static: 'Containment active. Consult the incident report for the manual override protocol before entering the code on the cabinet keypad.'"
+            },
+            {
+              "object": "Incident report",
+              "text": "Report ARA-0618 specifies: 'Manual override uses the target unit's three-letter abbreviation, a hyphen, and the unit number.' Dr M. Varela noted a critical transfer from Biological Unit 7."
+            }
+          ],
+          "answer": "BIO-7",
+          "answer_format": "XXX-#",
+          "solution_steps": [
+            "Listen to the field radio terminal to learn that the override protocol is logged in the incident report.",
+            "Examine the incident report to find the override rule: take the first three letters of the unit's name, add a hyphen, and append the unit number.",
+            "Identify the referenced section from Dr Varela's note as Biological Unit 7.",
+            "Abbreviate 'Biological' to 'BIO' and combine with the unit number to form the code 'BIO-7'."
+          ]
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 5,
+          "on_theme": 5
+        },
+        "total": 20,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The clues are clearly visible in the object descriptions and logically lead directly to BIO-7 without ambiguity.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1,
+        "creativity": {
+          "scores": {
+            "novelty": 3,
+            "value": 4,
+            "surprise": 2
+          },
+          "reasons": {
+            "novelty": "The puzzle uses a fairly standard code-deduction format found in many escape rooms, though it trims unnecessary clutter compared to typical examples.",
+            "value": "It is clear, fair, and directly integrates the required world elements without confusing the player.",
+            "surprise": "There is little unexpected about the puzzle structure since it follows a very predictable log-reading pattern."
+          },
+          "overall": 3,
+          "comparison": "better",
+          "comparison_reason": "The AI-generated item is better because it removes redundant text and tightens the clues, making it punchier and more suitable for the tense tone."
+        }
+      }
+    },
+    {
+      "run": 2,
+      "place": "Antarctica",
+      "difficulty": "Easy",
+      "variant": "ice-easy-4",
+      "room": "Whiteout",
+      "baseline": {
+        "puzzle": {
+          "type": "Code Cipher / Deduction",
+          "difficulty": "Medium",
+          "puzzle_text": "To open the cryo vault and retrieve the cold stabiliser, you must determine the correct access code. Examine the expedition logbook to learn the vault protocol, and inspect the sample freezer to gather the necessary data points.",
+          "clue_locations": [
+            "Expedition logbook",
+            "Sample freezer"
+          ],
+          "clues": [
+            {
+              "object": "Expedition logbook",
+              "text": "The vault protocol states: the code is the sample freezer's set temperature without the minus sign, then a dash, then the number of the last ice core logged."
+            },
+            {
+              "object": "Sample freezer",
+              "text": "The unit maintains a steady set temperature of minus 75 degrees. The last ice core logged inside is Core 12."
+            }
+          ],
+          "answer": "75-12",
+          "answer_format": "Number-Number"
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "total": 19,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The puzzle is fully logical and directly solvable using the clues found in the expedition logbook and sample freezer descriptions. The required data points are clearly visible and map directly to the answer format.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1,
+        "creativity": {
+          "scores": {
+            "novelty": 3,
+            "value": 4,
+            "surprise": 2
+          },
+          "reasons": {
+            "novelty": "It avoids repeating the previous alphabetical cipher structure by using numerical data extraction, though it remains a standard deduction format.",
+            "value": "The puzzle is fair, easy to parse, and fits the Antarctic cryo-vault theme well without adding unnecessary confusion.",
+            "surprise": "The solution follows a very predictable logbook-to-freezer data mapping without any unexpected twists or lateral thinking."
+          },
+          "overall": 3,
+          "comparison": "no baseline",
+          "comparison_reason": "No baseline item was supplied for this evaluation."
+        }
+      },
+      "full": {
+        "puzzle": {
+          "type": "code",
+          "difficulty": "easy",
+          "puzzle_text": "Examine the station records and equipment to find the correct format and digits for the vault keypad.",
+          "clue_locations": [
+            "Expedition logbook",
+            "Sample freezer"
+          ],
+          "clues": [
+            {
+              "object": "Expedition logbook",
+              "text": "Signed by K. Ivanova, it states the vault protocol: the code is the sample freezer's set temperature without the minus sign, then a dash, then the number of the last ice core logged."
+            },
+            {
+              "object": "Sample freezer",
+              "text": "A heavy frost-covered unit maintaining a steady set temperature of minus 75 degrees. The last ice core logged inside is Core 12."
+            }
+          ],
+          "answer": "75-12",
+          "answer_format": "00-00",
+          "solution_steps": [
+            "Read the Expedition logbook to learn that the vault code requires the sample freezer's set temperature without the minus sign, followed by a dash and the number of the last ice core logged.",
+            "Check the Sample freezer to find that the set temperature is minus 75 degrees and the last ice core logged is Core 12.",
+            "Combine the temperature number (75), the dash (-), and the ice core number (12) to get the final code 75-12.",
+            "Type 75-12 into the vault keypad to open it and retrieve the cold stabiliser."
+          ]
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 5,
+          "on_theme": 5
+        },
+        "total": 20,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The puzzle has clear, logical clues directly visible in the room objects. The logbook explains the exact format needed, and the sample freezer provides the necessary temperature and core number without ambiguity.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1,
+        "creativity": {
+          "scores": {
+            "novelty": 3,
+            "value": 4,
+            "surprise": 2
+          },
+          "reasons": {
+            "novelty": "It shares a very similar two-step log-and-equipment deduction structure with the previous item, preventing a higher score.",
+            "value": "The puzzle is clear, fair, and fits the Antarctic ice-lab theme nicely with functional clues.",
+            "surprise": "It follows a predictable escape-room pattern without introducing any unexpected twists or unexpected connections."
+          },
+          "overall": 3,
+          "comparison": "better",
+          "comparison_reason": "The AI-generated item is slightly more concise and better written than the baseline item while using the same logical structure."
+        }
+      }
+    },
+    {
+      "run": 3,
+      "place": "Brazil",
+      "difficulty": "Medium",
+      "variant": "medium-ser",
+      "room": "Verdant Protocol",
+      "baseline": {
+        "puzzle": {
+          "type": "Logic and Decoding",
+          "difficulty": "Medium",
+          "puzzle_text": "Determine the override code needed for the cabinet keypad. According to the incident report, the manual override format is the unit's three-letter abbreviation followed by its unit number. Cross-reference the report details with the specimen table to find the missing unit number.",
+          "clue_locations": [
+            "Incident report",
+            "Specimen table"
+          ],
+          "clues": [
+            {
+              "object": "Incident report",
+              "text": "States manual override uses the unit's three-letter abbreviation followed by its unit number. Mentions a pressure fault after a transfer from the Serum Unit."
+            },
+            {
+              "object": "Specimen table",
+              "text": "A cracked specimen tag is stamped 'Serum Unit, No. 8'."
+            }
+          ],
+          "answer": "SER8",
+          "answer_format": "Three-letter abbreviation followed by the number (e.g., ABC1)"
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "total": 19,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The puzzle is logical and fully supported by the visible clues. The incident report clearly specifies the format (three-letter abbreviation + unit number) and mentions the Serum Unit, while the specimen table explicitly provides the corresponding number '8'.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1,
+        "creativity": {
+          "scores": {
+            "novelty": 2,
+            "value": 2,
+            "surprise": 1
+          },
+          "reasons": {
+            "novelty": "The puzzle repeats the exact same logical structure and answer format as the first previous item, yielding very low originality.",
+            "value": "While the puzzle is functional and fits the theme, it recycles gameplay mechanics too closely to be considered a good, fresh addition.",
+            "surprise": "There is no unexpected twist or clever subversion because it follows a predictable template seen in earlier rooms."
+          },
+          "overall": 1.7,
+          "comparison": "no baseline",
+          "comparison_reason": "No baseline item was provided in the prompt for comparative scoring."
+        }
+      },
+      "full": {
+        "puzzle": {
+          "type": "code",
+          "difficulty": "medium",
+          "puzzle_text": "I'm watching how you approach this lock. Read the incident report for the abbreviation rule, check the specimen table for the missing number, and enter the code into the cabinet keypad.",
+          "clue_locations": [
+            "Incident report",
+            "Specimen table"
+          ],
+          "clues": [
+            {
+              "object": "Incident report",
+              "text": "Incident report ARA-0618 states that manual override uses the unit's three-letter abbreviation followed by its unit number. The unit name is Serum Unit."
+            },
+            {
+              "object": "Specimen table",
+              "text": "A cracked specimen tag on the table is stamped clearly with the text \"Serum Unit, No. 8\"."
+            }
+          ],
+          "answer": "SER-8",
+          "answer_format": "XXX-0",
+          "solution_steps": [
+            "Read the incident report to find that the override code requires the first three letters of the unit name followed by its unit number.",
+            "Check the specimen table to find the specimen tag which names the unit as Serum Unit and gives its number as 8.",
+            "Combine the first three letters of Serum (SER) with a hyphen and the unit number (8) to form the answer SER-8."
+          ]
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "total": 19,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The puzzle is logical, fully supported by the visible descriptions, perfectly on-theme for the Amazonas Research Annex stage, and straightforward to solve with the provided clues.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1,
+        "creativity": {
+          "scores": {
+            "novelty": 2,
+            "value": 3,
+            "surprise": 2
+          },
+          "reasons": {
+            "novelty": "The puzzle reuses the exact same three-letter abbreviation format and specimen table clues seen in previous items, lowering its originality.",
+            "value": "It provides a clear, logical two-step challenge that fits the escape-room theme and is fair for the player to solve.",
+            "surprise": "There is little unexpected about its structure, closely mirroring past challenges without introducing a fresh twist."
+          },
+          "overall": 2.3,
+          "comparison": "worse",
+          "comparison_reason": "The AI-generated item is more repetitive of previous items compared to the baseline, reusing similar formatting concepts without adding enough fresh elements."
+        }
+      }
+    },
+    {
+      "run": 4,
+      "place": "Antarctica",
+      "difficulty": "Medium",
+      "variant": "ice-medium-1",
+      "room": "Whiteout: Vostok Deep Lab",
+      "baseline": {
+        "puzzle": {
+          "type": "Code Deduction",
+          "difficulty": "Medium",
+          "puzzle_text": "Examine the expedition logbook to find the core number and the sample freezer to find the required temperature, then combine them according to the protocol to unlock the cryo vault.",
+          "clue_locations": [
+            "Expedition logbook",
+            "Sample freezer"
+          ],
+          "clues": [
+            {
+              "object": "Expedition logbook",
+              "text": "The vault code combines the sample freezer's set temperature without its minus sign, followed by a dash and the number of the last ice core logged (Core 29)."
+            },
+            {
+              "object": "Sample freezer",
+              "text": "A frosted sticker on the lid reads 'Set point: minus 80 degrees'."
+            }
+          ],
+          "answer": "80-29",
+          "answer_format": "XX-XX"
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "total": 19,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The two-step deduction is fair, directly supported by room descriptions, and fits the Antarctic lab theme seamlessly.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1,
+        "creativity": {
+          "scores": {
+            "novelty": 1,
+            "value": 3,
+            "surprise": 1
+          },
+          "reasons": {
+            "novelty": "This item virtually duplicates the exact setting, objects, and mechanics of the earlier cryo vault puzzle with trivial number substitutions.",
+            "value": "The puzzle functions smoothly and remains fair and on-theme, although stating the core number directly in the logbook makes the deduction overly trivial.",
+            "surprise": "There is no unexpected deviation or creative twist, delivering a wholly predictable rehash of previous material."
+          },
+          "overall": 1.7,
+          "comparison": "no baseline",
+          "comparison_reason": "No baseline item was provided for comparison."
+        }
+      },
+      "full": {
+        "puzzle": {
+          "type": "code",
+          "difficulty": "medium",
+          "puzzle_text": "Examine the station records and equipment to deduce the two-part numeric code required by the cryo vault keypad.",
+          "clue_locations": [
+            "Expedition logbook",
+            "Sample freezer"
+          ],
+          "clues": [
+            {
+              "object": "Expedition logbook",
+              "text": "The journal notes that the vault protocol combines the sample freezer's set temperature without its minus sign, followed by a dash and the number of the last ice core logged, identified as Core 29."
+            },
+            {
+              "object": "Sample freezer",
+              "text": "A frosted sticker on the lid clearly displays the operating set point: minus 80 degrees."
+            }
+          ],
+          "answer": "80-29",
+          "answer_format": "00-00",
+          "solution_steps": [
+            "Check the expedition logbook to find that the vault code requires the freezer temperature without the minus sign, followed by a dash and the last ice core number (29).",
+            "Read the sample freezer sticker to find the set point is minus 80 degrees.",
+            "Combine the temperature number (80), a dash, and the core number (29) to enter 80-29 into the vault keypad."
+          ]
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "total": 19,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The puzzle is logical, fully supported by the provided object descriptions (Expedition logbook and Sample freezer), and fits the Antarctic Vostok Deep Lab setting perfectly.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1,
+        "creativity": {
+          "scores": {
+            "novelty": "1",
+            "value": "2",
+            "surprise": "1"
+          },
+          "reasons": {
+            "novelty": "This puzzle almost identically repeats the mechanics, objects, and exact phrasing of a previous ice core freezer puzzle from the history.",
+            "value": "It functions as a standard two-step code deduction, but its extreme repetitiveness makes it poor for gameplay variety.",
+            "surprise": "There is no surprise whatsoever since it follows a completely predictable formula seen multiple times before in the campaign."
+          },
+          "overall": 1.3,
+          "comparison": "similar",
+          "comparison_reason": "Both the AI item and the baseline item are nearly identical code deduction puzzles featuring the exact same freezer and logbook mechanics, offering no meaningful difference in creativity."
+        }
+      }
+    },
+    {
+      "run": 5,
+      "place": "Brazil",
+      "difficulty": "Hard",
+      "variant": "hard-spo",
+      "room": "Verdant Protocol",
+      "baseline": {
+        "puzzle": {
+          "type": "Logic / Code Derivation",
+          "difficulty": "Medium",
+          "puzzle_text": "Examine the station clues to find the Spore Unit number from the incident report and fuse box, listen to the repeating radio transmission for the final digits, and combine them into the required format to unlock the rope-bridge door.",
+          "clue_locations": [
+            "Incident report",
+            "Generator fuse box",
+            "Field radio terminal"
+          ],
+          "clues": [
+            {
+              "object": "Incident report",
+              "text": "Incident report ARA-0618 notes that at 03:17 every containment lock engaged, matching the unit prefix."
+            },
+            {
+              "object": "Generator fuse box",
+              "text": "Scratched inside: 'Spore Unit - first digit 2'."
+            },
+            {
+              "object": "Field radio terminal",
+              "text": "Between automated instructions, the radio crackles the number 7 repeatedly."
+            }
+          ],
+          "answer": "061-27",
+          "answer_format": "XXX-00"
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "total": 19,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The puzzle is logical, fully supported by the visible object descriptions in the room data, and fits the theme of the Amazonas Research Annex stage. Clues directly point to the required format XXX-00 using the incident report prefix, fuse box digit, and radio broadcast number.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1,
+        "creativity": {
+          "scores": {
+            "novelty": 2,
+            "value": 3,
+            "surprise": 2
+          },
+          "reasons": {
+            "novelty": "The puzzle reuses standard tropes from previous items like incident reports and radios to derive a code format.",
+            "value": "It provides a clear and fair three-step deduction that fits the escape-room theme well.",
+            "surprise": "The combination of clues is predictable and follows the established pattern of prior items without subverting expectations."
+          },
+          "overall": 2.3,
+          "comparison": "no baseline",
+          "comparison_reason": "No baseline item was supplied for direct comparison, so evaluation is based on previous items and general standards."
+        }
+      },
+      "full": {
+        "puzzle": {
+          "type": "code",
+          "difficulty": "hard",
+          "puzzle_text": "I'm watching how you approach this lock. Find the unit name from the incident report, deduce the missing two-digit unit number from the generator and radio, and enter the override code on the cabinet keypad to secure cure part 1.",
+          "clue_locations": [
+            "Incident report",
+            "Generator fuse box",
+            "Field radio terminal"
+          ],
+          "clues": [
+            {
+              "object": "Incident report",
+              "text": "Incident report ARA-0618 relates to the Spore Unit. Manual override uses the unit's three-letter abbreviation followed by its unit number."
+            },
+            {
+              "object": "Generator fuse box",
+              "text": "Scratched inside the generator fuse box: 'Spore Unit - first digit 2'."
+            },
+            {
+              "object": "Field radio terminal",
+              "text": "The radio terminal crackles the same number over and over: 7, which is the last digit of the unit number."
+            }
+          ],
+          "answer": "SPO-27",
+          "answer_format": "XXX-00",
+          "solution_steps": [
+            "Read the incident report to find that the unit is named Spore Unit, giving the three-letter abbreviation SPO.",
+            "Check the generator fuse box to find the first digit of the unit number is 2.",
+            "Listen to the field radio terminal to find the last digit of the unit number is 7, making the unit number 27.",
+            "Combine the abbreviation and unit number in the required format to get the override code SPO-27 and type it on the cabinet keypad."
+          ]
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 5,
+          "on_theme": 5
+        },
+        "total": 20,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The puzzle is logical, fully supported by the visible object descriptions, fits the hard difficulty level with a clear three-step deduction, and stays strictly on theme for Stage 1 at the Amazonas Research Annex.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1,
+        "creativity": {
+          "scores": {
+            "novelty": 3,
+            "value": 4,
+            "surprise": 2
+          },
+          "reasons": {
+            "novelty": "It introduces a distinct three-letter abbreviation rule combined with distributed digits, avoiding direct repetition of previous numeric-only vaults.",
+            "value": "The puzzle is fair, logical, and integrates well with the room's narrative elements and items.",
+            "surprise": "The structure is largely predictable for an escape room keypad puzzle without unexpected twists.",
+            "overall": 3,
+            "comparison": "better",
+            "comparison_reason": "The AI-generated item improves upon the baseline by refining the clue distribution and making the derivation of the three-letter prefix and digits much clearer."
+          }
+        }
+      }
+    },
+    {
+      "run": 6,
+      "place": "Antarctica",
+      "difficulty": "Hard",
+      "variant": "ice-hard-2",
+      "room": "Whiteout",
+      "baseline": {
+        "puzzle": {
+          "type": "Logic and Information Synthesis",
+          "difficulty": "Medium",
+          "puzzle_text": "To open the cryo vault and retrieve the cold stabiliser, you must figure out the correct code. Review the expedition logbook's vault protocol, check the freezer circuit temperature on the emergency power panel, and find the number of the last logged ice core on the satellite terminal.",
+          "clue_locations": [
+            "Expedition logbook",
+            "Emergency power panel",
+            "Satellite terminal"
+          ],
+          "clues": [
+            {
+              "object": "Expedition logbook",
+              "text": "Vault protocol states: the code is the sample freezer's set temperature without the minus sign, followed by a dash, then the number of the last ice core logged."
+            },
+            {
+              "object": "Emergency power panel",
+              "text": "A label on the panel reads 'Freezer circuit, held at minus 72 degrees'."
+            },
+            {
+              "object": "Satellite terminal",
+              "text": "Displays the last message sent before the uplink failed: 'Core 53 logged and stored'."
+            }
+          ],
+          "answer": "72-53",
+          "answer_format": "00-00"
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 1,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "total": 15,
+        "evaluatorPass": false,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": false,
+        "reason": "The puzzle fails the solvability check because the exact answer '72-53' is explicitly given in the description of the Sample freezer ('Enter 72-53 to unlock it'), which bypasses the logic and information synthesis entirely.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1,
+        "creativity": {
+          "scores": {
+            "novelty": 1,
+            "value": 4,
+            "surprise": 1
+          },
+          "reasons": {
+            "novelty": "This puzzle heavily repeats the exact structure, clues, and mechanics of several previous ice core and cryo vault puzzles in the history.",
+            "value": "The clues are clear, logically sound, and directly help the player deduce the intended code in a fair manner.",
+            "surprise": "There is no unexpected twist or clever subversion because it follows the exact same pattern as multiple prior items."
+          },
+          "overall": 2,
+          "comparison": "no baseline",
+          "comparison_reason": "No baseline item was supplied for comparison, so evaluation was performed against the previous items in the generation history."
+        }
+      },
+      "full": {
+        "puzzle": {
+          "type": "code",
+          "difficulty": "hard",
+          "puzzle_text": "The cryo vault is sealed. Read the logbook protocol and check the facility instruments to deduce the two-part numeric code required by the vault keypad.",
+          "clue_locations": [
+            "Expedition logbook",
+            "Emergency power panel",
+            "Satellite terminal"
+          ],
+          "clues": [
+            {
+              "object": "Expedition logbook",
+              "text": "Signed by K. Ivanova. It states the vault protocol: the code is the sample freezer's set temperature without the minus sign, then a dash, then the number of the last ice core logged. The last entries are smeared with frost and cannot be read."
+            },
+            {
+              "object": "Emergency power panel",
+              "text": "A label on the panel reads \"Freezer circuit, held at minus 72 degrees\"."
+            },
+            {
+              "object": "Satellite terminal",
+              "text": "Displays the last message sent before the uplink failed: \"Core 53 logged and stored\"."
+            }
+          ],
+          "answer": "72-53",
+          "answer_format": "00-00",
+          "solution_steps": [
+            "Read the expedition logbook to learn that the vault code consists of the sample freezer's set temperature without the minus sign, followed by a dash, followed by the last logged ice core number.",
+            "Check the emergency power panel label to find the freezer's set temperature is minus 72 degrees, giving the first part as 72.",
+            "Check the satellite terminal message to find that the last ice core logged is number 53, giving the second part as 53.",
+            "Combine the two parts with a dash to form the final code: 72-53."
+          ]
+        },
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "total": 19,
+        "evaluatorPass": true,
+        "visualPass": true,
+        "cluePass": true,
+        "playable": true,
+        "reason": "The puzzle is logical, fully supported by the visible clues in the room objects, perfectly matches the Antarctic setting, and requires a satisfying two-step deduction.",
+        "clueCheck": "Every clue's text is written on an object the player can click.",
+        "visualCheck": "Every clue is on an object the player can see and click.",
+        "attempts": 1,
+        "creativity": {
+          "scores": {
+            "novelty": 1,
+            "value": 3,
+            "surprise": 1
+          },
+          "reasons": {
+            "novelty": "This puzzle recycles the exact same narrative elements, ice core numbers, and logbook text structure as several previous items.",
+            "value": "The logical synthesis of clues across different room objects remains functional, fair, and appropriate for gameplay.",
+            "surprise": "There are no unexpected twists or deviations from the heavily repeated puzzle templates found in earlier outputs."
+          },
+          "overall": 1.7,
+          "comparison": "similar",
+          "comparison_reason": "The evaluated item is nearly identical in structure, theme, and mechanics to the supplied baseline item."
+        }
+      }
+    }
+  ]
+}
