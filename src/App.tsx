@@ -47,6 +47,26 @@ function unlockStage(n: number) {
   }
 }
 
+const DONE_KEY = "completedStages";
+
+function getCompletedStages(): number[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(DONE_KEY) || "[]");
+    return Array.isArray(list) ? list.map(Number) : [];
+  } catch {
+    return [];
+  }
+}
+
+function markCompleted(n: number) {
+  try {
+    const list = getCompletedStages();
+    if (!list.includes(n)) localStorage.setItem(DONE_KEY, JSON.stringify([...list, n]));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 const hints = [
   "The terminal rejects words. Look for a short identifier hidden in the incident report.",
   "The contaminated samples came from the Bio-Containment wing. The number repeats twice in the log.",
@@ -170,6 +190,7 @@ function Landing({
   onModal: (modal: Modal) => void;
 }) {
   const unlocked = getUnlockedStage();
+    const completed = getCompletedStages();
   return (
     <main className="landing scene">
       <div className="scene-image" />
@@ -236,18 +257,19 @@ function Landing({
         <div className="stage-grid">
                     {stages.map((stage) => {
             const open = stage.stage <= unlocked;
+                        const done = completed.includes(stage.stage) || (stage.stage === 1 && unlocked >= 4);
             return (
               <button
-                className={`stage-card ${open ? "unlocked" : ""}`}
+                className={`stage-card ${open ? "unlocked" : ""} ${done ? "completed" : ""}`}
                 key={stage.location}
                 onClick={open ? () => onStart(stage.stage) : undefined}
                 disabled={!open}
               >
                 <div className="stage-top">
                   <span>{stage.number}</span>
-                  <span className="stage-state">
-                    {open ? <span className="pulse-dot" /> : <Icon name="lock" size={14} />}
-                    {open ? "UNLOCKED" : "LOCKED"}
+                    <span className="stage-state">
+                    {done ? <Icon name="check" size={14} /> : open ? <span className="pulse-dot" /> : <Icon name="lock" size={14} />}
+                    {done ? "COMPLETED" : open ? "UNLOCKED" : "LOCKED"}
                   </span>
                 </div>
                 <div className="stage-image">
@@ -979,8 +1001,10 @@ function ResultsScreen({
   onContinue?: () => void;
   nextHref: string;
 }) {
-  useEffect(() => {
-    if (result === "escaped" && stage === 1) unlockStage(4);
+   useEffect(() => {
+    if (result !== "escaped") return;
+    markCompleted(stage);
+    if (stage === 1) unlockStage(4);
   }, [result, stage]);
   const antarctica = stage === 4;
   const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");

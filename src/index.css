@@ -3058,3 +3058,8 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   .ending *, .ending *::before, .ending *::after { animation-duration: 0.01s !important; animation-delay: 0s !important; }
 }
+/* completed stage cards */
+.stage-card.completed { border-color: rgba(197, 213, 139, 0.55); }
+.stage-card.completed .stage-state { color: #c5d58b; }
+/* move the stage label row down, clear of the image */
+.stage-card .stage-top { transform: translateY(18px); }
