@@ -1972,6 +1972,7 @@ function endGame(won) {
     const gs = game.settings, parts = inventory.filter(n => n.startsWith('Cure part')).length;
     $('resultsBtn').href = `/?results=1&outcome=${won ? 'escaped' : 'failed'}&stage=${game.stage.stage}&seconds=${s}&hints=${hintsUsed}&wrong=${wrong}&parts=${parts}&solved=${game.solved}&total=${game.total}&difficulty=${encodeURIComponent(gs.difficulty)}&time=${encodeURIComponent(gs.timeLimit)}&chaos=${encodeURIComponent(gs.chaos)}&mood=${encodeURIComponent(gs.mood || 'Tense')}`;
     if (won) {
+      try { const d = JSON.parse(localStorage.getItem('completedStages') || '[]'); if (!d.includes(game.stage.stage)) { d.push(game.stage.stage); localStorage.setItem('completedStages', JSON.stringify(d)); } } catch (e) {}
           try { localStorage.setItem('cureParts', JSON.stringify(inventory.filter(n => n.startsWith('Cure part')))); } catch (e) { /* storage unavailable */ }
     // KAN-110: everything else in the bag comes along to Antarctica (the plane used up the fuel and coordinates)
     const items = inventory.filter(n => !n.startsWith('Cure part') && !['Jet fuel canister', 'Flight coordinates'].includes(n));
