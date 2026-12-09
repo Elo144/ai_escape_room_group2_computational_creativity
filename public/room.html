@@ -854,6 +854,29 @@ function renderTracker() {
 }
 /* ---------- Inventory (stages that define start / finds in LOOKS) ---------- */
 const INV_SLOTS = 10; let inventory = [], lostSlots = 0; const MAX_LOST_SLOTS = 3, slotLimit = () => INV_SLOTS - lostSlots;
+
+// KAN-134: Antarctica items that change the view (headlamp, snow goggles), and the radio hint
+function makeVeil(bg) { const d = document.createElement('div'); d.style.cssText = `position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .8s;background:${bg}`; document.body.appendChild(d); return d; }
+const veilDark = makeVeil('radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 10%, rgba(0,0,0,.94) 46%)');
+const veilFog = makeVeil('radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 14%, rgba(205,220,230,.92) 52%)');
+const veilCold = makeVeil('rgba(190,220,255,.38)');
+const veilFrost = makeVeil('radial-gradient(circle at 50% 50%, rgba(190,220,255,.06) 40%, rgba(190,220,255,.34) 100%)');
+let coldTimer = null, coldSize = 0;
+function coldEnd() { clearTimeout(coldTimer); snowUntil = 0; veilFrost.style.opacity = '0'; if (coldSize) { pMat.size = coldSize; coldSize = 0; } }
+let lampOn = false, gogglesOn = false, gogglesTimer = null, radioHinted = false;
+function itemFxSync() { // runs whenever the inventory changes, so dropping an item switches its effect off
+  if (lampOn && !inventory.includes('Headlamp')) lampOn = false;
+  if (gogglesOn && !inventory.includes('Snow goggles')) { gogglesOn = false; clearTimeout(gogglesTimer); }
+  veilDark.style.opacity = lampOn ? '1' : '0'; veilFog.style.opacity = gogglesOn ? '1' : '0';
+  if (playing && game && !radioHinted && inventory.includes('Spare battery') && inventory.includes('Frozen walkie-talkie')) { radioHinted = true; radioHint(); }
+}
+function itemFxReset() { lampOn = gogglesOn = radioHinted = false; clearTimeout(gogglesTimer); coldEnd(); veilCold.style.opacity = '0'; itemFxSync(); }
+async function radioHint() { // spare battery + frozen walkie-talkie = a free hint over the radio
+  sfxStatic(2); gm('You slot the spare battery into the frozen walkie-talkie. It crackles to life…');
+  let text = 'Pilot to station. Read every object in the lab, and check the logbook page.';
+  try { if (game) { const h = await api('hint', { id: game.id, level: 1 }); if (h && h.hint) text = h.hint; } } catch (e) { /* keep the fallback line */ }
+  setTimeout(() => { gm('Radio: ' + text); sfxVoice(text); }, 2000);
+}
 const CURE_PART = { 1: 'Cure part: Fungal enzyme', 4: 'Cure part: Cold stabiliser' };
 
 /* ---------- KAN-126: storyline for each room (briefing before the room + Story tab) ---------- */
@@ -1232,10 +1255,11 @@ const rootShown = o => { for (let q = o.parent; q; q = q.parent) if (q.userData.
 function syncPickups() { pickupList.forEach(p => { const want = p.visible && (p.userData.anyTheme || rootShown(p)), i = interactive.indexOf(p); if (want && i < 0) interactive.push(p); if (!want && i >= 0) interactive.splice(i, 1); }); }
 function hidePickup(g) { g.visible = false; const i = interactive.indexOf(g); if (i >= 0) interactive.splice(i, 1); if (hovered === g) { setGlow(g, false); hovered = null; $('tag').classList.add('hidden'); cv.classList.remove('pointing'); } }
 function pickUp(g) {
-  const name = g.userData.pickup;
-  if (!addItem(name)) return;
-  hidePickup(g); gm(`You pick up the ${name.toLowerCase()}. Click it in your inventory to look closer.`);
-  penaltyFor(name);
+  const name = g.userData.pickup, again = penalised.has(name), got = addItem(name);
+  if (got) { hidePickup(g); gm(`You pick up the ${name.toLowerCase()}. Click it in your inventory to look closer.`); }
+  // the effect happens when you click it, even if your bag is full (the headlamp and goggles only work while carried)
+  if (got || !['Headlamp', 'Snow goggles'].includes(name)) penaltyFor(name);
+  if (again && name === 'Chess piece' && playing && game && (EFFECTS_ALLOWED[game.settings?.difficulty] || EFFECTS_ALLOWED.Medium).includes('teleport')) teleportPlayer();
 }
 function dropItem(name) {
   if (name.startsWith('Cure part')) return;
@@ -1694,21 +1718,23 @@ function renderInventory() {
     ? `<button class="slot full ${inventory[i].startsWith('Cure part') ? 'cure' : ''}" data-i="${i}" title="${esc(inventory[i])} (click to look closer)"><img alt="" src="${thumbFor(inventory[i])}"><span>${esc(inventory[i].replace('Cure part: ', ''))}</span></button>`
         : i >= INV_SLOTS - lostSlots ? `<div class="slot" style="opacity:.45;border-color:#ff6b5a;color:#ff6b5a" title="Contaminated, unusable">✕</div>` : `<div class="slot" title="Empty"></div>`).join('');
   $('pip1').classList.toggle('on', inventory.includes(CURE_PART[1]));
-  $('pip2').classList.toggle('on', inventory.includes(CURE_PART[4]));
+    $('pip2').classList.toggle('on', inventory.includes(CURE_PART[4]));
+  itemFxSync();
 }
 // Items the player must have before leaving a room (Brazil: fuel and coordinates for the plane)
 const NEEDED = { 1: ['Jet fuel canister', 'Flight coordinates'] };
 let cabinetOpen = false, toastT = null;
 const missing = () => (game ? NEEDED[game.stage.stage] || [] : []).filter(n => !inventory.includes(n));
 // KAN-134: picking up something the mission does not need changes the room (stronger on harder difficulties)
-const USEFUL = new Set(['Half-full flare', 'Incident report', 'Jet fuel canister', 'Diesel canister', 'Flight coordinates', 'Maintenance key', 'Spare maintenance key', 'Logbook page']);
+const USEFUL = new Set(['Half-full flare', 'Incident report', 'Jet fuel canister', 'Diesel canister', 'Flight coordinates', 'Maintenance key', 'Spare maintenance key', 'Logbook page', 'Spare battery']);
 const EFFECT_ORDER = ['dark', 'alarm', 'storm', 'fire', 'slot', 'blur'];
-const EFFECT_BY_ITEM = { 'Dead batteries': 'dark', 'USB stick': 'dark', 'Screwdriver': 'dark', 'Walkie-talkie': 'radio', 'Compass': 'alarm', 'Bug spray': 'storm', 'Torch': 'storm', 'Tin of beans': 'storm', 'Matchbox': 'fire', 'Coffee mug': 'fire', 'Snake specimen jar': 'slot', 'Petri dish': 'slot', 'Sample vial': 'slot', 'Sticky note': 'blur', 'Penguin photo': 'shake', 'Frozen walkie-talkie': 'radio' };
+const EFFECT_BY_ITEM = { 'Dead batteries': 'dark', 'USB stick': 'dark', 'Screwdriver': 'dark', 'Walkie-talkie': 'radio', 'Compass': 'alarm', 'Bug spray': 'storm', 'Torch': 'storm', 'Tin of beans': 'storm', 'Matchbox': 'fire', 'Coffee mug': 'fire', 'Snake specimen jar': 'slot', 'Petri dish': 'slot', 'Sample vial': 'slot', 'Sticky note': 'blur', 'Penguin photo': 'shake', 'Frozen walkie-talkie': 'zombie', 'Ration bar': 'zombie', 'Headlamp': 'lamp', 'Snow goggles': 'goggles', 'Thermometer': 'cold', 'Wool hat': 'warm', 'Hand warmer': 'warm', 'Chess piece': 'teleport', 'Station map': 'map', 'Crossword book': 'blur' };
 const effectFor = name => EFFECT_BY_ITEM[name] || EFFECT_ORDER[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % EFFECT_ORDER.length];
-const EFFECTS_ALLOWED = { Easy: ['fire', 'slot', 'blur'], Medium: [...EFFECT_ORDER, 'shake', 'radio'], Hard: [...EFFECT_ORDER, 'shake', 'radio'] };
-const FX_SECONDS = { Medium: { dark: 8, alarm: 8, storm: 15, blur: 8, shake: 3 }, Hard: { dark: 12, alarm: 12, storm: 25, blur: 12, shake: 6 } };
-const FX_LABEL = { dark: 'Power cut', alarm: 'Alarm', storm: 'Storm', fire: 'Fire spreads', slot: 'Slot contaminated', blur: 'Clues blurred', shake: 'Tremor', radio: 'Radio static' };
-const FX_TEXT = { dark: 'The lights cut out and the power flickers!', alarm: 'An alarm goes off and the room turns red!', storm: 'The rain shutter slams open. The storm gets in and the fog thickens.', fire: 'A fire catches and spreads across the floor!', slot: 'Something leaks inside your bag. One slot is contaminated and unusable.', blur: 'The ink runs. Everything you read blurs for a while.', shake: 'The whole room shakes! Something heavy shifted under the floor.', radio: 'The radio crackles with static. Someone out there may have heard you.' };
+const ALL_FX = [...EFFECT_ORDER, 'shake', 'radio', 'lamp', 'goggles', 'cold', 'warm', 'zombie', 'teleport', 'map'];
+const EFFECTS_ALLOWED = { Easy: ['fire', 'slot', 'blur', 'map'], Medium: ALL_FX, Hard: ALL_FX };
+const FX_SECONDS = {Medium: { dark: 8, alarm: 8, storm: 15, blur: 8, shake: 3, goggles: 60, cold: 120,warm: 10, zombie: 10 }, Hard: { dark: 12, alarm: 12, storm: 25, blur: 12, shake: 6, goggles: 180, cold: 180, warm: 20, zombie: 20 } };
+const FX_LABEL = { dark: 'Power cut', alarm: 'Alarm', storm: 'Storm', fire: 'Fire spreads', slot: 'Slot contaminated', blur: 'Clues blurred', shake: 'Tremor', radio: 'Radio static', lamp: 'Headlamp on', goggles: 'Fog', cold: 'Freezing', warm: 'Warmth', zombie: 'Zombies', teleport: 'Teleported', map: 'Station map' };
+const FX_TEXT = { dark: 'The lights cut out and the power flickers!', alarm: 'An alarm goes off and the room turns red!', storm: 'The rain shutter slams open. The storm gets in and the fog thickens.', fire: 'A fire catches and spreads across the floor!', slot: 'Something leaks inside your bag. One slot is contaminated and unusable.', blur: 'The ink runs. Everything you read blurs for a while.', shake: 'The whole room shakes! Something heavy shifted under the floor.', radio: 'The radio crackles with static. Someone out there may have heard you.', lamp: 'You switch on the headlamp. The room goes dark, and only where you look is lit. Drop it to see normally again.', goggles: 'Fog rolls into the room. It is only clear where you look. Drop the goggles to clear it.', cold: 'The temperature plummets and a snow storm blows in!', warm: 'The warmth makes you drowsy and slow. You lose time.', zombie: 'Something is outside, pounding on the walls. The whole room shakes!', teleport: 'The floor lurches and you find yourself in another corner of the room.', map: 'You unfold the station map.' };
 const CLICK_ITEMS = new Set(['Sticky note']); // these trigger when opened, not when picked up
 const penalised = new Set();
 
@@ -1717,7 +1743,6 @@ const fx = { dark: 0, alarm: 0, storm: 0, blur: 0 }; let fxBase = null, fxTimer 
 function fxStart(kind, ms, stack) {
   if (!fxBase) fxBase = { exp: renderer.toneMappingExposure, sun: sun.intensity, alarm: alarm.intensity };
   const now = Date.now(); fx[kind] = stack ? Math.max(fx[kind], now) + ms : Math.max(fx[kind], now + ms);
-  if (kind === 'dark') sfxPowerCut(fx.dark - now); if (kind === 'alarm') sfxAlarmStart(fx.alarm - now);
   if (kind === 'dark') sfxPowerCut(fx.dark - now); if (kind === 'alarm') sfxAlarmStart(fx.alarm - now);
   fxUpdate(); if (!fxTimer) fxTimer = setInterval(fxUpdate, 120);
 }
@@ -1739,7 +1764,7 @@ mist.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:1;opaci
 document.body.appendChild(mist);
 
 // KAN-134: sound effects for the room effects (Web Audio and the browser voice, no files)
-let sfxCtx = null, sfxAlarm = null, shakeUntil = 0, shakeMs = 1;
+let sfxCtx = null, sfxAlarm = null, shakeUntil = 0, shakeMs = 1, snowUntil = 0;
 function sfxContext() {
   if (!audioOn()) return null;
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
@@ -1795,11 +1820,43 @@ function sfxShake(sec) { // low rumble and rattles
   s.buffer = b; s.connect(f); f.connect(g); g.connect(c.destination); s.start();
   for (let t = 0.2; t < sec - 0.3; t += 0.3 + Math.random() * 0.5) sfxPop(t, 0.12);
 }
-
+function sfxWind(sec) { // snow storm
+  const c = sfxContext(); if (!c) return;
+  const n = Math.floor(c.sampleRate * sec), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
+  f.type = 'bandpass'; f.Q.value = 0.6; f.frequency.setValueAtTime(300, t); f.frequency.linearRampToValueAtTime(1100, t + sec * 0.5); f.frequency.linearRampToValueAtTime(400, t + sec);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.2, t + sec * 0.4); g.gain.linearRampToValueAtTime(0.0001, t + sec);
+  s.buffer = b; s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
+}
+function sfxGroan(delay) {
+  const c = sfxContext(); if (!c) return;
+  const t = c.currentTime + delay, d = 1.1 + Math.random() * 0.8, o = c.createOscillator(), l = c.createOscillator(), lg = c.createGain(), f = c.createBiquadFilter(), g = c.createGain();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(110 + Math.random() * 30, t); o.frequency.linearRampToValueAtTime(60 + Math.random() * 20, t + d);
+  l.frequency.value = 6; lg.gain.value = 8; l.connect(lg); lg.connect(o.frequency);
+  f.type = 'lowpass'; f.frequency.setValueAtTime(700, t); f.frequency.linearRampToValueAtTime(250, t + d);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.28, t + 0.2); g.gain.linearRampToValueAtTime(0.0001, t + d);
+  o.connect(f); f.connect(g); g.connect(c.destination); o.start(t); l.start(t); o.stop(t + d + 0.05); l.stop(t + d + 0.05);
+}
+function sfxZombies(sec) { // banging on the door and groans
+  for (let t = 0.3; t < sec - 0.5; t += 0.5 + Math.random() * 0.9) { sfxTone('sine', 95, 38, 0.18, 0.5, t); sfxPop(t, 0.35); }
+  for (let t = 0.8; t < sec - 1; t += 1.6 + Math.random() * 2) sfxGroan(t);
+}
+function teleportPlayer() { // move the player to another part of the room
+  const all = [[-4.3, 1.3], [4.3, 1.3], [-4.3, -5.2], [4.3, -5.2], [-2.5, 1.3], [2.5, 1.3], [0, -5.2], [-4.3, -2.0], [4.3, -2.0]];
+  let spots = all.filter(([x, z]) => !blocked(x, z) && Math.hypot(x - CAM_POS.x, z - CAM_POS.z) > 3);
+  if (!spots.length) spots = all.filter(([x, z]) => !blocked(x, z) && Math.hypot(x - CAM_POS.x, z - CAM_POS.z) > 1.5);
+  if (!spots.length) { console.warn('teleport: no free spot', CAM_POS.x, CAM_POS.z); toast('Nowhere to move to'); return; }
+  const [x, z] = spots[Math.floor(Math.random() * spots.length)];
+  CAM_POS.x = x; CAM_POS.z = z; targetYaw = yaw = Math.atan2(x, 2 + z);
+  veilCold.style.opacity = '1'; setTimeout(() => { veilCold.style.opacity = '0'; }, 350); sfxTone('sine', 1400, 150, 0.45, 0.2);
+}
 function sfxVoice(text) { // automated announcement
   if (!audioOn() || !('speechSynthesis' in window)) return;
   sfxTone('square', 880, 880, 0.12, 0.08); sfxTone('square', 880, 880, 0.12, 0.08, 0.2);
-  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = 0.9; u.pitch = 0.7; u.volume = 0.9;
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = 0.95; u.pitch = 0.8; u.volume = 1;
+  const duck = v => { try { if (ambient) ambient.master.gain.setTargetAtTime(v, ambient.ctx.currentTime, 0.15); } catch (e) { /* no ambient */ } };
+  u.onstart = () => duck(0.1); u.onend = u.onerror = () => duck(0.4);
   speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), 450);
 }
 
@@ -1819,7 +1876,21 @@ function runEffect(kind, diff, name) {
   if (kind === 'fire') { for (let i = 0; i < (diff === 'Hard' ? 2 : 1); i++) spawnFire(); }
   else if (kind === 'slot') { lostSlots = Math.min(MAX_LOST_SLOTS, lostSlots + 1); renderInventory(); sfxVoice('Warning. Contamination detected. One storage slot has been sealed.'); }
     else if (kind === 'shake') { const ms = (FX_SECONDS[diff] || FX_SECONDS.Medium).shake * 1000; shakeMs = ms; shakeUntil = Date.now() + ms; sfxShake(ms / 1000); }
-    else if (kind === 'radio') sfxStatic(diff === 'Hard' ? 5 : 3);
+      else if (kind === 'radio') sfxStatic(diff === 'Hard' ? 5 : 3);
+  else if (kind === 'lamp') { lampOn = true; itemFxSync(); }
+  else if (kind === 'goggles') { gogglesOn = true; clearTimeout(gogglesTimer); gogglesTimer = setTimeout(() => { gogglesOn = false; itemFxSync(); }, (FX_SECONDS[diff] || FX_SECONDS.Medium).goggles * 1000); itemFxSync(); }
+  else if (kind === 'cold') {
+    const ms = (FX_SECONDS[diff] || FX_SECONDS.Medium).cold * 1000; snowUntil = Date.now() + ms; if (!coldSize) coldSize = pMat.size; pMat.size = 0.15; veilFrost.style.opacity = '1';
+    clearTimeout(coldTimer); coldTimer = setTimeout(coldEnd, ms); sfxWind(Math.min(ms / 1000, 10)); sfxVoice('It is now minus 33 degrees.');
+  }
+  else if (kind === 'warm') { if (secondsLeft !== Infinity) secondsLeft = Math.max(1, secondsLeft - (FX_SECONDS[diff] || FX_SECONDS.Medium).warm); sfxVoice('As it is warmer in here, it should be easier to unlock the cure.'); }
+  else if (kind === 'zombie') {
+    const ms = (FX_SECONDS[diff] || FX_SECONDS.Medium).zombie * 1000; shakeMs = ms; shakeUntil = Date.now() + ms;
+    if (/walkie/i.test(name || '')) { sfxStatic(2); setTimeout(() => sfxVoice('Radio message. Zombies are outside the station.'), 1800); }
+    sfxZombies(ms / 1000);
+  }
+  else if (kind === 'teleport') teleportPlayer();
+  else if (kind === 'map') sfxVoice('You need to find and unlock the cure to save humanity.');
   else fxStart(kind, (FX_SECONDS[diff] || FX_SECONDS.Medium)[kind] * 1000, diff === 'Hard');
 }
 function penaltyFor(name, opened) {
@@ -1971,7 +2042,7 @@ function stopAmbient() {
 }
 
 function startGame(data, settings) {
-  game = data; playing = true; startTime = Date.now(); cabinetOpen = false; resetWalk(); resetCockpit(); penalised.clear(); lostSlots = 0; fxReset(); clearFires();
+  game = data; playing = true; startTime = Date.now(); cabinetOpen = false; resetWalk(); resetCockpit(); penalised.clear(); lostSlots = 0; fxReset(); clearFires(); itemFxReset();
   game.solved = 0; game.total = data.puzzleCount || 1; // KAN-132: several puzzles per room
     const look = LOOKS[data.stage.stage];
     let cureParts = [];
@@ -2108,7 +2179,7 @@ function chaosEvent() {
   setTimeout(() => $('chaos').classList.add('hidden'), 8000);
 }
 function endGame(won, reason) {
-    stopAmbient(); fxReset(); if (cockpitOn) leaveCockpit();
+      stopAmbient(); fxReset(); itemFxReset(); if (cockpitOn) leaveCockpit();
   if (!playing) return; playing = false; clearInterval(timerId);
   $('puzzleOverlay').classList.add('hidden');
   $('endCard').className = 'card ' + (won ? 'won' : 'lost');
@@ -2180,7 +2251,7 @@ function animate() {
   const shk = shakeUntil > Date.now() ? (shakeUntil - Date.now()) / shakeMs : 0, shx = (Math.random() - 0.5) * 0.07 * shk, shy = (Math.random() - 0.5) * 0.07 * shk;
   camera.position.set(CAM_POS.x + sway + shx, CAM_POS.y + sway * 0.5 + bob + shy, CAM_POS.z);
   camera.rotation.set(pitch, yaw, 0, 'YXZ');
-  const p = pGeo.attributes.position, dir = particleMode === 'embers' ? 1 : -1, speed = particleMode === 'rain' ? 8 : 1;
+  const p = pGeo.attributes.position, dir = particleMode === 'embers' ? 1 : -1, speed = particleMode === 'rain' ? 8 : snowUntil > Date.now() ? 9 : 1;
   for (let i = 0; i < COUNT; i++) {
     p.array[i * 3 + 1] += dir * pVel[i] * speed * dt; p.array[i * 3] += Math.sin(t + i) * 0.003;
     if (p.array[i * 3 + 1] > 6) p.array[i * 3 + 1] = 0; if (p.array[i * 3 + 1] < 0) p.array[i * 3 + 1] = 6;
