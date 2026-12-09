@@ -1,0 +1,593 @@
+{
+  "settings": {
+    "difficulty": "Medium",
+    "chaos": "High",
+    "timeLimit": "Unlimited",
+    "mood": "Eerie"
+  },
+  "stage": {
+    "stage": 4,
+    "place": "Antarctica",
+    "title": "Whiteout",
+    "location": "Vostok Deep Lab"
+  },
+  "variant": "ice-medium-3",
+  "steps": [
+    {
+      "step": "room",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are the level designer. Design a fair, atmospheric room using the supplied stage facts and player memory.\n\nWORLD\nA virus outbreak spread to every continent and nobody knows where it started.\nSociety collapsed and the world fell. Before the network went dark, the only\ncure research was split between two remote labs: the Amazonas Research Annex\nin Brazil (cure part 1, a fungal enzyme) and the Vostok Deep Lab in Antarctica\n(cure part 2 and the cure machine that combines them).\nThe outbreak's origin is revealed only after every campaign stage has been\ncompleted. Never say or suggest that the virus came from these labs.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (eerie): Keep the tone eerie and quiet. Use unsettling details, strange silences and things that feel slightly wrong. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (medium): Use two-step puzzles. The player must connect two clues, but the link should be clear once noticed.\nChaos (high): Make events frantic and dramatic, such as zombies breaking a window or pounding at a barrier. The player must never be attacked directly, trapped without a way out, or left with an impossible puzzle. The room must always stay escapable.\nTime: unlimited, tension comes from the story.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Design one escape-room location for the campaign.\n\nSTAGE DATA:\n{\n  \"stage\": 4,\n  \"place\": \"Antarctica\",\n  \"title\": \"Whiteout\",\n  \"location\": \"Vostok Deep Lab\"\n}\n\nRoom number: 1 of 1.\n\nFACTS — use these as the only source of story-specific evidence:\n[\n  \"Setting: the Vostok Deep Lab, a research station half buried under the Antarctic ice. The walls are insulated metal panels covered in frost, icicles hang from the ceiling and a blizzard howls past the window. The station runs on emergency power. The only way out is a heavy airlock door.\",\n  \"The cold stabiliser (cure part 2) is sealed in the cryo vault. The cure synthesiser against the wall combines both cure parts into the cure. Its maintenance panel opens with a maintenance key.\",\n  \"The survivor carries the fungal enzyme (cure part 1) from Brazil.\",\n  \"The expedition logbook, signed K. Ivanova, states the vault protocol: the code is the sample freezer's set temperature without the minus sign, then a dash, then the number of the last ice core logged.\",\n  \"Use exactly these five object names, in this order, and no others: 1) Expedition logbook, 2) Emergency power panel, 3) Satellite terminal, 4) Sample freezer, 5) Airlock door. In the puzzle's clue locations, refer to objects by exactly these names, or to the vault keypad.\",\n  \"The logbook says the last ice core logged was Core 36. The page with the freezer settings has been torn out.\",\n  \"A frosted sticker on the sample freezer lid reads \\\"Set point: minus 85 degrees\\\".\",\n  \"The cryo vault has a keypad that takes the code in the format 00-00. Opening it releases the cold stabiliser.\"\n]\n\nPLAYER MEMORY — respect previous choices and avoid contradicting them:\nnone\n\nCreate 3–5 interactable objects. Exactly one object must lead directly to or contain the puzzle interaction. Make every object useful, informative or atmospheric; do not add arbitrary clutter.\n\nThe chaos event must match the selected chaos level and must not make the room impossible to escape.\n\nProvide both escaped and failed endings. Keep all player-facing text spoiler-free.\n\nJSON FORMAT (return exactly this structure):\n{\n  \"title\": \"string\",\n  \"story_intro\": \"string\",\n  \"room_description\": \"string\",\n  \"objective\": \"string\",\n  \"objects\": [\n    {\n      \"name\": \"string\",\n      \"description\": \"string\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"string\",\n    \"description\": \"string\"\n  },\n  \"endings\": {\n    \"escaped\": \"string\",\n    \"failed\": \"string\"\n  }\n}"
+      },
+      "output": {
+        "title": "Whiteout",
+        "story_intro": "I'm watching how you approach this lock. The air in the Vostok Deep Lab is freezing, and outside, the Antarctic blizzard howls against the insulated metal panels. You carry the fungal enzyme from Brazil. Now you must find cure part two and use the cure machine to finish your work.",
+        "room_description": "The station runs on emergency power. Frost covers the walls, and icicles hang from the ceiling. A heavy airlock door blocks your exit, while the cryo vault and the cure synthesiser wait against the far wall.",
+        "objective": "Find the cold stabiliser, combine both cure parts in the synthesiser, and open the airlock door.",
+        "objects": [
+          {
+            "name": "Expedition logbook",
+            "description": "Signed by K. Ivanova. It states the vault protocol: the code is the sample freezer's set temperature without the minus sign, then a dash, then the number of the last ice core logged. The page with the freezer settings is torn out."
+          },
+          {
+            "name": "Emergency power panel",
+            "description": "A flickering box keeping the station's lights and life support running through the bitter cold."
+          },
+          {
+            "name": "Satellite terminal",
+            "description": "Dead screens and silent wires. The global network went dark long ago."
+          },
+          {
+            "name": "Sample freezer",
+            "description": "A heavy unit holding biological samples. A frosted sticker on the lid reads 'Set point: minus 85 degrees'."
+          },
+          {
+            "name": "Airlock door",
+            "description": "A heavy sealed metal door. It is your only way out into the whiteout."
+          }
+        ],
+        "chaos_event": {
+          "trigger": "Ice core archive wall",
+          "description": "The weight of the blizzard outside causes the frozen wall to groan loudly, and ice cracks sharply across the window as something heavy slams against the exterior panels."
+        },
+        "endings": {
+          "escaped": "You punch the correct code into the cryo vault keypad, retrieve the cold stabiliser, and combine it with the fungal enzyme in the cure synthesiser. The cure is complete. You cycle the heavy airlock door and step out into the storm.",
+          "failed": "The cold seeps through your layers, slowing your movements until your hands grow too numb to operate the keypad. The blizzard buries the station."
+        }
+      }
+    },
+    {
+      "step": "puzzle 1/2 attempt 1",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are the puzzle designer. Create one unambiguous, self-contained puzzle that follows the requested type and answer constraints.\n\nWORLD\nA virus outbreak spread to every continent and nobody knows where it started.\nSociety collapsed and the world fell. Before the network went dark, the only\ncure research was split between two remote labs: the Amazonas Research Annex\nin Brazil (cure part 1, a fungal enzyme) and the Vostok Deep Lab in Antarctica\n(cure part 2 and the cure machine that combines them).\nThe outbreak's origin is revealed only after every campaign stage has been\ncompleted. Never say or suggest that the virus came from these labs.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (eerie): Keep the tone eerie and quiet. Use unsettling details, strange silences and things that feel slightly wrong. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (medium): Use two-step puzzles. The player must connect two clues, but the link should be clear once noticed.\nChaos (high): Make events frantic and dramatic, such as zombies breaking a window or pounding at a barrier. The player must never be attacked directly, trapped without a way out, or left with an impossible puzzle. The room must always stay escapable.\nTime: unlimited, tension comes from the story.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Design one fair escape-room puzzle contained entirely within the supplied room.\n\nPuzzle type: code. Allowed types: code, cipher, riddle, logic, sequence, observation.\n\nMANDATORY ANSWER: Build the puzzle around this exact answer: \"85-36\". Do not change, reformat, replace or derive a different answer.\n\nThe answer must be no more than 12 characters and contain only letters, numbers and hyphens. It must contain no spaces. There must be exactly one correct answer.\n\nAll clues required to solve the puzzle must be present in the room or supplied facts. Do not rely on outside knowledge or hidden information.\n\nThe puzzle_text and clue_locations are player-facing and must not reveal the answer. Put the answer only in the answer field.\n\nVISIBLE OBJECTS: the player can only click these objects: \"Expedition logbook\", \"Emergency power panel\", \"Satellite terminal\", \"Sample freezer\", \"Airlock door\" (plus the sealed cure cabinet keypad, where the answer is typed). Every clue_location must be one of these exact names.\n\nCLUES: for every clue_location, add an entry to clues with the exact object name and the text the player reads when they click that object. This text is added to the object's description in the game, so it must contain the actual information needed (the numbers, words or symbols), not just say that a clue is there.\n\nUsing only puzzle_text and the clue texts, a player must be able to work out the answer without asking for hints. No clue text may contain the complete answer.\n\nROOM DATA:\n{\n  \"title\": \"Whiteout\",\n  \"story_intro\": \"I'm watching how you approach this lock. The air in the Vostok Deep Lab is freezing, and outside, the Antarctic blizzard howls against the insulated metal panels. You carry the fungal enzyme from Brazil. Now you must find cure part two and use the cure machine to finish your work.\",\n  \"room_description\": \"The station runs on emergency power. Frost covers the walls, and icicles hang from the ceiling. A heavy airlock door blocks your exit, while the cryo vault and the cure synthesiser wait against the far wall.\",\n  \"objective\": \"Find the cold stabiliser, combine both cure parts in the synthesiser, and open the airlock door.\",\n  \"objects\": [\n    {\n      \"name\": \"Expedition logbook\",\n      \"description\": \"Signed by K. Ivanova. It states the vault protocol: the code is the sample freezer's set temperature without the minus sign, then a dash, then the number of the last ice core logged. The page with the freezer settings is torn out.\"\n    },\n    {\n      \"name\": \"Emergency power panel\",\n      \"description\": \"A flickering box keeping the station's lights and life support running through the bitter cold.\"\n    },\n    {\n      \"name\": \"Satellite terminal\",\n      \"description\": \"Dead screens and silent wires. The global network went dark long ago.\"\n    },\n    {\n      \"name\": \"Sample freezer\",\n      \"description\": \"A heavy unit holding biological samples. A frosted sticker on the lid reads 'Set point: minus 85 degrees'.\"\n    },\n    {\n      \"name\": \"Airlock door\",\n      \"description\": \"A heavy sealed metal door. It is your only way out into the whiteout.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Ice core archive wall\",\n    \"description\": \"The weight of the blizzard outside causes the frozen wall to groan loudly, and ice cracks sharply across the window as something heavy slams against the exterior panels.\"\n  },\n  \"endings\": {\n    \"escaped\": \"You punch the correct code into the cryo vault keypad, retrieve the cold stabiliser, and combine it with the fungal enzyme in the cure synthesiser. The cure is complete. You cycle the heavy airlock door and step out into the storm.\",\n    \"failed\": \"The cold seeps through your layers, slowing your movements until your hands grow too numb to operate the keypad. The blizzard buries the station.\"\n  }\n}\n\nFACTS:\n[\n  \"Setting: the Vostok Deep Lab, a research station half buried under the Antarctic ice. The walls are insulated metal panels covered in frost, icicles hang from the ceiling and a blizzard howls past the window. The station runs on emergency power. The only way out is a heavy airlock door.\",\n  \"The cold stabiliser (cure part 2) is sealed in the cryo vault. The cure synthesiser against the wall combines both cure parts into the cure. Its maintenance panel opens with a maintenance key.\",\n  \"The survivor carries the fungal enzyme (cure part 1) from Brazil.\",\n  \"The expedition logbook, signed K. Ivanova, states the vault protocol: the code is the sample freezer's set temperature without the minus sign, then a dash, then the number of the last ice core logged.\",\n  \"Use exactly these five object names, in this order, and no others: 1) Expedition logbook, 2) Emergency power panel, 3) Satellite terminal, 4) Sample freezer, 5) Airlock door. In the puzzle's clue locations, refer to objects by exactly these names, or to the vault keypad.\",\n  \"The logbook says the last ice core logged was Core 36. The page with the freezer settings has been torn out.\",\n  \"A frosted sticker on the sample freezer lid reads \\\"Set point: minus 85 degrees\\\".\",\n  \"The cryo vault has a keypad that takes the code in the format 00-00. Opening it releases the cold stabiliser.\"\n]\n\nJSON FORMAT (return exactly this structure):\n{\n  \"type\": \"string\",\n  \"difficulty\": \"string\",\n  \"puzzle_text\": \"string\",\n  \"clue_locations\": [\n    \"string\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"exact object name\",\n      \"text\": \"string\"\n    }\n  ],\n  \"answer\": \"string\",\n  \"answer_format\": \"string\",\n  \"solution_steps\": [\n    \"string\"\n  ]\n}"
+      },
+      "output": {
+        "type": "code",
+        "difficulty": "medium",
+        "puzzle_text": "I'm watching how you approach this lock. The cryo vault requires a security code to release the cold stabiliser. Check the expedition logbook for the vault protocol, then find the missing details scattered around the lab.",
+        "clue_locations": [
+          "Expedition logbook",
+          "Sample freezer"
+        ],
+        "clues": [
+          {
+            "object": "Expedition logbook",
+            "text": "Signed by K. Ivanova. It states the vault protocol: the code is the sample freezer's set temperature without the minus sign, then a dash, then the number of the last ice core logged, which was Core 36. The page with the freezer settings is torn out."
+          },
+          {
+            "object": "Sample freezer",
+            "text": "A heavy unit holding biological samples. A frosted sticker on the lid reads 'Set point: minus 85 degrees'."
+          }
+        ],
+        "answer": "85-36",
+        "answer_format": "00-00",
+        "solution_steps": [
+          "Read the expedition logbook to learn that the vault code consists of the freezer set temperature (without the minus sign) followed by a dash and the last ice core number (Core 36).",
+          "Check the sample freezer to find the temperature set point of minus 85 degrees.",
+          "Combine the temperature number 85 and the core number 36 with a dash to form the code 85-36, then enter it into the cryo vault keypad."
+        ]
+      }
+    },
+    {
+      "step": "evaluator puzzle 1/2 attempt 1",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are a strict puzzle tester. Be sceptical. Fairness and solvability matter more than creativity.\n\nWORLD\nA virus outbreak spread to every continent and nobody knows where it started.\nSociety collapsed and the world fell. Before the network went dark, the only\ncure research was split between two remote labs: the Amazonas Research Annex\nin Brazil (cure part 1, a fungal enzyme) and the Vostok Deep Lab in Antarctica\n(cure part 2 and the cure machine that combines them).\nThe outbreak's origin is revealed only after every campaign stage has been\ncompleted. Never say or suggest that the virus came from these labs.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (eerie): Keep the tone eerie and quiet. Use unsettling details, strange silences and things that feel slightly wrong. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (medium): Use two-step puzzles. The player must connect two clues, but the link should be clear once noticed.\nChaos (high): Make events frantic and dramatic, such as zombies breaking a window or pounding at a barrier. The player must never be attacked directly, trapped without a way out, or left with an impossible puzzle. The room must always stay escapable.\nTime: unlimited, tension comes from the story.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Strictly test the puzzle against the room. Fail anything that is not clearly fair, solvable and supported by visible clues.\n\nThe player only sees the puzzle_text and each object's description in ROOM DATA (the puzzle's clue texts have already been added to those descriptions). If the answer cannot be worked out from those alone, without hints, score solvable 2 or lower.\n\nSome rooms have several locks. Clue text starting with \"Lock N:\" for a different lock number belongs to that other lock: it is not a contradiction and must not lower the scores. Judge this puzzle only on its own clues and any unlabelled text.\n\nScore each category from 1 to 5: logical, solvable, difficulty and on_theme.\n\nPASS MARK: 4. Set pass to true only when every score is 4 or higher. Otherwise set pass to false.\n\nIn reason, explain the key judgement briefly. If it fails, give a concrete repair in fix. If it passes, fix should be an empty string.\n\nPUZZLE DATA:\n{\n  \"type\": \"code\",\n  \"difficulty\": \"medium\",\n  \"puzzle_text\": \"I'm watching how you approach this lock. The cryo vault requires a security code to release the cold stabiliser. Check the expedition logbook for the vault protocol, then find the missing details scattered around the lab.\",\n  \"clue_locations\": [\n    \"Expedition logbook\",\n    \"Sample freezer\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"Expedition logbook\",\n      \"text\": \"Signed by K. Ivanova. It states the vault protocol: the code is the sample freezer's set temperature without the minus sign, then a dash, then the number of the last ice core logged, which was Core 36. The page with the freezer settings is torn out.\"\n    },\n    {\n      \"object\": \"Sample freezer\",\n      \"text\": \"A heavy unit holding biological samples. A frosted sticker on the lid reads 'Set point: minus 85 degrees'.\"\n    }\n  ],\n  \"answer\": \"85-36\",\n  \"answer_format\": \"00-00\",\n  \"solution_steps\": [\n    \"Read the expedition logbook to learn that the vault code consists of the freezer set temperature (without the minus sign) followed by a dash and the last ice core number (Core 36).\",\n    \"Check the sample freezer to find the temperature set point of minus 85 degrees.\",\n    \"Combine the temperature number 85 and the core number 36 with a dash to form the code 85-36, then enter it into the cryo vault keypad.\"\n  ]\n}\n\nROOM DATA:\n{\n  \"title\": \"Whiteout\",\n  \"story_intro\": \"I'm watching how you approach this lock. The air in the Vostok Deep Lab is freezing, and outside, the Antarctic blizzard howls against the insulated metal panels. You carry the fungal enzyme from Brazil. Now you must find cure part two and use the cure machine to finish your work.\",\n  \"room_description\": \"The station runs on emergency power. Frost covers the walls, and icicles hang from the ceiling. A heavy airlock door blocks your exit, while the cryo vault and the cure synthesiser wait against the far wall.\",\n  \"objective\": \"Find the cold stabiliser, combine both cure parts in the synthesiser, and open the airlock door.\",\n  \"objects\": [\n    {\n      \"name\": \"Expedition logbook\",\n      \"description\": \"Signed by K. Ivanova. It states the vault protocol: the code is the sample freezer's set temperature without the minus sign, then a dash, then the number of the last ice core logged. The page with the freezer settings is torn out.\"\n    },\n    {\n      \"name\": \"Emergency power panel\",\n      \"description\": \"A flickering box keeping the station's lights and life support running through the bitter cold.\"\n    },\n    {\n      \"name\": \"Satellite terminal\",\n      \"description\": \"Dead screens and silent wires. The global network went dark long ago.\"\n    },\n    {\n      \"name\": \"Sample freezer\",\n      \"description\": \"A heavy unit holding biological samples. A frosted sticker on the lid reads 'Set point: minus 85 degrees'.\"\n    },\n    {\n      \"name\": \"Airlock door\",\n      \"description\": \"A heavy sealed metal door. It is your only way out into the whiteout.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Ice core archive wall\",\n    \"description\": \"The weight of the blizzard outside causes the frozen wall to groan loudly, and ice cracks sharply across the window as something heavy slams against the exterior panels.\"\n  },\n  \"endings\": {\n    \"escaped\": \"You punch the correct code into the cryo vault keypad, retrieve the cold stabiliser, and combine it with the fungal enzyme in the cure synthesiser. The cure is complete. You cycle the heavy airlock door and step out into the storm.\",\n    \"failed\": \"The cold seeps through your layers, slowing your movements until your hands grow too numb to operate the keypad. The blizzard buries the station.\"\n  }\n}\n\nJSON FORMAT (return exactly this structure):\n{\n  \"scores\": {\n    \"logical\": \"number (1-5)\",\n    \"solvable\": \"number (1-5)\",\n    \"difficulty\": \"number (1-5)\",\n    \"on_theme\": \"number (1-5)\"\n  },\n  \"pass\": \"boolean\",\n  \"reason\": \"string\",\n  \"fix\": \"string\"\n}"
+      },
+      "output": {
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "pass": true,
+        "reason": "The puzzle is logical, clearly solvable using the expedition logbook and sample freezer descriptions, matches the Antarctic research station theme well, and features an appropriate medium difficulty two-step code requirement.",
+        "fix": "",
+        "visual": {
+          "pass": true,
+          "checked": 2,
+          "visible_objects": [
+            "Expedition logbook",
+            "Emergency power panel",
+            "Satellite terminal",
+            "Sample freezer",
+            "Airlock door"
+          ],
+          "results": [
+            {
+              "clue": "Expedition logbook",
+              "object": "Expedition logbook",
+              "status": "visible"
+            },
+            {
+              "clue": "Sample freezer",
+              "object": "Sample freezer",
+              "status": "visible"
+            }
+          ],
+          "reason": "Every clue is on an object the player can see and click.",
+          "fix": ""
+        },
+        "clueText": {
+          "pass": true,
+          "placed": 2,
+          "reason": "Every clue's text is written on an object the player can click.",
+          "fix": ""
+        }
+      }
+    },
+    {
+      "step": "visual check puzzle 1/2 attempt 1",
+      "output": {
+        "pass": true,
+        "checked": 2,
+        "visible_objects": [
+          "Expedition logbook",
+          "Emergency power panel",
+          "Satellite terminal",
+          "Sample freezer",
+          "Airlock door"
+        ],
+        "results": [
+          {
+            "clue": "Expedition logbook",
+            "object": "Expedition logbook",
+            "status": "visible"
+          },
+          {
+            "clue": "Sample freezer",
+            "object": "Sample freezer",
+            "status": "visible"
+          }
+        ],
+        "reason": "Every clue is on an object the player can see and click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "clue text check puzzle 1/2 attempt 1",
+      "output": {
+        "pass": true,
+        "placed": 2,
+        "reason": "Every clue's text is written on an object the player can click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "puzzle 2/2 attempt 1",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are the puzzle designer. Create one unambiguous, self-contained puzzle that follows the requested type and answer constraints.\n\nWORLD\nA virus outbreak spread to every continent and nobody knows where it started.\nSociety collapsed and the world fell. Before the network went dark, the only\ncure research was split between two remote labs: the Amazonas Research Annex\nin Brazil (cure part 1, a fungal enzyme) and the Vostok Deep Lab in Antarctica\n(cure part 2 and the cure machine that combines them).\nThe outbreak's origin is revealed only after every campaign stage has been\ncompleted. Never say or suggest that the virus came from these labs.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (eerie): Keep the tone eerie and quiet. Use unsettling details, strange silences and things that feel slightly wrong. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (medium): Use two-step puzzles. The player must connect two clues, but the link should be clear once noticed.\nChaos (high): Make events frantic and dramatic, such as zombies breaking a window or pounding at a barrier. The player must never be attacked directly, trapped without a way out, or left with an impossible puzzle. The room must always stay escapable.\nTime: unlimited, tension comes from the story.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Design one fair escape-room puzzle contained entirely within the supplied room.\n\nPuzzle type: sequence. Allowed types: code, cipher, riddle, logic, sequence, observation.\n\nNo answer was supplied. Choose one answer that is explicitly supported by the supplied room and facts. Do not invent unsupported identifiers or facts.\n\nThe answer must be no more than 12 characters and contain only letters, numbers and hyphens. It must contain no spaces. There must be exactly one correct answer.\n\nAll clues required to solve the puzzle must be present in the room or supplied facts. Do not rely on outside knowledge or hidden information.\n\nThe puzzle_text and clue_locations are player-facing and must not reveal the answer. Put the answer only in the answer field.\n\nVISIBLE OBJECTS: the player can only click these objects: \"Expedition logbook\", \"Emergency power panel\", \"Satellite terminal\", \"Sample freezer\", \"Airlock door\" (plus the sealed cure cabinet keypad, where the answer is typed). Every clue_location must be one of these exact names.\n\nCLUES: for every clue_location, add an entry to clues with the exact object name and the text the player reads when they click that object. This text is added to the object's description in the game, so it must contain the actual information needed (the numbers, words or symbols), not just say that a clue is there.\n\nUsing only puzzle_text and the clue texts, a player must be able to work out the answer without asking for hints. No clue text may contain the complete answer.\n\nROOM DATA:\n{\n  \"title\": \"Whiteout\",\n  \"story_intro\": \"I'm watching how you approach this lock. The air in the Vostok Deep Lab is freezing, and outside, the Antarctic blizzard howls against the insulated metal panels. You carry the fungal enzyme from Brazil. Now you must find cure part two and use the cure machine to finish your work.\",\n  \"room_description\": \"The station runs on emergency power. Frost covers the walls, and icicles hang from the ceiling. A heavy airlock door blocks your exit, while the cryo vault and the cure synthesiser wait against the far wall.\",\n  \"objective\": \"Find the cold stabiliser, combine both cure parts in the synthesiser, and open the airlock door.\",\n  \"objects\": [\n    {\n      \"name\": \"Expedition logbook\",\n      \"description\": \"Signed by K. Ivanova. It states the vault protocol: the code is the sample freezer's set temperature without the minus sign, then a dash, then the number of the last ice core logged. The page with the freezer settings is torn out.\"\n    },\n    {\n      \"name\": \"Emergency power panel\",\n      \"description\": \"A flickering box keeping the station's lights and life support running through the bitter cold.\"\n    },\n    {\n      \"name\": \"Satellite terminal\",\n      \"description\": \"Dead screens and silent wires. The global network went dark long ago.\"\n    },\n    {\n      \"name\": \"Sample freezer\",\n      \"description\": \"A heavy unit holding biological samples. A frosted sticker on the lid reads 'Set point: minus 85 degrees'.\"\n    },\n    {\n      \"name\": \"Airlock door\",\n      \"description\": \"A heavy sealed metal door. It is your only way out into the whiteout.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Ice core archive wall\",\n    \"description\": \"The weight of the blizzard outside causes the frozen wall to groan loudly, and ice cracks sharply across the window as something heavy slams against the exterior panels.\"\n  },\n  \"endings\": {\n    \"escaped\": \"You punch the correct code into the cryo vault keypad, retrieve the cold stabiliser, and combine it with the fungal enzyme in the cure synthesiser. The cure is complete. You cycle the heavy airlock door and step out into the storm.\",\n    \"failed\": \"The cold seeps through your layers, slowing your movements until your hands grow too numb to operate the keypad. The blizzard buries the station.\"\n  }\n}\n\nFACTS:\n[\n  \"Setting: the Vostok Deep Lab, a research station half buried under the Antarctic ice. The walls are insulated metal panels covered in frost, icicles hang from the ceiling and a blizzard howls past the window. The station runs on emergency power. The only way out is a heavy airlock door.\",\n  \"The cold stabiliser (cure part 2) is sealed in the cryo vault. The cure synthesiser against the wall combines both cure parts into the cure. Its maintenance panel opens with a maintenance key.\",\n  \"The survivor carries the fungal enzyme (cure part 1) from Brazil.\",\n  \"The expedition logbook, signed K. Ivanova, states the vault protocol: the code is the sample freezer's set temperature without the minus sign, then a dash, then the number of the last ice core logged.\",\n  \"Use exactly these five object names, in this order, and no others: 1) Expedition logbook, 2) Emergency power panel, 3) Satellite terminal, 4) Sample freezer, 5) Airlock door. In the puzzle's clue locations, refer to objects by exactly these names, or to the vault keypad.\",\n  \"This room has 2 locks on the sealed cure cabinet, opened in order. This puzzle is lock 2 of 2: a separate mechanism with its own answer, not the override keypad code. Earlier locks: Puzzle 1: code, answer \\\"85-36\\\", clues on Expedition logbook, Sample freezer.\",\n  \"Never use these answers: \\\"85-36\\\". Do not reuse the unit names, codes or numbers from earlier locks; invent new, self-contained clue information for this lock only.\",\n  \"Your clue texts will be shown to the player starting with \\\"Lock 2:\\\", and clues starting with another lock number belong to other locks.\",\n  \"Use a different kind of reasoning from the earlier locks (not another \\\"unit/sector name + two digits\\\" code), and put your clues mainly on objects the earlier locks did not use: Emergency power panel, Satellite terminal, Airlock door.\"\n]\n\nJSON FORMAT (return exactly this structure):\n{\n  \"type\": \"string\",\n  \"difficulty\": \"string\",\n  \"puzzle_text\": \"string\",\n  \"clue_locations\": [\n    \"string\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"exact object name\",\n      \"text\": \"string\"\n    }\n  ],\n  \"answer\": \"string\",\n  \"answer_format\": \"string\",\n  \"solution_steps\": [\n    \"string\"\n  ]\n}"
+      },
+      "output": {
+        "type": "sequence",
+        "difficulty": "medium",
+        "puzzle_text": "The cure cabinet requires a sequence of power values from the station logs. Follow the correct order of facility systems to determine the final access sequence.",
+        "clue_locations": [
+          "Emergency power panel",
+          "Satellite terminal",
+          "Airlock door"
+        ],
+        "clues": [
+          {
+            "object": "Emergency power panel",
+            "text": "Lock 2: The primary turbine output reads 40 units."
+          },
+          {
+            "object": "Satellite terminal",
+            "text": "Lock 2: The relay backup array draws 20 units."
+          },
+          {
+            "object": "Airlock door",
+            "text": "Lock 2: The thermal seal cycle requires 10 units."
+          }
+        ],
+        "answer": "40-20-10",
+        "answer_format": "Numbers separated by hyphens in the order of power panel, satellite terminal, and airlock door.",
+        "solution_steps": [
+          "Check the Emergency power panel to find the first sequence number: 40.",
+          "Check the Satellite terminal to find the second sequence number: 20.",
+          "Check the Airlock door to find the third sequence number: 10.",
+          "Combine the values in order to form the answer: 40-20-10."
+        ]
+      }
+    },
+    {
+      "step": "evaluator puzzle 2/2 attempt 1",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are a strict puzzle tester. Be sceptical. Fairness and solvability matter more than creativity.\n\nWORLD\nA virus outbreak spread to every continent and nobody knows where it started.\nSociety collapsed and the world fell. Before the network went dark, the only\ncure research was split between two remote labs: the Amazonas Research Annex\nin Brazil (cure part 1, a fungal enzyme) and the Vostok Deep Lab in Antarctica\n(cure part 2 and the cure machine that combines them).\nThe outbreak's origin is revealed only after every campaign stage has been\ncompleted. Never say or suggest that the virus came from these labs.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (eerie): Keep the tone eerie and quiet. Use unsettling details, strange silences and things that feel slightly wrong. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (medium): Use two-step puzzles. The player must connect two clues, but the link should be clear once noticed.\nChaos (high): Make events frantic and dramatic, such as zombies breaking a window or pounding at a barrier. The player must never be attacked directly, trapped without a way out, or left with an impossible puzzle. The room must always stay escapable.\nTime: unlimited, tension comes from the story.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Strictly test the puzzle against the room. Fail anything that is not clearly fair, solvable and supported by visible clues.\n\nThe player only sees the puzzle_text and each object's description in ROOM DATA (the puzzle's clue texts have already been added to those descriptions). If the answer cannot be worked out from those alone, without hints, score solvable 2 or lower.\n\nSome rooms have several locks. Clue text starting with \"Lock N:\" for a different lock number belongs to that other lock: it is not a contradiction and must not lower the scores. Judge this puzzle only on its own clues and any unlabelled text.\n\nScore each category from 1 to 5: logical, solvable, difficulty and on_theme.\n\nPASS MARK: 4. Set pass to true only when every score is 4 or higher. Otherwise set pass to false.\n\nIn reason, explain the key judgement briefly. If it fails, give a concrete repair in fix. If it passes, fix should be an empty string.\n\nPUZZLE DATA:\n{\n  \"type\": \"sequence\",\n  \"difficulty\": \"medium\",\n  \"puzzle_text\": \"The cure cabinet requires a sequence of power values from the station logs. Follow the correct order of facility systems to determine the final access sequence.\",\n  \"clue_locations\": [\n    \"Emergency power panel\",\n    \"Satellite terminal\",\n    \"Airlock door\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"Emergency power panel\",\n      \"text\": \"Lock 2: The primary turbine output reads 40 units.\"\n    },\n    {\n      \"object\": \"Satellite terminal\",\n      \"text\": \"Lock 2: The relay backup array draws 20 units.\"\n    },\n    {\n      \"object\": \"Airlock door\",\n      \"text\": \"Lock 2: The thermal seal cycle requires 10 units.\"\n    }\n  ],\n  \"answer\": \"40-20-10\",\n  \"answer_format\": \"Numbers separated by hyphens in the order of power panel, satellite terminal, and airlock door.\",\n  \"solution_steps\": [\n    \"Check the Emergency power panel to find the first sequence number: 40.\",\n    \"Check the Satellite terminal to find the second sequence number: 20.\",\n    \"Check the Airlock door to find the third sequence number: 10.\",\n    \"Combine the values in order to form the answer: 40-20-10.\"\n  ]\n}\n\nROOM DATA:\n{\n  \"title\": \"Whiteout\",\n  \"story_intro\": \"I'm watching how you approach this lock. The air in the Vostok Deep Lab is freezing, and outside, the Antarctic blizzard howls against the insulated metal panels. You carry the fungal enzyme from Brazil. Now you must find cure part two and use the cure machine to finish your work.\",\n  \"room_description\": \"The station runs on emergency power. Frost covers the walls, and icicles hang from the ceiling. A heavy airlock door blocks your exit, while the cryo vault and the cure synthesiser wait against the far wall.\",\n  \"objective\": \"Find the cold stabiliser, combine both cure parts in the synthesiser, and open the airlock door.\",\n  \"objects\": [\n    {\n      \"name\": \"Expedition logbook\",\n      \"description\": \"Signed by K. Ivanova. It states the vault protocol: the code is the sample freezer's set temperature without the minus sign, then a dash, then the number of the last ice core logged. The page with the freezer settings is torn out.\"\n    },\n    {\n      \"name\": \"Emergency power panel\",\n      \"description\": \"A flickering box keeping the station's lights and life support running through the bitter cold. Lock 2: The primary turbine output reads 40 units.\"\n    },\n    {\n      \"name\": \"Satellite terminal\",\n      \"description\": \"Dead screens and silent wires. The global network went dark long ago. Lock 2: The relay backup array draws 20 units.\"\n    },\n    {\n      \"name\": \"Sample freezer\",\n      \"description\": \"A heavy unit holding biological samples. A frosted sticker on the lid reads 'Set point: minus 85 degrees'.\"\n    },\n    {\n      \"name\": \"Airlock door\",\n      \"description\": \"A heavy sealed metal door. It is your only way out into the whiteout. Lock 2: The thermal seal cycle requires 10 units.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Ice core archive wall\",\n    \"description\": \"The weight of the blizzard outside causes the frozen wall to groan loudly, and ice cracks sharply across the window as something heavy slams against the exterior panels.\"\n  },\n  \"endings\": {\n    \"escaped\": \"You punch the correct code into the cryo vault keypad, retrieve the cold stabiliser, and combine it with the fungal enzyme in the cure synthesiser. The cure is complete. You cycle the heavy airlock door and step out into the storm.\",\n    \"failed\": \"The cold seeps through your layers, slowing your movements until your hands grow too numb to operate the keypad. The blizzard buries the station.\"\n  }\n}\n\nJSON FORMAT (return exactly this structure):\n{\n  \"scores\": {\n    \"logical\": \"number (1-5)\",\n    \"solvable\": \"number (1-5)\",\n    \"difficulty\": \"number (1-5)\",\n    \"on_theme\": \"number (1-5)\"\n  },\n  \"pass\": \"boolean\",\n  \"reason\": \"string\",\n  \"fix\": \"string\"\n}"
+      },
+      "output": {
+        "scores": {
+          "logical": 2,
+          "solvable": 2,
+          "difficulty": 3,
+          "on_theme": 4
+        },
+        "pass": false,
+        "reason": "The puzzle asks for a sequence based on facility systems, but the room objects and descriptions do not establish any logical order or chronological sequence between the emergency power panel, satellite terminal, and airlock door. Without an explicit order clue in the room, the solution cannot be deduced reliably.",
+        "fix": "Add a clue in the expedition logbook or another object that explicitly states the correct operational sequence of the facility systems, such as 'Power first, then Satellite, then Airlock'.",
+        "visual": {
+          "pass": true,
+          "checked": 3,
+          "visible_objects": [
+            "Expedition logbook",
+            "Emergency power panel",
+            "Satellite terminal",
+            "Sample freezer",
+            "Airlock door"
+          ],
+          "results": [
+            {
+              "clue": "Emergency power panel",
+              "object": "Emergency power panel",
+              "status": "visible"
+            },
+            {
+              "clue": "Satellite terminal",
+              "object": "Satellite terminal",
+              "status": "visible"
+            },
+            {
+              "clue": "Airlock door",
+              "object": "Airlock door",
+              "status": "visible"
+            }
+          ],
+          "reason": "Every clue is on an object the player can see and click.",
+          "fix": ""
+        },
+        "clueText": {
+          "pass": true,
+          "placed": 3,
+          "reason": "Every clue's text is written on an object the player can click.",
+          "fix": ""
+        }
+      }
+    },
+    {
+      "step": "visual check puzzle 2/2 attempt 1",
+      "output": {
+        "pass": true,
+        "checked": 3,
+        "visible_objects": [
+          "Expedition logbook",
+          "Emergency power panel",
+          "Satellite terminal",
+          "Sample freezer",
+          "Airlock door"
+        ],
+        "results": [
+          {
+            "clue": "Emergency power panel",
+            "object": "Emergency power panel",
+            "status": "visible"
+          },
+          {
+            "clue": "Satellite terminal",
+            "object": "Satellite terminal",
+            "status": "visible"
+          },
+          {
+            "clue": "Airlock door",
+            "object": "Airlock door",
+            "status": "visible"
+          }
+        ],
+        "reason": "Every clue is on an object the player can see and click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "clue text check puzzle 2/2 attempt 1",
+      "output": {
+        "pass": true,
+        "placed": 3,
+        "reason": "Every clue's text is written on an object the player can click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "puzzle 2/2 attempt 2",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are the puzzle designer. Create one unambiguous, self-contained puzzle that follows the requested type and answer constraints.\n\nWORLD\nA virus outbreak spread to every continent and nobody knows where it started.\nSociety collapsed and the world fell. Before the network went dark, the only\ncure research was split between two remote labs: the Amazonas Research Annex\nin Brazil (cure part 1, a fungal enzyme) and the Vostok Deep Lab in Antarctica\n(cure part 2 and the cure machine that combines them).\nThe outbreak's origin is revealed only after every campaign stage has been\ncompleted. Never say or suggest that the virus came from these labs.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (eerie): Keep the tone eerie and quiet. Use unsettling details, strange silences and things that feel slightly wrong. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (medium): Use two-step puzzles. The player must connect two clues, but the link should be clear once noticed.\nChaos (high): Make events frantic and dramatic, such as zombies breaking a window or pounding at a barrier. The player must never be attacked directly, trapped without a way out, or left with an impossible puzzle. The room must always stay escapable.\nTime: unlimited, tension comes from the story.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Design one fair escape-room puzzle contained entirely within the supplied room.\n\nPuzzle type: logic. Allowed types: code, cipher, riddle, logic, sequence, observation.\n\nNo answer was supplied. Choose one answer that is explicitly supported by the supplied room and facts. Do not invent unsupported identifiers or facts.\n\nThe answer must be no more than 12 characters and contain only letters, numbers and hyphens. It must contain no spaces. There must be exactly one correct answer.\n\nAll clues required to solve the puzzle must be present in the room or supplied facts. Do not rely on outside knowledge or hidden information.\n\nThe puzzle_text and clue_locations are player-facing and must not reveal the answer. Put the answer only in the answer field.\n\nVISIBLE OBJECTS: the player can only click these objects: \"Expedition logbook\", \"Emergency power panel\", \"Satellite terminal\", \"Sample freezer\", \"Airlock door\" (plus the sealed cure cabinet keypad, where the answer is typed). Every clue_location must be one of these exact names.\n\nCLUES: for every clue_location, add an entry to clues with the exact object name and the text the player reads when they click that object. This text is added to the object's description in the game, so it must contain the actual information needed (the numbers, words or symbols), not just say that a clue is there.\n\nUsing only puzzle_text and the clue texts, a player must be able to work out the answer without asking for hints. No clue text may contain the complete answer.\n\nROOM DATA:\n{\n  \"title\": \"Whiteout\",\n  \"story_intro\": \"I'm watching how you approach this lock. The air in the Vostok Deep Lab is freezing, and outside, the Antarctic blizzard howls against the insulated metal panels. You carry the fungal enzyme from Brazil. Now you must find cure part two and use the cure machine to finish your work.\",\n  \"room_description\": \"The station runs on emergency power. Frost covers the walls, and icicles hang from the ceiling. A heavy airlock door blocks your exit, while the cryo vault and the cure synthesiser wait against the far wall.\",\n  \"objective\": \"Find the cold stabiliser, combine both cure parts in the synthesiser, and open the airlock door.\",\n  \"objects\": [\n    {\n      \"name\": \"Expedition logbook\",\n      \"description\": \"Signed by K. Ivanova. It states the vault protocol: the code is the sample freezer's set temperature without the minus sign, then a dash, then the number of the last ice core logged. The page with the freezer settings is torn out.\"\n    },\n    {\n      \"name\": \"Emergency power panel\",\n      \"description\": \"A flickering box keeping the station's lights and life support running through the bitter cold.\"\n    },\n    {\n      \"name\": \"Satellite terminal\",\n      \"description\": \"Dead screens and silent wires. The global network went dark long ago.\"\n    },\n    {\n      \"name\": \"Sample freezer\",\n      \"description\": \"A heavy unit holding biological samples. A frosted sticker on the lid reads 'Set point: minus 85 degrees'.\"\n    },\n    {\n      \"name\": \"Airlock door\",\n      \"description\": \"A heavy sealed metal door. It is your only way out into the whiteout.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Ice core archive wall\",\n    \"description\": \"The weight of the blizzard outside causes the frozen wall to groan loudly, and ice cracks sharply across the window as something heavy slams against the exterior panels.\"\n  },\n  \"endings\": {\n    \"escaped\": \"You punch the correct code into the cryo vault keypad, retrieve the cold stabiliser, and combine it with the fungal enzyme in the cure synthesiser. The cure is complete. You cycle the heavy airlock door and step out into the storm.\",\n    \"failed\": \"The cold seeps through your layers, slowing your movements until your hands grow too numb to operate the keypad. The blizzard buries the station.\"\n  }\n}\n\nFACTS:\n[\n  \"Setting: the Vostok Deep Lab, a research station half buried under the Antarctic ice. The walls are insulated metal panels covered in frost, icicles hang from the ceiling and a blizzard howls past the window. The station runs on emergency power. The only way out is a heavy airlock door.\",\n  \"The cold stabiliser (cure part 2) is sealed in the cryo vault. The cure synthesiser against the wall combines both cure parts into the cure. Its maintenance panel opens with a maintenance key.\",\n  \"The survivor carries the fungal enzyme (cure part 1) from Brazil.\",\n  \"The expedition logbook, signed K. Ivanova, states the vault protocol: the code is the sample freezer's set temperature without the minus sign, then a dash, then the number of the last ice core logged.\",\n  \"Use exactly these five object names, in this order, and no others: 1) Expedition logbook, 2) Emergency power panel, 3) Satellite terminal, 4) Sample freezer, 5) Airlock door. In the puzzle's clue locations, refer to objects by exactly these names, or to the vault keypad.\",\n  \"This room has 2 locks on the sealed cure cabinet, opened in order. This puzzle is lock 2 of 2: a separate mechanism with its own answer, not the override keypad code. Earlier locks: Puzzle 1: code, answer \\\"85-36\\\", clues on Expedition logbook, Sample freezer.\",\n  \"Never use these answers: \\\"85-36\\\". Do not reuse the unit names, codes or numbers from earlier locks; invent new, self-contained clue information for this lock only.\",\n  \"Your clue texts will be shown to the player starting with \\\"Lock 2:\\\", and clues starting with another lock number belong to other locks.\",\n  \"Use a different kind of reasoning from the earlier locks (not another \\\"unit/sector name + two digits\\\" code), and put your clues mainly on objects the earlier locks did not use: Emergency power panel, Satellite terminal, Airlock door.\",\n  \"Evaluator feedback on the previous puzzle (fix this): Add a clue in the expedition logbook or another object that explicitly states the correct operational sequence of the facility systems, such as 'Power first, then Satellite, then Airlock'.\"\n]\n\nJSON FORMAT (return exactly this structure):\n{\n  \"type\": \"string\",\n  \"difficulty\": \"string\",\n  \"puzzle_text\": \"string\",\n  \"clue_locations\": [\n    \"string\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"exact object name\",\n      \"text\": \"string\"\n    }\n  ],\n  \"answer\": \"string\",\n  \"answer_format\": \"string\",\n  \"solution_steps\": [\n    \"string\"\n  ]\n}"
+      },
+      "output": {
+        "type": "logic",
+        "difficulty": "medium",
+        "puzzle_text": "The cryo vault override needs a three-step system sequence to unlock. Check the emergency power panel, satellite terminal, and airlock door to determine the correct order of operations, then enter the sequential code.",
+        "clue_locations": [
+          "Emergency power panel",
+          "Satellite terminal",
+          "Airlock door"
+        ],
+        "clues": [
+          {
+            "object": "Emergency power panel",
+            "text": "Lock 2: A maintenance note scrawled on the casing states that Power must be activated first, designated as number 2."
+          },
+          {
+            "object": "Satellite terminal",
+            "text": "Lock 2: A burnt-out display panel indicates that the Satellite link must follow second, designated as number 4."
+          },
+          {
+            "object": "Airlock door",
+            "text": "Lock 2: A warning label near the seal dictates that the Airlock must be operated last, designated as number 9."
+          }
+        ],
+        "answer": "249",
+        "answer_format": "3 digits",
+        "solution_steps": [
+          "Examine the Emergency power panel to find that Power is first in the sequence, represented by the digit 2.",
+          "Examine the Satellite terminal to find that Satellite is second in the sequence, represented by the digit 4.",
+          "Examine the Airlock door to find that Airlock is last in the sequence, represented by the digit 9.",
+          "Combine the digits in the correct operational order to form the code 249."
+        ]
+      }
+    },
+    {
+      "step": "evaluator puzzle 2/2 attempt 2",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are a strict puzzle tester. Be sceptical. Fairness and solvability matter more than creativity.\n\nWORLD\nA virus outbreak spread to every continent and nobody knows where it started.\nSociety collapsed and the world fell. Before the network went dark, the only\ncure research was split between two remote labs: the Amazonas Research Annex\nin Brazil (cure part 1, a fungal enzyme) and the Vostok Deep Lab in Antarctica\n(cure part 2 and the cure machine that combines them).\nThe outbreak's origin is revealed only after every campaign stage has been\ncompleted. Never say or suggest that the virus came from these labs.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (eerie): Keep the tone eerie and quiet. Use unsettling details, strange silences and things that feel slightly wrong. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (medium): Use two-step puzzles. The player must connect two clues, but the link should be clear once noticed.\nChaos (high): Make events frantic and dramatic, such as zombies breaking a window or pounding at a barrier. The player must never be attacked directly, trapped without a way out, or left with an impossible puzzle. The room must always stay escapable.\nTime: unlimited, tension comes from the story.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Strictly test the puzzle against the room. Fail anything that is not clearly fair, solvable and supported by visible clues.\n\nThe player only sees the puzzle_text and each object's description in ROOM DATA (the puzzle's clue texts have already been added to those descriptions). If the answer cannot be worked out from those alone, without hints, score solvable 2 or lower.\n\nSome rooms have several locks. Clue text starting with \"Lock N:\" for a different lock number belongs to that other lock: it is not a contradiction and must not lower the scores. Judge this puzzle only on its own clues and any unlabelled text.\n\nScore each category from 1 to 5: logical, solvable, difficulty and on_theme.\n\nPASS MARK: 4. Set pass to true only when every score is 4 or higher. Otherwise set pass to false.\n\nIn reason, explain the key judgement briefly. If it fails, give a concrete repair in fix. If it passes, fix should be an empty string.\n\nPUZZLE DATA:\n{\n  \"type\": \"logic\",\n  \"difficulty\": \"medium\",\n  \"puzzle_text\": \"The cryo vault override needs a three-step system sequence to unlock. Check the emergency power panel, satellite terminal, and airlock door to determine the correct order of operations, then enter the sequential code.\",\n  \"clue_locations\": [\n    \"Emergency power panel\",\n    \"Satellite terminal\",\n    \"Airlock door\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"Emergency power panel\",\n      \"text\": \"Lock 2: A maintenance note scrawled on the casing states that Power must be activated first, designated as number 2.\"\n    },\n    {\n      \"object\": \"Satellite terminal\",\n      \"text\": \"Lock 2: A burnt-out display panel indicates that the Satellite link must follow second, designated as number 4.\"\n    },\n    {\n      \"object\": \"Airlock door\",\n      \"text\": \"Lock 2: A warning label near the seal dictates that the Airlock must be operated last, designated as number 9.\"\n    }\n  ],\n  \"answer\": \"249\",\n  \"answer_format\": \"3 digits\",\n  \"solution_steps\": [\n    \"Examine the Emergency power panel to find that Power is first in the sequence, represented by the digit 2.\",\n    \"Examine the Satellite terminal to find that Satellite is second in the sequence, represented by the digit 4.\",\n    \"Examine the Airlock door to find that Airlock is last in the sequence, represented by the digit 9.\",\n    \"Combine the digits in the correct operational order to form the code 249.\"\n  ]\n}\n\nROOM DATA:\n{\n  \"title\": \"Whiteout\",\n  \"story_intro\": \"I'm watching how you approach this lock. The air in the Vostok Deep Lab is freezing, and outside, the Antarctic blizzard howls against the insulated metal panels. You carry the fungal enzyme from Brazil. Now you must find cure part two and use the cure machine to finish your work.\",\n  \"room_description\": \"The station runs on emergency power. Frost covers the walls, and icicles hang from the ceiling. A heavy airlock door blocks your exit, while the cryo vault and the cure synthesiser wait against the far wall.\",\n  \"objective\": \"Find the cold stabiliser, combine both cure parts in the synthesiser, and open the airlock door.\",\n  \"objects\": [\n    {\n      \"name\": \"Expedition logbook\",\n      \"description\": \"Signed by K. Ivanova. It states the vault protocol: the code is the sample freezer's set temperature without the minus sign, then a dash, then the number of the last ice core logged. The page with the freezer settings is torn out.\"\n    },\n    {\n      \"name\": \"Emergency power panel\",\n      \"description\": \"A flickering box keeping the station's lights and life support running through the bitter cold. Lock 2: A maintenance note scrawled on the casing states that Power must be activated first, designated as number 2.\"\n    },\n    {\n      \"name\": \"Satellite terminal\",\n      \"description\": \"Dead screens and silent wires. The global network went dark long ago. Lock 2: A burnt-out display panel indicates that the Satellite link must follow second, designated as number 4.\"\n    },\n    {\n      \"name\": \"Sample freezer\",\n      \"description\": \"A heavy unit holding biological samples. A frosted sticker on the lid reads 'Set point: minus 85 degrees'.\"\n    },\n    {\n      \"name\": \"Airlock door\",\n      \"description\": \"A heavy sealed metal door. It is your only way out into the whiteout. Lock 2: A warning label near the seal dictates that the Airlock must be operated last, designated as number 9.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Ice core archive wall\",\n    \"description\": \"The weight of the blizzard outside causes the frozen wall to groan loudly, and ice cracks sharply across the window as something heavy slams against the exterior panels.\"\n  },\n  \"endings\": {\n    \"escaped\": \"You punch the correct code into the cryo vault keypad, retrieve the cold stabiliser, and combine it with the fungal enzyme in the cure synthesiser. The cure is complete. You cycle the heavy airlock door and step out into the storm.\",\n    \"failed\": \"The cold seeps through your layers, slowing your movements until your hands grow too numb to operate the keypad. The blizzard buries the station.\"\n  }\n}\n\nJSON FORMAT (return exactly this structure):\n{\n  \"scores\": {\n    \"logical\": \"number (1-5)\",\n    \"solvable\": \"number (1-5)\",\n    \"difficulty\": \"number (1-5)\",\n    \"on_theme\": \"number (1-5)\"\n  },\n  \"pass\": \"boolean\",\n  \"reason\": \"string\",\n  \"fix\": \"string\"\n}"
+      },
+      "output": {
+        "scores": {
+          "logical": 1,
+          "solvable": 1,
+          "difficulty": 1,
+          "on_theme": 1
+        },
+        "pass": false,
+        "reason": "The puzzle text asks the player to unlock the cryo vault override using three steps, but the puzzle data references 'Lock 2' and clues placed on the power panel, satellite terminal, and airlock door. Meanwhile, the room's expedition logbook describes a completely different puzzle logic based on the sample freezer temperature and ice cores. The clues and mechanics do not align.",
+        "fix": "Align the puzzle clues with the logbook instructions or update the room objects so that the clues for the cryo vault override are found exclusively on relevant vault components, matching the intended logic.",
+        "visual": {
+          "pass": true,
+          "checked": 3,
+          "visible_objects": [
+            "Expedition logbook",
+            "Emergency power panel",
+            "Satellite terminal",
+            "Sample freezer",
+            "Airlock door"
+          ],
+          "results": [
+            {
+              "clue": "Emergency power panel",
+              "object": "Emergency power panel",
+              "status": "visible"
+            },
+            {
+              "clue": "Satellite terminal",
+              "object": "Satellite terminal",
+              "status": "visible"
+            },
+            {
+              "clue": "Airlock door",
+              "object": "Airlock door",
+              "status": "visible"
+            }
+          ],
+          "reason": "Every clue is on an object the player can see and click.",
+          "fix": ""
+        },
+        "clueText": {
+          "pass": true,
+          "placed": 3,
+          "reason": "Every clue's text is written on an object the player can click.",
+          "fix": ""
+        }
+      }
+    },
+    {
+      "step": "visual check puzzle 2/2 attempt 2",
+      "output": {
+        "pass": true,
+        "checked": 3,
+        "visible_objects": [
+          "Expedition logbook",
+          "Emergency power panel",
+          "Satellite terminal",
+          "Sample freezer",
+          "Airlock door"
+        ],
+        "results": [
+          {
+            "clue": "Emergency power panel",
+            "object": "Emergency power panel",
+            "status": "visible"
+          },
+          {
+            "clue": "Satellite terminal",
+            "object": "Satellite terminal",
+            "status": "visible"
+          },
+          {
+            "clue": "Airlock door",
+            "object": "Airlock door",
+            "status": "visible"
+          }
+        ],
+        "reason": "Every clue is on an object the player can see and click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "clue text check puzzle 2/2 attempt 2",
+      "output": {
+        "pass": true,
+        "placed": 3,
+        "reason": "Every clue's text is written on an object the player can click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "puzzle 2/2 attempt 3",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are the puzzle designer. Create one unambiguous, self-contained puzzle that follows the requested type and answer constraints.\n\nWORLD\nA virus outbreak spread to every continent and nobody knows where it started.\nSociety collapsed and the world fell. Before the network went dark, the only\ncure research was split between two remote labs: the Amazonas Research Annex\nin Brazil (cure part 1, a fungal enzyme) and the Vostok Deep Lab in Antarctica\n(cure part 2 and the cure machine that combines them).\nThe outbreak's origin is revealed only after every campaign stage has been\ncompleted. Never say or suggest that the virus came from these labs.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (eerie): Keep the tone eerie and quiet. Use unsettling details, strange silences and things that feel slightly wrong. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (medium): Use two-step puzzles. The player must connect two clues, but the link should be clear once noticed.\nChaos (high): Make events frantic and dramatic, such as zombies breaking a window or pounding at a barrier. The player must never be attacked directly, trapped without a way out, or left with an impossible puzzle. The room must always stay escapable.\nTime: unlimited, tension comes from the story.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Design one fair escape-room puzzle contained entirely within the supplied room.\n\nPuzzle type: observation. Allowed types: code, cipher, riddle, logic, sequence, observation.\n\nNo answer was supplied. Choose one answer that is explicitly supported by the supplied room and facts. Do not invent unsupported identifiers or facts.\n\nThe answer must be no more than 12 characters and contain only letters, numbers and hyphens. It must contain no spaces. There must be exactly one correct answer.\n\nAll clues required to solve the puzzle must be present in the room or supplied facts. Do not rely on outside knowledge or hidden information.\n\nThe puzzle_text and clue_locations are player-facing and must not reveal the answer. Put the answer only in the answer field.\n\nVISIBLE OBJECTS: the player can only click these objects: \"Expedition logbook\", \"Emergency power panel\", \"Satellite terminal\", \"Sample freezer\", \"Airlock door\" (plus the sealed cure cabinet keypad, where the answer is typed). Every clue_location must be one of these exact names.\n\nCLUES: for every clue_location, add an entry to clues with the exact object name and the text the player reads when they click that object. This text is added to the object's description in the game, so it must contain the actual information needed (the numbers, words or symbols), not just say that a clue is there.\n\nUsing only puzzle_text and the clue texts, a player must be able to work out the answer without asking for hints. No clue text may contain the complete answer.\n\nROOM DATA:\n{\n  \"title\": \"Whiteout\",\n  \"story_intro\": \"I'm watching how you approach this lock. The air in the Vostok Deep Lab is freezing, and outside, the Antarctic blizzard howls against the insulated metal panels. You carry the fungal enzyme from Brazil. Now you must find cure part two and use the cure machine to finish your work.\",\n  \"room_description\": \"The station runs on emergency power. Frost covers the walls, and icicles hang from the ceiling. A heavy airlock door blocks your exit, while the cryo vault and the cure synthesiser wait against the far wall.\",\n  \"objective\": \"Find the cold stabiliser, combine both cure parts in the synthesiser, and open the airlock door.\",\n  \"objects\": [\n    {\n      \"name\": \"Expedition logbook\",\n      \"description\": \"Signed by K. Ivanova. It states the vault protocol: the code is the sample freezer's set temperature without the minus sign, then a dash, then the number of the last ice core logged. The page with the freezer settings is torn out.\"\n    },\n    {\n      \"name\": \"Emergency power panel\",\n      \"description\": \"A flickering box keeping the station's lights and life support running through the bitter cold.\"\n    },\n    {\n      \"name\": \"Satellite terminal\",\n      \"description\": \"Dead screens and silent wires. The global network went dark long ago.\"\n    },\n    {\n      \"name\": \"Sample freezer\",\n      \"description\": \"A heavy unit holding biological samples. A frosted sticker on the lid reads 'Set point: minus 85 degrees'.\"\n    },\n    {\n      \"name\": \"Airlock door\",\n      \"description\": \"A heavy sealed metal door. It is your only way out into the whiteout.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Ice core archive wall\",\n    \"description\": \"The weight of the blizzard outside causes the frozen wall to groan loudly, and ice cracks sharply across the window as something heavy slams against the exterior panels.\"\n  },\n  \"endings\": {\n    \"escaped\": \"You punch the correct code into the cryo vault keypad, retrieve the cold stabiliser, and combine it with the fungal enzyme in the cure synthesiser. The cure is complete. You cycle the heavy airlock door and step out into the storm.\",\n    \"failed\": \"The cold seeps through your layers, slowing your movements until your hands grow too numb to operate the keypad. The blizzard buries the station.\"\n  }\n}\n\nFACTS:\n[\n  \"Setting: the Vostok Deep Lab, a research station half buried under the Antarctic ice. The walls are insulated metal panels covered in frost, icicles hang from the ceiling and a blizzard howls past the window. The station runs on emergency power. The only way out is a heavy airlock door.\",\n  \"The cold stabiliser (cure part 2) is sealed in the cryo vault. The cure synthesiser against the wall combines both cure parts into the cure. Its maintenance panel opens with a maintenance key.\",\n  \"The survivor carries the fungal enzyme (cure part 1) from Brazil.\",\n  \"The expedition logbook, signed K. Ivanova, states the vault protocol: the code is the sample freezer's set temperature without the minus sign, then a dash, then the number of the last ice core logged.\",\n  \"Use exactly these five object names, in this order, and no others: 1) Expedition logbook, 2) Emergency power panel, 3) Satellite terminal, 4) Sample freezer, 5) Airlock door. In the puzzle's clue locations, refer to objects by exactly these names, or to the vault keypad.\",\n  \"This room has 2 locks on the sealed cure cabinet, opened in order. This puzzle is lock 2 of 2: a separate mechanism with its own answer, not the override keypad code. Earlier locks: Puzzle 1: code, answer \\\"85-36\\\", clues on Expedition logbook, Sample freezer.\",\n  \"Never use these answers: \\\"85-36\\\". Do not reuse the unit names, codes or numbers from earlier locks; invent new, self-contained clue information for this lock only.\",\n  \"Your clue texts will be shown to the player starting with \\\"Lock 2:\\\", and clues starting with another lock number belong to other locks.\",\n  \"Use a different kind of reasoning from the earlier locks (not another \\\"unit/sector name + two digits\\\" code), and put your clues mainly on objects the earlier locks did not use: Emergency power panel, Satellite terminal, Airlock door.\",\n  \"Evaluator feedback on the previous puzzle (fix this): Align the puzzle clues with the logbook instructions or update the room objects so that the clues for the cryo vault override are found exclusively on relevant vault components, matching the intended logic.\"\n]\n\nJSON FORMAT (return exactly this structure):\n{\n  \"type\": \"string\",\n  \"difficulty\": \"string\",\n  \"puzzle_text\": \"string\",\n  \"clue_locations\": [\n    \"string\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"exact object name\",\n      \"text\": \"string\"\n    }\n  ],\n  \"answer\": \"string\",\n  \"answer_format\": \"string\",\n  \"solution_steps\": [\n    \"string\"\n  ]\n}"
+      },
+      "output": {
+        "type": "observation",
+        "difficulty": "medium",
+        "puzzle_text": "Examine the station systems to determine the correct secondary access sequence for the cryo vault.",
+        "clue_locations": [
+          "Emergency power panel",
+          "Satellite terminal",
+          "Airlock door"
+        ],
+        "clues": [
+          {
+            "object": "Emergency power panel",
+            "text": "Lock 2: The power grid auxiliary frequency indicator flickers steadily at 42 Hertz."
+          },
+          {
+            "object": "Satellite terminal",
+            "text": "Lock 2: The final cached transmission packet header is designated as Sector-9."
+          },
+          {
+            "object": "Airlock door",
+            "text": "Lock 2: The exterior pressure seal gauge reads 7 bar before dropping."
+          }
+        ],
+        "answer": "42-9-7",
+        "answer_format": "numbers and hyphens",
+        "solution_steps": [
+          "Check the emergency power panel to find the frequency value of 42.",
+          "Examine the satellite terminal to find the sector number 9.",
+          "Inspect the airlock door seal gauge to find the pressure value of 7.",
+          "Combine the values in order with hyphens to form the final code 42-9-7."
+        ]
+      }
+    },
+    {
+      "step": "evaluator puzzle 2/2 attempt 3",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are a strict puzzle tester. Be sceptical. Fairness and solvability matter more than creativity.\n\nWORLD\nA virus outbreak spread to every continent and nobody knows where it started.\nSociety collapsed and the world fell. Before the network went dark, the only\ncure research was split between two remote labs: the Amazonas Research Annex\nin Brazil (cure part 1, a fungal enzyme) and the Vostok Deep Lab in Antarctica\n(cure part 2 and the cure machine that combines them).\nThe outbreak's origin is revealed only after every campaign stage has been\ncompleted. Never say or suggest that the virus came from these labs.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (eerie): Keep the tone eerie and quiet. Use unsettling details, strange silences and things that feel slightly wrong. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (medium): Use two-step puzzles. The player must connect two clues, but the link should be clear once noticed.\nChaos (high): Make events frantic and dramatic, such as zombies breaking a window or pounding at a barrier. The player must never be attacked directly, trapped without a way out, or left with an impossible puzzle. The room must always stay escapable.\nTime: unlimited, tension comes from the story.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Strictly test the puzzle against the room. Fail anything that is not clearly fair, solvable and supported by visible clues.\n\nThe player only sees the puzzle_text and each object's description in ROOM DATA (the puzzle's clue texts have already been added to those descriptions). If the answer cannot be worked out from those alone, without hints, score solvable 2 or lower.\n\nSome rooms have several locks. Clue text starting with \"Lock N:\" for a different lock number belongs to that other lock: it is not a contradiction and must not lower the scores. Judge this puzzle only on its own clues and any unlabelled text.\n\nScore each category from 1 to 5: logical, solvable, difficulty and on_theme.\n\nPASS MARK: 4. Set pass to true only when every score is 4 or higher. Otherwise set pass to false.\n\nIn reason, explain the key judgement briefly. If it fails, give a concrete repair in fix. If it passes, fix should be an empty string.\n\nPUZZLE DATA:\n{\n  \"type\": \"observation\",\n  \"difficulty\": \"medium\",\n  \"puzzle_text\": \"Examine the station systems to determine the correct secondary access sequence for the cryo vault.\",\n  \"clue_locations\": [\n    \"Emergency power panel\",\n    \"Satellite terminal\",\n    \"Airlock door\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"Emergency power panel\",\n      \"text\": \"Lock 2: The power grid auxiliary frequency indicator flickers steadily at 42 Hertz.\"\n    },\n    {\n      \"object\": \"Satellite terminal\",\n      \"text\": \"Lock 2: The final cached transmission packet header is designated as Sector-9.\"\n    },\n    {\n      \"object\": \"Airlock door\",\n      \"text\": \"Lock 2: The exterior pressure seal gauge reads 7 bar before dropping.\"\n    }\n  ],\n  \"answer\": \"42-9-7\",\n  \"answer_format\": \"numbers and hyphens\",\n  \"solution_steps\": [\n    \"Check the emergency power panel to find the frequency value of 42.\",\n    \"Examine the satellite terminal to find the sector number 9.\",\n    \"Inspect the airlock door seal gauge to find the pressure value of 7.\",\n    \"Combine the values in order with hyphens to form the final code 42-9-7.\"\n  ]\n}\n\nROOM DATA:\n{\n  \"title\": \"Whiteout\",\n  \"story_intro\": \"I'm watching how you approach this lock. The air in the Vostok Deep Lab is freezing, and outside, the Antarctic blizzard howls against the insulated metal panels. You carry the fungal enzyme from Brazil. Now you must find cure part two and use the cure machine to finish your work.\",\n  \"room_description\": \"The station runs on emergency power. Frost covers the walls, and icicles hang from the ceiling. A heavy airlock door blocks your exit, while the cryo vault and the cure synthesiser wait against the far wall.\",\n  \"objective\": \"Find the cold stabiliser, combine both cure parts in the synthesiser, and open the airlock door.\",\n  \"objects\": [\n    {\n      \"name\": \"Expedition logbook\",\n      \"description\": \"Signed by K. Ivanova. It states the vault protocol: the code is the sample freezer's set temperature without the minus sign, then a dash, then the number of the last ice core logged. The page with the freezer settings is torn out.\"\n    },\n    {\n      \"name\": \"Emergency power panel\",\n      \"description\": \"A flickering box keeping the station's lights and life support running through the bitter cold. Lock 2: The power grid auxiliary frequency indicator flickers steadily at 42 Hertz.\"\n    },\n    {\n      \"name\": \"Satellite terminal\",\n      \"description\": \"Dead screens and silent wires. The global network went dark long ago. Lock 2: The final cached transmission packet header is designated as Sector-9.\"\n    },\n    {\n      \"name\": \"Sample freezer\",\n      \"description\": \"A heavy unit holding biological samples. A frosted sticker on the lid reads 'Set point: minus 85 degrees'.\"\n    },\n    {\n      \"name\": \"Airlock door\",\n      \"description\": \"A heavy sealed metal door. It is your only way out into the whiteout. Lock 2: The exterior pressure seal gauge reads 7 bar before dropping.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Ice core archive wall\",\n    \"description\": \"The weight of the blizzard outside causes the frozen wall to groan loudly, and ice cracks sharply across the window as something heavy slams against the exterior panels.\"\n  },\n  \"endings\": {\n    \"escaped\": \"You punch the correct code into the cryo vault keypad, retrieve the cold stabiliser, and combine it with the fungal enzyme in the cure synthesiser. The cure is complete. You cycle the heavy airlock door and step out into the storm.\",\n    \"failed\": \"The cold seeps through your layers, slowing your movements until your hands grow too numb to operate the keypad. The blizzard buries the station.\"\n  }\n}\n\nJSON FORMAT (return exactly this structure):\n{\n  \"scores\": {\n    \"logical\": \"number (1-5)\",\n    \"solvable\": \"number (1-5)\",\n    \"difficulty\": \"number (1-5)\",\n    \"on_theme\": \"number (1-5)\"\n  },\n  \"pass\": \"boolean\",\n  \"reason\": \"string\",\n  \"fix\": \"string\"\n}"
+      },
+      "output": {
+        "scores": {
+          "logical": 2,
+          "solvable": 1,
+          "difficulty": 2,
+          "on_theme": 3
+        },
+        "pass": false,
+        "reason": "The puzzle text asks the player to find the secondary access sequence for the cryo vault using station systems, and the clues are located on the power panel, satellite terminal, and airlock door. However, the expedition logbook in the room gives a completely different set of instructions for the cryo vault code (freezer temperature and ice core count), creating a direct contradiction and making the puzzle unsolvable from the visible clues alone.",
+        "fix": "Remove or align the conflicting clues in the expedition logbook so that the room's text matches the actual puzzle data values (42-9-7) instead of referencing a sample freezer and ice cores.",
+        "visual": {
+          "pass": true,
+          "checked": 3,
+          "visible_objects": [
+            "Expedition logbook",
+            "Emergency power panel",
+            "Satellite terminal",
+            "Sample freezer",
+            "Airlock door"
+          ],
+          "results": [
+            {
+              "clue": "Emergency power panel",
+              "object": "Emergency power panel",
+              "status": "visible"
+            },
+            {
+              "clue": "Satellite terminal",
+              "object": "Satellite terminal",
+              "status": "visible"
+            },
+            {
+              "clue": "Airlock door",
+              "object": "Airlock door",
+              "status": "visible"
+            }
+          ],
+          "reason": "Every clue is on an object the player can see and click.",
+          "fix": ""
+        },
+        "clueText": {
+          "pass": true,
+          "placed": 3,
+          "reason": "Every clue's text is written on an object the player can click.",
+          "fix": ""
+        }
+      }
+    },
+    {
+      "step": "visual check puzzle 2/2 attempt 3",
+      "output": {
+        "pass": true,
+        "checked": 3,
+        "visible_objects": [
+          "Expedition logbook",
+          "Emergency power panel",
+          "Satellite terminal",
+          "Sample freezer",
+          "Airlock door"
+        ],
+        "results": [
+          {
+            "clue": "Emergency power panel",
+            "object": "Emergency power panel",
+            "status": "visible"
+          },
+          {
+            "clue": "Satellite terminal",
+            "object": "Satellite terminal",
+            "status": "visible"
+          },
+          {
+            "clue": "Airlock door",
+            "object": "Airlock door",
+            "status": "visible"
+          }
+        ],
+        "reason": "Every clue is on an object the player can see and click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "clue text check puzzle 2/2 attempt 3",
+      "output": {
+        "pass": true,
+        "placed": 3,
+        "reason": "Every clue's text is written on an object the player can click.",
+        "fix": ""
+      }
+    }
+  ]
+}
