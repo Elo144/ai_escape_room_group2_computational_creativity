@@ -2136,13 +2136,7 @@ function startGame(data, settings) {
   $('startOverlay').classList.add('hidden'); $('briefOverlay').classList.add('hidden'); if (!$('clipOverlay').classList.contains('hidden')) endClip(); clueLog.clear(); $('hudTop').classList.remove('hidden'); $('hudBottom').classList.remove('hidden');
   totalSeconds = settings.timeLimit === 'Unlimited' ? Infinity : Number(settings.timeLimit) * 60; secondsLeft = totalSeconds;
   clearInterval(timerId); timerId = setInterval(tick, 1000); tick();
-  if (params.has('dev') && data.stage.stage === 4) { // test shortcut: add &dev=1 to the URL to skip the code puzzle in Antarctica
-    game.solved = game.total; cabinetOpen = true;
-    [CURE_PART[4], ...STAB_DECOYS, 'Spare maintenance key', 'Half-full flare'].forEach(n => addItem(n));
-    renderTracker(); gm('Read the label on each vial, then load the right stabiliser into the cure synthesiser by the back wall.');
-    puzzleObj = 'Cryo vault'; showPuzzle(); $('feedback').className = 'ok'; $('feedback').textContent = vialMessage();
-    setTimeout(() => $('puzzleOverlay').classList.add('hidden'), 60000);
-  }
+ 
 }
 function tick() {
   if (secondsLeft === Infinity) { $('timer').textContent = '∞'; return; }
