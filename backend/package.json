@@ -8,7 +8,8 @@
     "start": "node server.js",
     "prompts": "node printPrompts.js",
     "evaluate-images": "node evaluateImages.js",
-    "compare": "node baselineComparison.js"
+    "compare": "node baselineComparison.js",
+    "variety": "node countVariety.js"
   },
   "dependencies": {
     "dotenv": "^16.4.5",

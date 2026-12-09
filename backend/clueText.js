@@ -19,6 +19,20 @@ const KEYPAD = ["sealed cure cabinet", "cure cabinet", "cabinet", "keypad"];
 
 const norm = s => String(s ?? "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 
+// KAN-156: skip a clue the description already says in other words.
+// Before, only an exact repeat was skipped, so the Brazil specimen table showed
+// the same clue twice (once from the room, once from the puzzle).
+const STOP = new Set(["the","a","an","of","on","in","to","is","are","and","or","it","its","this","that","with","for","at","by","from","be","has","have"]);
+const words = s => norm(s).split(" ").filter(w => w && !STOP.has(w));
+function alreadySaid(desc, text) {
+  const d = norm(desc);
+  if (d.includes(norm(text))) return true;
+  const have = new Set(words(desc));
+  const w = words(text);
+  if (!w.length) return true;
+  return w.filter(x => have.has(x)).length / w.length >= 0.7; // 70%+ of the clue's words are already there
+}
+
 // Exact name first, then "one name contains the other" (e.g. "the logbook" vs "Logbook").
 function findObject(objects, name) {
   const n = norm(name);
@@ -47,7 +61,7 @@ export function attachClues(room, puzzle, { slots = SCENE_SLOTS, label = "" } = 
     if (i === -1) { problems.push(`"${clue?.object}" is not one of the objects in the room`); continue; }
     const desc = String(visible[i].description ?? "").trim();
     const shown = label ? `${label} ${text}` : text; // KAN-132: "Lock 2:" tells the player which lock a clue is for
-    if (!norm(desc).includes(norm(text))) visible[i].description = desc ? `${desc} ${shown}` : shown;
+    if (!alreadySaid(desc, text)) visible[i].description = desc ? `${desc} ${shown}` : shown;
   }
 
   // Every place the puzzle tells the player to look must have clue text on it.

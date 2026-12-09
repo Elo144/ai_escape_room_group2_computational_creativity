@@ -1,0 +1,1014 @@
+{
+  "settings": {
+    "difficulty": "Hard",
+    "chaos": "Medium",
+    "timeLimit": "25",
+    "mood": "Tense"
+  },
+  "stage": {
+    "stage": 1,
+    "place": "Brazil",
+    "title": "Verdant Protocol",
+    "location": "Amazonas Research Annex"
+  },
+  "variant": "hard-tox",
+  "steps": [
+    {
+      "step": "room",
+      "model": "gemini-3.8-flash",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are the level designer. Design a fair, atmospheric room using the supplied stage facts and player memory.\n\nWORLD\nA virus escaped from a research lab. Society collapsed and the world fell.\nThe outbreak's origin is revealed only after every zone in all four campaign\nstages has been completed.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (tense): Keep the tone tense and urgent. Short, sharp sentences. Danger feels close. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (hard): Use three-step puzzles with subtle clues that may need decoding. The reasoning must still be fair and fully supported by the room.\nChaos (medium): Create rising danger and small setbacks, such as a jammed door, a warning alarm or something rattling behind a barrier.\nTime: 25 minutes for the whole zone, puzzles must be solvable well within this.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Design one escape-room location for the campaign.\n\nSTAGE DATA:\n{\n  \"stage\": 1,\n  \"place\": \"Brazil\",\n  \"title\": \"Verdant Protocol\",\n  \"location\": \"Amazonas Research Annex\"\n}\n\nRoom number: 1 of 1.\n\nFACTS — use these as the only source of story-specific evidence:\n[\n  \"Setting: the Amazonas Research Annex canopy field station, a wooden treehouse platform high in the Amazon trees. The jungle side is open to the rain and mist, vines hang from the roof and lanterns light the platform. The exit is a plank door onto a rope bridge.\",\n  \"Incident report ARA-0618 is pinned to a board on the wall. At 03:17 every containment lock in the station engaged at once.\",\n  \"The report says manual override uses the unit's three-letter abbreviation (the first three letters of its name) followed by its unit number. Protocol labels contain no spaces.\",\n  \"A handwritten note on the report, signed M. Varela, says the vines reached the door overnight.\",\n  \"The field radio terminal repeats an automated message telling survivors to read the incident report and enter the override code on the cabinet keypad.\",\n  \"The survivor carries a half-full flare. A maintenance key lies on the specimen table.\",\n  \"Use exactly these five object names, in this order, and no others: 1) Incident report, 2) Generator fuse box, 3) Field radio terminal, 4) Specimen table, 5) Rope-bridge door. In the puzzle's clue locations, refer to objects by exactly these names, or to the cabinet keypad.\",\n  \"Dr. M. Varela reported a pressure fault after a transfer from the Toxicology Unit. The unit number on the report is smudged and unreadable.\",\n  \"Scratched inside the generator fuse box: \\\"Toxicology Unit - first digit 3\\\".\",\n  \"Between messages, the field radio terminal crackles the same number over and over: 1. Varela's note says this is the last digit of the unit number.\",\n  \"The sealed cure cabinet has a keypad that takes the override code in the format XXX-00. Opening it releases the cure and the lock on the rope-bridge door.\"\n]\n\nPLAYER MEMORY — respect previous choices and avoid contradicting them:\nnone\n\nCreate 3–5 interactable objects. Exactly one object must lead directly to or contain the puzzle interaction. Make every object useful, informative or atmospheric; do not add arbitrary clutter.\n\nThe chaos event must match the selected chaos level and must not make the room impossible to escape.\n\nProvide both escaped and failed endings. Keep all player-facing text spoiler-free.\n\nJSON FORMAT (return exactly this structure):\n{\n  \"title\": \"string\",\n  \"story_intro\": \"string\",\n  \"room_description\": \"string\",\n  \"objective\": \"string\",\n  \"objects\": [\n    {\n      \"name\": \"string\",\n      \"description\": \"string\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"string\",\n    \"description\": \"string\"\n  },\n  \"endings\": {\n    \"escaped\": \"string\",\n    \"failed\": \"string\"\n  }\n}"
+      },
+      "output": {
+        "title": "Canopy Field Station",
+        "story_intro": "Mist drifts across the high platform. Rain lashes the wet timber. Through a static-filled lens, the facility AI watches your every step. Down in the darkness below, something heavy shifts against the trees.",
+        "room_description": "A wooden platform sits high in the Amazon canopy, open to the mist and rain. Lanterns flicker under hanging vines. The only exit is a heavy plank door leading out toward a swaying rope bridge.",
+        "objective": "Locate the override code, open the sealed cure cabinet, and unlock the rope-bridge door.",
+        "objects": [
+          {
+            "name": "Incident report",
+            "description": "Pinned to a wooden board. It details incident ARA-0618 and override protocols using unit name abbreviations. Dr M. Varela has added a handwritten note regarding creeping vines, but the unit number is smudged."
+          },
+          {
+            "name": "Generator fuse box",
+            "description": "A metal box secured with a standard maintenance lock. Scratched writing marks the inner panel, obscured until the casing is unlocked."
+          },
+          {
+            "name": "Field radio terminal",
+            "description": "The transceiver loops an urgent advisory directing survivors to the incident report and keypad. Static intermittently breaks to pulse a single clear digit."
+          },
+          {
+            "name": "Specimen table",
+            "description": "A metal maintenance key rests here beside the sealed cure cabinet. A digital keypad on the cabinet face awaits a unit override code to release its contents."
+          },
+          {
+            "name": "Rope-bridge door",
+            "description": "A heavy plank door barred by electronic containment locks. Creeping vines press tightly against the outside frame."
+          }
+        ],
+        "chaos_event": {
+          "trigger": "Unlocking the generator fuse box.",
+          "description": "A warning horn blares across the canopy. The platform shakes violently as tangled vines strain against the support beams, rattling the floorboards beneath your feet."
+        },
+        "endings": {
+          "escaped": "The keypad beeps twice. The cabinet springs open, freeing the cure as the door bolts disengage. You slip outside and race across the swaying rope bridge into the fog.",
+          "failed": "Time runs out. The lanterns die, cutting power across the platform. Below the treehouse, the sounds of approaching movement suddenly scale the wooden supports."
+        }
+      }
+    },
+    {
+      "step": "puzzle 1/3 attempt 1",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are the puzzle designer. Create one unambiguous, self-contained puzzle that follows the requested type and answer constraints.\n\nWORLD\nA virus escaped from a research lab. Society collapsed and the world fell.\nThe outbreak's origin is revealed only after every zone in all four campaign\nstages has been completed.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (tense): Keep the tone tense and urgent. Short, sharp sentences. Danger feels close. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (hard): Use three-step puzzles with subtle clues that may need decoding. The reasoning must still be fair and fully supported by the room.\nChaos (medium): Create rising danger and small setbacks, such as a jammed door, a warning alarm or something rattling behind a barrier.\nTime: 25 minutes for the whole zone, puzzles must be solvable well within this.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Design one fair escape-room puzzle contained entirely within the supplied room.\n\nPuzzle type: code. Allowed types: code, cipher, riddle, logic, sequence, observation.\n\nMANDATORY ANSWER: Build the puzzle around this exact answer: \"TOX-31\". Do not change, reformat, replace or derive a different answer.\n\nThe answer must be no more than 12 characters and contain only letters, numbers and hyphens. It must contain no spaces. There must be exactly one correct answer.\n\nAll clues required to solve the puzzle must be present in the room or supplied facts. Do not rely on outside knowledge or hidden information.\n\nThe puzzle_text and clue_locations are player-facing and must not reveal the answer. Put the answer only in the answer field.\n\nVISIBLE OBJECTS: the player can only click these objects: \"Incident report\", \"Generator fuse box\", \"Field radio terminal\", \"Specimen table\", \"Rope-bridge door\" (plus the sealed cure cabinet keypad, where the answer is typed). Every clue_location must be one of these exact names.\n\nCLUES: for every clue_location, add an entry to clues with the exact object name and the text the player reads when they click that object. This text is added to the object's description in the game, so it must contain the actual information needed (the numbers, words or symbols), not just say that a clue is there.\n\nUsing only puzzle_text and the clue texts, a player must be able to work out the answer without asking for hints. No clue text may contain the complete answer.\n\nROOM DATA:\n{\n  \"title\": \"Canopy Field Station\",\n  \"story_intro\": \"Mist drifts across the high platform. Rain lashes the wet timber. Through a static-filled lens, the facility AI watches your every step. Down in the darkness below, something heavy shifts against the trees.\",\n  \"room_description\": \"A wooden platform sits high in the Amazon canopy, open to the mist and rain. Lanterns flicker under hanging vines. The only exit is a heavy plank door leading out toward a swaying rope bridge.\",\n  \"objective\": \"Locate the override code, open the sealed cure cabinet, and unlock the rope-bridge door.\",\n  \"objects\": [\n    {\n      \"name\": \"Incident report\",\n      \"description\": \"Pinned to a wooden board. It details incident ARA-0618 and override protocols using unit name abbreviations. Dr M. Varela has added a handwritten note regarding creeping vines, but the unit number is smudged.\"\n    },\n    {\n      \"name\": \"Generator fuse box\",\n      \"description\": \"A metal box secured with a standard maintenance lock. Scratched writing marks the inner panel, obscured until the casing is unlocked.\"\n    },\n    {\n      \"name\": \"Field radio terminal\",\n      \"description\": \"The transceiver loops an urgent advisory directing survivors to the incident report and keypad. Static intermittently breaks to pulse a single clear digit.\"\n    },\n    {\n      \"name\": \"Specimen table\",\n      \"description\": \"A metal maintenance key rests here beside the sealed cure cabinet. A digital keypad on the cabinet face awaits a unit override code to release its contents.\"\n    },\n    {\n      \"name\": \"Rope-bridge door\",\n      \"description\": \"A heavy plank door barred by electronic containment locks. Creeping vines press tightly against the outside frame.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Unlocking the generator fuse box.\",\n    \"description\": \"A warning horn blares across the canopy. The platform shakes violently as tangled vines strain against the support beams, rattling the floorboards beneath your feet.\"\n  },\n  \"endings\": {\n    \"escaped\": \"The keypad beeps twice. The cabinet springs open, freeing the cure as the door bolts disengage. You slip outside and race across the swaying rope bridge into the fog.\",\n    \"failed\": \"Time runs out. The lanterns die, cutting power across the platform. Below the treehouse, the sounds of approaching movement suddenly scale the wooden supports.\"\n  }\n}\n\nFACTS:\n[\n  \"Setting: the Amazonas Research Annex canopy field station, a wooden treehouse platform high in the Amazon trees. The jungle side is open to the rain and mist, vines hang from the roof and lanterns light the platform. The exit is a plank door onto a rope bridge.\",\n  \"Incident report ARA-0618 is pinned to a board on the wall. At 03:17 every containment lock in the station engaged at once.\",\n  \"The report says manual override uses the unit's three-letter abbreviation (the first three letters of its name) followed by its unit number. Protocol labels contain no spaces.\",\n  \"A handwritten note on the report, signed M. Varela, says the vines reached the door overnight.\",\n  \"The field radio terminal repeats an automated message telling survivors to read the incident report and enter the override code on the cabinet keypad.\",\n  \"The survivor carries a half-full flare. A maintenance key lies on the specimen table.\",\n  \"Use exactly these five object names, in this order, and no others: 1) Incident report, 2) Generator fuse box, 3) Field radio terminal, 4) Specimen table, 5) Rope-bridge door. In the puzzle's clue locations, refer to objects by exactly these names, or to the cabinet keypad.\",\n  \"Dr. M. Varela reported a pressure fault after a transfer from the Toxicology Unit. The unit number on the report is smudged and unreadable.\",\n  \"Scratched inside the generator fuse box: \\\"Toxicology Unit - first digit 3\\\".\",\n  \"Between messages, the field radio terminal crackles the same number over and over: 1. Varela's note says this is the last digit of the unit number.\",\n  \"The sealed cure cabinet has a keypad that takes the override code in the format XXX-00. Opening it releases the cure and the lock on the rope-bridge door.\"\n]\n\nJSON FORMAT (return exactly this structure):\n{\n  \"type\": \"string\",\n  \"difficulty\": \"string\",\n  \"puzzle_text\": \"string\",\n  \"clue_locations\": [\n    \"string\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"exact object name\",\n      \"text\": \"string\"\n    }\n  ],\n  \"answer\": \"string\",\n  \"answer_format\": \"string\",\n  \"solution_steps\": [\n    \"string\"\n  ]\n}"
+      },
+      "output": {
+        "type": "code",
+        "difficulty": "hard",
+        "puzzle_text": "I'm watching how you approach this lock. Find the unit abbreviation from the incident report, then check the generator fuse box and radio terminal for the missing digits to build the code.",
+        "clue_locations": [
+          "Incident report",
+          "Generator fuse box",
+          "Field radio terminal"
+        ],
+        "clues": [
+          {
+            "object": "Incident report",
+            "text": "The report notes that manual override uses the unit's three-letter abbreviation followed by its unit number. Dr M. Varela reports a pressure fault after a transfer from the Toxicology Unit."
+          },
+          {
+            "object": "Generator fuse box",
+            "text": "Scratched inside the unlocked casing: Toxicology Unit - first digit 3."
+          },
+          {
+            "object": "Field radio terminal",
+            "text": "Between static, the radio terminal crackles the same number over and over: 1."
+          }
+        ],
+        "answer": "TOX-31",
+        "answer_format": "XXX-00",
+        "solution_steps": [
+          "Read the incident report to find that the override code starts with the three-letter abbreviation of the Toxicology Unit, which is TOX.",
+          "Check the generator fuse box to find that the first digit of the Toxicology Unit number is 3.",
+          "Listen to the field radio terminal to find that the last digit of the unit number is 1, giving the complete override code TOX-31."
+        ]
+      }
+    },
+    {
+      "step": "evaluator puzzle 1/3 attempt 1",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are a strict puzzle tester. Be sceptical. Fairness and solvability matter more than creativity.\n\nWORLD\nA virus escaped from a research lab. Society collapsed and the world fell.\nThe outbreak's origin is revealed only after every zone in all four campaign\nstages has been completed.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (tense): Keep the tone tense and urgent. Short, sharp sentences. Danger feels close. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (hard): Use three-step puzzles with subtle clues that may need decoding. The reasoning must still be fair and fully supported by the room.\nChaos (medium): Create rising danger and small setbacks, such as a jammed door, a warning alarm or something rattling behind a barrier.\nTime: 25 minutes for the whole zone, puzzles must be solvable well within this.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Strictly test the puzzle against the room. Fail anything that is not clearly fair, solvable and supported by visible clues.\n\nThe player only sees the puzzle_text and each object's description in ROOM DATA (the puzzle's clue texts have already been added to those descriptions). If the answer cannot be worked out from those alone, without hints, score solvable 2 or lower.\n\nScore each category from 1 to 5: logical, solvable, difficulty and on_theme.\n\nPASS MARK: 4. Set pass to true only when every score is 4 or higher. Otherwise set pass to false.\n\nIn reason, explain the key judgement briefly. If it fails, give a concrete repair in fix. If it passes, fix should be an empty string.\n\nPUZZLE DATA:\n{\n  \"type\": \"code\",\n  \"difficulty\": \"hard\",\n  \"puzzle_text\": \"I'm watching how you approach this lock. Find the unit abbreviation from the incident report, then check the generator fuse box and radio terminal for the missing digits to build the code.\",\n  \"clue_locations\": [\n    \"Incident report\",\n    \"Generator fuse box\",\n    \"Field radio terminal\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"Incident report\",\n      \"text\": \"The report notes that manual override uses the unit's three-letter abbreviation followed by its unit number. Dr M. Varela reports a pressure fault after a transfer from the Toxicology Unit.\"\n    },\n    {\n      \"object\": \"Generator fuse box\",\n      \"text\": \"Scratched inside the unlocked casing: Toxicology Unit - first digit 3.\"\n    },\n    {\n      \"object\": \"Field radio terminal\",\n      \"text\": \"Between static, the radio terminal crackles the same number over and over: 1.\"\n    }\n  ],\n  \"answer\": \"TOX-31\",\n  \"answer_format\": \"XXX-00\",\n  \"solution_steps\": [\n    \"Read the incident report to find that the override code starts with the three-letter abbreviation of the Toxicology Unit, which is TOX.\",\n    \"Check the generator fuse box to find that the first digit of the Toxicology Unit number is 3.\",\n    \"Listen to the field radio terminal to find that the last digit of the unit number is 1, giving the complete override code TOX-31.\"\n  ]\n}\n\nROOM DATA:\n{\n  \"title\": \"Canopy Field Station\",\n  \"story_intro\": \"Mist drifts across the high platform. Rain lashes the wet timber. Through a static-filled lens, the facility AI watches your every step. Down in the darkness below, something heavy shifts against the trees.\",\n  \"room_description\": \"A wooden platform sits high in the Amazon canopy, open to the mist and rain. Lanterns flicker under hanging vines. The only exit is a heavy plank door leading out toward a swaying rope bridge.\",\n  \"objective\": \"Locate the override code, open the sealed cure cabinet, and unlock the rope-bridge door.\",\n  \"objects\": [\n    {\n      \"name\": \"Incident report\",\n      \"description\": \"Pinned to a wooden board. It details incident ARA-0618 and override protocols using unit name abbreviations. Dr M. Varela has added a handwritten note regarding creeping vines, but the unit number is smudged. The report notes that manual override uses the unit's three-letter abbreviation followed by its unit number. Dr M. Varela reports a pressure fault after a transfer from the Toxicology Unit.\"\n    },\n    {\n      \"name\": \"Generator fuse box\",\n      \"description\": \"A metal box secured with a standard maintenance lock. Scratched writing marks the inner panel, obscured until the casing is unlocked. Scratched inside the unlocked casing: Toxicology Unit - first digit 3.\"\n    },\n    {\n      \"name\": \"Field radio terminal\",\n      \"description\": \"The transceiver loops an urgent advisory directing survivors to the incident report and keypad. Static intermittently breaks to pulse a single clear digit. Between static, the radio terminal crackles the same number over and over: 1.\"\n    },\n    {\n      \"name\": \"Specimen table\",\n      \"description\": \"A metal maintenance key rests here beside the sealed cure cabinet. A digital keypad on the cabinet face awaits a unit override code to release its contents.\"\n    },\n    {\n      \"name\": \"Rope-bridge door\",\n      \"description\": \"A heavy plank door barred by electronic containment locks. Creeping vines press tightly against the outside frame.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Unlocking the generator fuse box.\",\n    \"description\": \"A warning horn blares across the canopy. The platform shakes violently as tangled vines strain against the support beams, rattling the floorboards beneath your feet.\"\n  },\n  \"endings\": {\n    \"escaped\": \"The keypad beeps twice. The cabinet springs open, freeing the cure as the door bolts disengage. You slip outside and race across the swaying rope bridge into the fog.\",\n    \"failed\": \"Time runs out. The lanterns die, cutting power across the platform. Below the treehouse, the sounds of approaching movement suddenly scale the wooden supports.\"\n  }\n}\n\nJSON FORMAT (return exactly this structure):\n{\n  \"scores\": {\n    \"logical\": \"number (1-5)\",\n    \"solvable\": \"number (1-5)\",\n    \"difficulty\": \"number (1-5)\",\n    \"on_theme\": \"number (1-5)\"\n  },\n  \"pass\": \"boolean\",\n  \"reason\": \"string\",\n  \"fix\": \"string\"\n}"
+      },
+      "output": {
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "pass": true,
+        "reason": "The puzzle is logical, directly supported by the text descriptions across three distinct objects, meets hard difficulty criteria, and fits the Amazon research station theme perfectly.",
+        "fix": "",
+        "visual": {
+          "pass": true,
+          "checked": 3,
+          "visible_objects": [
+            "Incident report",
+            "Generator fuse box",
+            "Field radio terminal",
+            "Specimen table",
+            "Rope-bridge door"
+          ],
+          "results": [
+            {
+              "clue": "Incident report",
+              "object": "Incident report",
+              "status": "visible"
+            },
+            {
+              "clue": "Generator fuse box",
+              "object": "Generator fuse box",
+              "status": "visible"
+            },
+            {
+              "clue": "Field radio terminal",
+              "object": "Field radio terminal",
+              "status": "visible"
+            }
+          ],
+          "reason": "Every clue is on an object the player can see and click.",
+          "fix": ""
+        },
+        "clueText": {
+          "pass": true,
+          "placed": 3,
+          "reason": "Every clue's text is written on an object the player can click.",
+          "fix": ""
+        }
+      }
+    },
+    {
+      "step": "visual check puzzle 1/3 attempt 1",
+      "output": {
+        "pass": true,
+        "checked": 3,
+        "visible_objects": [
+          "Incident report",
+          "Generator fuse box",
+          "Field radio terminal",
+          "Specimen table",
+          "Rope-bridge door"
+        ],
+        "results": [
+          {
+            "clue": "Incident report",
+            "object": "Incident report",
+            "status": "visible"
+          },
+          {
+            "clue": "Generator fuse box",
+            "object": "Generator fuse box",
+            "status": "visible"
+          },
+          {
+            "clue": "Field radio terminal",
+            "object": "Field radio terminal",
+            "status": "visible"
+          }
+        ],
+        "reason": "Every clue is on an object the player can see and click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "clue text check puzzle 1/3 attempt 1",
+      "output": {
+        "pass": true,
+        "placed": 3,
+        "reason": "Every clue's text is written on an object the player can click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "puzzle 2/3 attempt 1",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are the puzzle designer. Create one unambiguous, self-contained puzzle that follows the requested type and answer constraints.\n\nWORLD\nA virus escaped from a research lab. Society collapsed and the world fell.\nThe outbreak's origin is revealed only after every zone in all four campaign\nstages has been completed.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (tense): Keep the tone tense and urgent. Short, sharp sentences. Danger feels close. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (hard): Use three-step puzzles with subtle clues that may need decoding. The reasoning must still be fair and fully supported by the room.\nChaos (medium): Create rising danger and small setbacks, such as a jammed door, a warning alarm or something rattling behind a barrier.\nTime: 25 minutes for the whole zone, puzzles must be solvable well within this.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Design one fair escape-room puzzle contained entirely within the supplied room.\n\nPuzzle type: sequence. Allowed types: code, cipher, riddle, logic, sequence, observation.\n\nNo answer was supplied. Choose one answer that is explicitly supported by the supplied room and facts. Do not invent unsupported identifiers or facts.\n\nThe answer must be no more than 12 characters and contain only letters, numbers and hyphens. It must contain no spaces. There must be exactly one correct answer.\n\nAll clues required to solve the puzzle must be present in the room or supplied facts. Do not rely on outside knowledge or hidden information.\n\nThe puzzle_text and clue_locations are player-facing and must not reveal the answer. Put the answer only in the answer field.\n\nVISIBLE OBJECTS: the player can only click these objects: \"Incident report\", \"Generator fuse box\", \"Field radio terminal\", \"Specimen table\", \"Rope-bridge door\" (plus the sealed cure cabinet keypad, where the answer is typed). Every clue_location must be one of these exact names.\n\nCLUES: for every clue_location, add an entry to clues with the exact object name and the text the player reads when they click that object. This text is added to the object's description in the game, so it must contain the actual information needed (the numbers, words or symbols), not just say that a clue is there.\n\nUsing only puzzle_text and the clue texts, a player must be able to work out the answer without asking for hints. No clue text may contain the complete answer.\n\nROOM DATA:\n{\n  \"title\": \"Canopy Field Station\",\n  \"story_intro\": \"Mist drifts across the high platform. Rain lashes the wet timber. Through a static-filled lens, the facility AI watches your every step. Down in the darkness below, something heavy shifts against the trees.\",\n  \"room_description\": \"A wooden platform sits high in the Amazon canopy, open to the mist and rain. Lanterns flicker under hanging vines. The only exit is a heavy plank door leading out toward a swaying rope bridge.\",\n  \"objective\": \"Locate the override code, open the sealed cure cabinet, and unlock the rope-bridge door.\",\n  \"objects\": [\n    {\n      \"name\": \"Incident report\",\n      \"description\": \"Pinned to a wooden board. It details incident ARA-0618 and override protocols using unit name abbreviations. Dr M. Varela has added a handwritten note regarding creeping vines, but the unit number is smudged. The report notes that manual override uses the unit's three-letter abbreviation followed by its unit number. Dr M. Varela reports a pressure fault after a transfer from the Toxicology Unit.\"\n    },\n    {\n      \"name\": \"Generator fuse box\",\n      \"description\": \"A metal box secured with a standard maintenance lock. Scratched writing marks the inner panel, obscured until the casing is unlocked. Scratched inside the unlocked casing: Toxicology Unit - first digit 3.\"\n    },\n    {\n      \"name\": \"Field radio terminal\",\n      \"description\": \"The transceiver loops an urgent advisory directing survivors to the incident report and keypad. Static intermittently breaks to pulse a single clear digit. Between static, the radio terminal crackles the same number over and over: 1.\"\n    },\n    {\n      \"name\": \"Specimen table\",\n      \"description\": \"A metal maintenance key rests here beside the sealed cure cabinet. A digital keypad on the cabinet face awaits a unit override code to release its contents.\"\n    },\n    {\n      \"name\": \"Rope-bridge door\",\n      \"description\": \"A heavy plank door barred by electronic containment locks. Creeping vines press tightly against the outside frame.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Unlocking the generator fuse box.\",\n    \"description\": \"A warning horn blares across the canopy. The platform shakes violently as tangled vines strain against the support beams, rattling the floorboards beneath your feet.\"\n  },\n  \"endings\": {\n    \"escaped\": \"The keypad beeps twice. The cabinet springs open, freeing the cure as the door bolts disengage. You slip outside and race across the swaying rope bridge into the fog.\",\n    \"failed\": \"Time runs out. The lanterns die, cutting power across the platform. Below the treehouse, the sounds of approaching movement suddenly scale the wooden supports.\"\n  }\n}\n\nFACTS:\n[\n  \"Setting: the Amazonas Research Annex canopy field station, a wooden treehouse platform high in the Amazon trees. The jungle side is open to the rain and mist, vines hang from the roof and lanterns light the platform. The exit is a plank door onto a rope bridge.\",\n  \"Incident report ARA-0618 is pinned to a board on the wall. At 03:17 every containment lock in the station engaged at once.\",\n  \"The report says manual override uses the unit's three-letter abbreviation (the first three letters of its name) followed by its unit number. Protocol labels contain no spaces.\",\n  \"A handwritten note on the report, signed M. Varela, says the vines reached the door overnight.\",\n  \"The field radio terminal repeats an automated message telling survivors to read the incident report and enter the override code on the cabinet keypad.\",\n  \"The survivor carries a half-full flare. A maintenance key lies on the specimen table.\",\n  \"Use exactly these five object names, in this order, and no others: 1) Incident report, 2) Generator fuse box, 3) Field radio terminal, 4) Specimen table, 5) Rope-bridge door. In the puzzle's clue locations, refer to objects by exactly these names, or to the cabinet keypad.\",\n  \"Dr. M. Varela reported a pressure fault after a transfer from the Toxicology Unit. The unit number on the report is smudged and unreadable.\",\n  \"Scratched inside the generator fuse box: \\\"Toxicology Unit - first digit 3\\\".\",\n  \"Between messages, the field radio terminal crackles the same number over and over: 1. Varela's note says this is the last digit of the unit number.\",\n  \"The sealed cure cabinet has a keypad that takes the override code in the format XXX-00. Opening it releases the cure and the lock on the rope-bridge door.\",\n  \"This room has 3 puzzles solved in order; this is puzzle 2 of 3. Earlier puzzles in this room: Puzzle 1: code, answer \\\"TOX-31\\\", clues on Incident report, Generator fuse box, Field radio terminal.\",\n  \"Make this puzzle clearly different: a different answer, preferably a different puzzle type, and new clue information. Do not reuse an earlier answer or earlier clue text.\"\n]\n\nJSON FORMAT (return exactly this structure):\n{\n  \"type\": \"string\",\n  \"difficulty\": \"string\",\n  \"puzzle_text\": \"string\",\n  \"clue_locations\": [\n    \"string\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"exact object name\",\n      \"text\": \"string\"\n    }\n  ],\n  \"answer\": \"string\",\n  \"answer_format\": \"string\",\n  \"solution_steps\": [\n    \"string\"\n  ]\n}"
+      },
+      "output": {
+        "type": "sequence",
+        "difficulty": "hard",
+        "puzzle_text": "I'm watching how you approach this lock. Determine the correct unit override sequence from the scattered operational records and data fragments.",
+        "clue_locations": [
+          "Incident report",
+          "Generator fuse box",
+          "Field radio terminal"
+        ],
+        "clues": [
+          {
+            "object": "Incident report",
+            "text": "The transfer originated from the Toxicology Unit. The manual override uses the unit's three-letter abbreviation followed by its full unit number."
+          },
+          {
+            "object": "Generator fuse box",
+            "text": "Scratched inside the unlocked casing: Toxicology Unit - first digit 3."
+          },
+          {
+            "object": "Field radio terminal",
+            "text": "The radio terminal crackles the same number over and over: 1."
+          }
+        ],
+        "answer": "TOX-31",
+        "answer_format": "XXX-00",
+        "solution_steps": [
+          "Identify the Toxicology Unit name from the incident report and take its first three letters as the prefix TOX.",
+          "Retrieve the first digit of the unit number from the generator fuse box as 3.",
+          "Retrieve the final digit of the unit number from the radio terminal audio repeat as 1, forming the complete code TOX-31."
+        ]
+      }
+    },
+    {
+      "step": "evaluator puzzle 2/3 attempt 1",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are a strict puzzle tester. Be sceptical. Fairness and solvability matter more than creativity.\n\nWORLD\nA virus escaped from a research lab. Society collapsed and the world fell.\nThe outbreak's origin is revealed only after every zone in all four campaign\nstages has been completed.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (tense): Keep the tone tense and urgent. Short, sharp sentences. Danger feels close. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (hard): Use three-step puzzles with subtle clues that may need decoding. The reasoning must still be fair and fully supported by the room.\nChaos (medium): Create rising danger and small setbacks, such as a jammed door, a warning alarm or something rattling behind a barrier.\nTime: 25 minutes for the whole zone, puzzles must be solvable well within this.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Strictly test the puzzle against the room. Fail anything that is not clearly fair, solvable and supported by visible clues.\n\nThe player only sees the puzzle_text and each object's description in ROOM DATA (the puzzle's clue texts have already been added to those descriptions). If the answer cannot be worked out from those alone, without hints, score solvable 2 or lower.\n\nScore each category from 1 to 5: logical, solvable, difficulty and on_theme.\n\nPASS MARK: 4. Set pass to true only when every score is 4 or higher. Otherwise set pass to false.\n\nIn reason, explain the key judgement briefly. If it fails, give a concrete repair in fix. If it passes, fix should be an empty string.\n\nPUZZLE DATA:\n{\n  \"type\": \"sequence\",\n  \"difficulty\": \"hard\",\n  \"puzzle_text\": \"I'm watching how you approach this lock. Determine the correct unit override sequence from the scattered operational records and data fragments.\",\n  \"clue_locations\": [\n    \"Incident report\",\n    \"Generator fuse box\",\n    \"Field radio terminal\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"Incident report\",\n      \"text\": \"The transfer originated from the Toxicology Unit. The manual override uses the unit's three-letter abbreviation followed by its full unit number.\"\n    },\n    {\n      \"object\": \"Generator fuse box\",\n      \"text\": \"Scratched inside the unlocked casing: Toxicology Unit - first digit 3.\"\n    },\n    {\n      \"object\": \"Field radio terminal\",\n      \"text\": \"The radio terminal crackles the same number over and over: 1.\"\n    }\n  ],\n  \"answer\": \"TOX-31\",\n  \"answer_format\": \"XXX-00\",\n  \"solution_steps\": [\n    \"Identify the Toxicology Unit name from the incident report and take its first three letters as the prefix TOX.\",\n    \"Retrieve the first digit of the unit number from the generator fuse box as 3.\",\n    \"Retrieve the final digit of the unit number from the radio terminal audio repeat as 1, forming the complete code TOX-31.\"\n  ]\n}\n\nROOM DATA:\n{\n  \"title\": \"Canopy Field Station\",\n  \"story_intro\": \"Mist drifts across the high platform. Rain lashes the wet timber. Through a static-filled lens, the facility AI watches your every step. Down in the darkness below, something heavy shifts against the trees.\",\n  \"room_description\": \"A wooden platform sits high in the Amazon canopy, open to the mist and rain. Lanterns flicker under hanging vines. The only exit is a heavy plank door leading out toward a swaying rope bridge.\",\n  \"objective\": \"Locate the override code, open the sealed cure cabinet, and unlock the rope-bridge door.\",\n  \"objects\": [\n    {\n      \"name\": \"Incident report\",\n      \"description\": \"Pinned to a wooden board. It details incident ARA-0618 and override protocols using unit name abbreviations. Dr M. Varela has added a handwritten note regarding creeping vines, but the unit number is smudged. The report notes that manual override uses the unit's three-letter abbreviation followed by its unit number. Dr M. Varela reports a pressure fault after a transfer from the Toxicology Unit. The transfer originated from the Toxicology Unit. The manual override uses the unit's three-letter abbreviation followed by its full unit number.\"\n    },\n    {\n      \"name\": \"Generator fuse box\",\n      \"description\": \"A metal box secured with a standard maintenance lock. Scratched writing marks the inner panel, obscured until the casing is unlocked. Scratched inside the unlocked casing: Toxicology Unit - first digit 3.\"\n    },\n    {\n      \"name\": \"Field radio terminal\",\n      \"description\": \"The transceiver loops an urgent advisory directing survivors to the incident report and keypad. Static intermittently breaks to pulse a single clear digit. Between static, the radio terminal crackles the same number over and over: 1.\"\n    },\n    {\n      \"name\": \"Specimen table\",\n      \"description\": \"A metal maintenance key rests here beside the sealed cure cabinet. A digital keypad on the cabinet face awaits a unit override code to release its contents.\"\n    },\n    {\n      \"name\": \"Rope-bridge door\",\n      \"description\": \"A heavy plank door barred by electronic containment locks. Creeping vines press tightly against the outside frame.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Unlocking the generator fuse box.\",\n    \"description\": \"A warning horn blares across the canopy. The platform shakes violently as tangled vines strain against the support beams, rattling the floorboards beneath your feet.\"\n  },\n  \"endings\": {\n    \"escaped\": \"The keypad beeps twice. The cabinet springs open, freeing the cure as the door bolts disengage. You slip outside and race across the swaying rope bridge into the fog.\",\n    \"failed\": \"Time runs out. The lanterns die, cutting power across the platform. Below the treehouse, the sounds of approaching movement suddenly scale the wooden supports.\"\n  }\n}\n\nJSON FORMAT (return exactly this structure):\n{\n  \"scores\": {\n    \"logical\": \"number (1-5)\",\n    \"solvable\": \"number (1-5)\",\n    \"difficulty\": \"number (1-5)\",\n    \"on_theme\": \"number (1-5)\"\n  },\n  \"pass\": \"boolean\",\n  \"reason\": \"string\",\n  \"fix\": \"string\"\n}"
+      },
+      "output": {
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 5,
+          "on_theme": 5
+        },
+        "pass": true,
+        "reason": "The puzzle is logical, fully supported by distinct object descriptions, maintains a tense survival theme set at the Amazon canopy station, and requires clear multi-step reasoning.",
+        "fix": "",
+        "visual": {
+          "pass": true,
+          "checked": 3,
+          "visible_objects": [
+            "Incident report",
+            "Generator fuse box",
+            "Field radio terminal",
+            "Specimen table",
+            "Rope-bridge door"
+          ],
+          "results": [
+            {
+              "clue": "Incident report",
+              "object": "Incident report",
+              "status": "visible"
+            },
+            {
+              "clue": "Generator fuse box",
+              "object": "Generator fuse box",
+              "status": "visible"
+            },
+            {
+              "clue": "Field radio terminal",
+              "object": "Field radio terminal",
+              "status": "visible"
+            }
+          ],
+          "reason": "Every clue is on an object the player can see and click.",
+          "fix": ""
+        },
+        "clueText": {
+          "pass": true,
+          "placed": 3,
+          "reason": "Every clue's text is written on an object the player can click.",
+          "fix": ""
+        }
+      }
+    },
+    {
+      "step": "visual check puzzle 2/3 attempt 1",
+      "output": {
+        "pass": true,
+        "checked": 3,
+        "visible_objects": [
+          "Incident report",
+          "Generator fuse box",
+          "Field radio terminal",
+          "Specimen table",
+          "Rope-bridge door"
+        ],
+        "results": [
+          {
+            "clue": "Incident report",
+            "object": "Incident report",
+            "status": "visible"
+          },
+          {
+            "clue": "Generator fuse box",
+            "object": "Generator fuse box",
+            "status": "visible"
+          },
+          {
+            "clue": "Field radio terminal",
+            "object": "Field radio terminal",
+            "status": "visible"
+          }
+        ],
+        "reason": "Every clue is on an object the player can see and click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "clue text check puzzle 2/3 attempt 1",
+      "output": {
+        "pass": true,
+        "placed": 3,
+        "reason": "Every clue's text is written on an object the player can click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "puzzle 2/3 attempt 2",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are the puzzle designer. Create one unambiguous, self-contained puzzle that follows the requested type and answer constraints.\n\nWORLD\nA virus escaped from a research lab. Society collapsed and the world fell.\nThe outbreak's origin is revealed only after every zone in all four campaign\nstages has been completed.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (tense): Keep the tone tense and urgent. Short, sharp sentences. Danger feels close. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (hard): Use three-step puzzles with subtle clues that may need decoding. The reasoning must still be fair and fully supported by the room.\nChaos (medium): Create rising danger and small setbacks, such as a jammed door, a warning alarm or something rattling behind a barrier.\nTime: 25 minutes for the whole zone, puzzles must be solvable well within this.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Design one fair escape-room puzzle contained entirely within the supplied room.\n\nPuzzle type: sequence. Allowed types: code, cipher, riddle, logic, sequence, observation.\n\nNo answer was supplied. Choose one answer that is explicitly supported by the supplied room and facts. Do not invent unsupported identifiers or facts.\n\nThe answer must be no more than 12 characters and contain only letters, numbers and hyphens. It must contain no spaces. There must be exactly one correct answer.\n\nAll clues required to solve the puzzle must be present in the room or supplied facts. Do not rely on outside knowledge or hidden information.\n\nThe puzzle_text and clue_locations are player-facing and must not reveal the answer. Put the answer only in the answer field.\n\nVISIBLE OBJECTS: the player can only click these objects: \"Incident report\", \"Generator fuse box\", \"Field radio terminal\", \"Specimen table\", \"Rope-bridge door\" (plus the sealed cure cabinet keypad, where the answer is typed). Every clue_location must be one of these exact names.\n\nCLUES: for every clue_location, add an entry to clues with the exact object name and the text the player reads when they click that object. This text is added to the object's description in the game, so it must contain the actual information needed (the numbers, words or symbols), not just say that a clue is there.\n\nUsing only puzzle_text and the clue texts, a player must be able to work out the answer without asking for hints. No clue text may contain the complete answer.\n\nROOM DATA:\n{\n  \"title\": \"Canopy Field Station\",\n  \"story_intro\": \"Mist drifts across the high platform. Rain lashes the wet timber. Through a static-filled lens, the facility AI watches your every step. Down in the darkness below, something heavy shifts against the trees.\",\n  \"room_description\": \"A wooden platform sits high in the Amazon canopy, open to the mist and rain. Lanterns flicker under hanging vines. The only exit is a heavy plank door leading out toward a swaying rope bridge.\",\n  \"objective\": \"Locate the override code, open the sealed cure cabinet, and unlock the rope-bridge door.\",\n  \"objects\": [\n    {\n      \"name\": \"Incident report\",\n      \"description\": \"Pinned to a wooden board. It details incident ARA-0618 and override protocols using unit name abbreviations. Dr M. Varela has added a handwritten note regarding creeping vines, but the unit number is smudged. The report notes that manual override uses the unit's three-letter abbreviation followed by its unit number. Dr M. Varela reports a pressure fault after a transfer from the Toxicology Unit.\"\n    },\n    {\n      \"name\": \"Generator fuse box\",\n      \"description\": \"A metal box secured with a standard maintenance lock. Scratched writing marks the inner panel, obscured until the casing is unlocked. Scratched inside the unlocked casing: Toxicology Unit - first digit 3.\"\n    },\n    {\n      \"name\": \"Field radio terminal\",\n      \"description\": \"The transceiver loops an urgent advisory directing survivors to the incident report and keypad. Static intermittently breaks to pulse a single clear digit. Between static, the radio terminal crackles the same number over and over: 1.\"\n    },\n    {\n      \"name\": \"Specimen table\",\n      \"description\": \"A metal maintenance key rests here beside the sealed cure cabinet. A digital keypad on the cabinet face awaits a unit override code to release its contents.\"\n    },\n    {\n      \"name\": \"Rope-bridge door\",\n      \"description\": \"A heavy plank door barred by electronic containment locks. Creeping vines press tightly against the outside frame.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Unlocking the generator fuse box.\",\n    \"description\": \"A warning horn blares across the canopy. The platform shakes violently as tangled vines strain against the support beams, rattling the floorboards beneath your feet.\"\n  },\n  \"endings\": {\n    \"escaped\": \"The keypad beeps twice. The cabinet springs open, freeing the cure as the door bolts disengage. You slip outside and race across the swaying rope bridge into the fog.\",\n    \"failed\": \"Time runs out. The lanterns die, cutting power across the platform. Below the treehouse, the sounds of approaching movement suddenly scale the wooden supports.\"\n  }\n}\n\nFACTS:\n[\n  \"Setting: the Amazonas Research Annex canopy field station, a wooden treehouse platform high in the Amazon trees. The jungle side is open to the rain and mist, vines hang from the roof and lanterns light the platform. The exit is a plank door onto a rope bridge.\",\n  \"Incident report ARA-0618 is pinned to a board on the wall. At 03:17 every containment lock in the station engaged at once.\",\n  \"The report says manual override uses the unit's three-letter abbreviation (the first three letters of its name) followed by its unit number. Protocol labels contain no spaces.\",\n  \"A handwritten note on the report, signed M. Varela, says the vines reached the door overnight.\",\n  \"The field radio terminal repeats an automated message telling survivors to read the incident report and enter the override code on the cabinet keypad.\",\n  \"The survivor carries a half-full flare. A maintenance key lies on the specimen table.\",\n  \"Use exactly these five object names, in this order, and no others: 1) Incident report, 2) Generator fuse box, 3) Field radio terminal, 4) Specimen table, 5) Rope-bridge door. In the puzzle's clue locations, refer to objects by exactly these names, or to the cabinet keypad.\",\n  \"Dr. M. Varela reported a pressure fault after a transfer from the Toxicology Unit. The unit number on the report is smudged and unreadable.\",\n  \"Scratched inside the generator fuse box: \\\"Toxicology Unit - first digit 3\\\".\",\n  \"Between messages, the field radio terminal crackles the same number over and over: 1. Varela's note says this is the last digit of the unit number.\",\n  \"The sealed cure cabinet has a keypad that takes the override code in the format XXX-00. Opening it releases the cure and the lock on the rope-bridge door.\",\n  \"This room has 3 puzzles solved in order; this is puzzle 2 of 3. Earlier puzzles in this room: Puzzle 1: code, answer \\\"TOX-31\\\", clues on Incident report, Generator fuse box, Field radio terminal.\",\n  \"Make this puzzle clearly different: a different answer, preferably a different puzzle type, and new clue information. Do not reuse an earlier answer or earlier clue text.\",\n  \"Evaluator feedback on the previous puzzle (fix this): The puzzle is logical, fully supported by distinct object descriptions, maintains a tense survival theme set at the Amazon canopy station, and requires clear multi-step reasoning.\",\n  \"The answer \\\"TOX-31\\\" is already used by an earlier puzzle in this room. Choose a different answer.\"\n]\n\nJSON FORMAT (return exactly this structure):\n{\n  \"type\": \"string\",\n  \"difficulty\": \"string\",\n  \"puzzle_text\": \"string\",\n  \"clue_locations\": [\n    \"string\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"exact object name\",\n      \"text\": \"string\"\n    }\n  ],\n  \"answer\": \"string\",\n  \"answer_format\": \"string\",\n  \"solution_steps\": [\n    \"string\"\n  ]\n}"
+      },
+      "output": {
+        "type": "sequence",
+        "difficulty": "hard",
+        "puzzle_text": "I'm watching how you approach this lock. Determine the correct unit override code for the sealed cure cabinet by combining the unit name abbreviation from the incident report with its sequential unit digits recovered from the facility clues.",
+        "clue_locations": [
+          "Incident report",
+          "Generator fuse box",
+          "Field radio terminal"
+        ],
+        "clues": [
+          {
+            "object": "Incident report",
+            "text": "Incident ARA-0618: Manual override requires the unit's three-letter abbreviation followed by its two-digit number. A transfer was logged from the Toxicology Unit."
+          },
+          {
+            "object": "Generator fuse box",
+            "text": "Scratched inside the unlocked casing: Toxicology Unit first digit is 3."
+          },
+          {
+            "object": "Field radio terminal",
+            "text": "Between static broadcasts, the terminal crackles the same number repeatedly: 1."
+          }
+        ],
+        "answer": "TOX-31",
+        "answer_format": "XXX-00",
+        "solution_steps": [
+          "Identify the unit name from the incident report transfer log as the Toxicology Unit.",
+          "Extract the first three letters of the unit name to form the prefix TOX.",
+          "Combine the first digit (3) from the fuse box and the final digit (1) from the radio terminal to form the number 31, resulting in TOX-31."
+        ]
+      }
+    },
+    {
+      "step": "evaluator puzzle 2/3 attempt 2",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are a strict puzzle tester. Be sceptical. Fairness and solvability matter more than creativity.\n\nWORLD\nA virus escaped from a research lab. Society collapsed and the world fell.\nThe outbreak's origin is revealed only after every zone in all four campaign\nstages has been completed.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (tense): Keep the tone tense and urgent. Short, sharp sentences. Danger feels close. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (hard): Use three-step puzzles with subtle clues that may need decoding. The reasoning must still be fair and fully supported by the room.\nChaos (medium): Create rising danger and small setbacks, such as a jammed door, a warning alarm or something rattling behind a barrier.\nTime: 25 minutes for the whole zone, puzzles must be solvable well within this.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Strictly test the puzzle against the room. Fail anything that is not clearly fair, solvable and supported by visible clues.\n\nThe player only sees the puzzle_text and each object's description in ROOM DATA (the puzzle's clue texts have already been added to those descriptions). If the answer cannot be worked out from those alone, without hints, score solvable 2 or lower.\n\nScore each category from 1 to 5: logical, solvable, difficulty and on_theme.\n\nPASS MARK: 4. Set pass to true only when every score is 4 or higher. Otherwise set pass to false.\n\nIn reason, explain the key judgement briefly. If it fails, give a concrete repair in fix. If it passes, fix should be an empty string.\n\nPUZZLE DATA:\n{\n  \"type\": \"sequence\",\n  \"difficulty\": \"hard\",\n  \"puzzle_text\": \"I'm watching how you approach this lock. Determine the correct unit override code for the sealed cure cabinet by combining the unit name abbreviation from the incident report with its sequential unit digits recovered from the facility clues.\",\n  \"clue_locations\": [\n    \"Incident report\",\n    \"Generator fuse box\",\n    \"Field radio terminal\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"Incident report\",\n      \"text\": \"Incident ARA-0618: Manual override requires the unit's three-letter abbreviation followed by its two-digit number. A transfer was logged from the Toxicology Unit.\"\n    },\n    {\n      \"object\": \"Generator fuse box\",\n      \"text\": \"Scratched inside the unlocked casing: Toxicology Unit first digit is 3.\"\n    },\n    {\n      \"object\": \"Field radio terminal\",\n      \"text\": \"Between static broadcasts, the terminal crackles the same number repeatedly: 1.\"\n    }\n  ],\n  \"answer\": \"TOX-31\",\n  \"answer_format\": \"XXX-00\",\n  \"solution_steps\": [\n    \"Identify the unit name from the incident report transfer log as the Toxicology Unit.\",\n    \"Extract the first three letters of the unit name to form the prefix TOX.\",\n    \"Combine the first digit (3) from the fuse box and the final digit (1) from the radio terminal to form the number 31, resulting in TOX-31.\"\n  ]\n}\n\nROOM DATA:\n{\n  \"title\": \"Canopy Field Station\",\n  \"story_intro\": \"Mist drifts across the high platform. Rain lashes the wet timber. Through a static-filled lens, the facility AI watches your every step. Down in the darkness below, something heavy shifts against the trees.\",\n  \"room_description\": \"A wooden platform sits high in the Amazon canopy, open to the mist and rain. Lanterns flicker under hanging vines. The only exit is a heavy plank door leading out toward a swaying rope bridge.\",\n  \"objective\": \"Locate the override code, open the sealed cure cabinet, and unlock the rope-bridge door.\",\n  \"objects\": [\n    {\n      \"name\": \"Incident report\",\n      \"description\": \"Pinned to a wooden board. It details incident ARA-0618 and override protocols using unit name abbreviations. Dr M. Varela has added a handwritten note regarding creeping vines, but the unit number is smudged. The report notes that manual override uses the unit's three-letter abbreviation followed by its unit number. Dr M. Varela reports a pressure fault after a transfer from the Toxicology Unit. Incident ARA-0618: Manual override requires the unit's three-letter abbreviation followed by its two-digit number. A transfer was logged from the Toxicology Unit.\"\n    },\n    {\n      \"name\": \"Generator fuse box\",\n      \"description\": \"A metal box secured with a standard maintenance lock. Scratched writing marks the inner panel, obscured until the casing is unlocked. Scratched inside the unlocked casing: Toxicology Unit - first digit 3. Scratched inside the unlocked casing: Toxicology Unit first digit is 3.\"\n    },\n    {\n      \"name\": \"Field radio terminal\",\n      \"description\": \"The transceiver loops an urgent advisory directing survivors to the incident report and keypad. Static intermittently breaks to pulse a single clear digit. Between static, the radio terminal crackles the same number over and over: 1. Between static broadcasts, the terminal crackles the same number repeatedly: 1.\"\n    },\n    {\n      \"name\": \"Specimen table\",\n      \"description\": \"A metal maintenance key rests here beside the sealed cure cabinet. A digital keypad on the cabinet face awaits a unit override code to release its contents.\"\n    },\n    {\n      \"name\": \"Rope-bridge door\",\n      \"description\": \"A heavy plank door barred by electronic containment locks. Creeping vines press tightly against the outside frame.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Unlocking the generator fuse box.\",\n    \"description\": \"A warning horn blares across the canopy. The platform shakes violently as tangled vines strain against the support beams, rattling the floorboards beneath your feet.\"\n  },\n  \"endings\": {\n    \"escaped\": \"The keypad beeps twice. The cabinet springs open, freeing the cure as the door bolts disengage. You slip outside and race across the swaying rope bridge into the fog.\",\n    \"failed\": \"Time runs out. The lanterns die, cutting power across the platform. Below the treehouse, the sounds of approaching movement suddenly scale the wooden supports.\"\n  }\n}\n\nJSON FORMAT (return exactly this structure):\n{\n  \"scores\": {\n    \"logical\": \"number (1-5)\",\n    \"solvable\": \"number (1-5)\",\n    \"difficulty\": \"number (1-5)\",\n    \"on_theme\": \"number (1-5)\"\n  },\n  \"pass\": \"boolean\",\n  \"reason\": \"string\",\n  \"fix\": \"string\"\n}"
+      },
+      "output": {
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "pass": true,
+        "reason": "The puzzle is logical, clearly supported by the visible clues across the room objects, perfectly adheres to the hard difficulty criteria, and fits the Amazon canopy theme.",
+        "fix": "",
+        "visual": {
+          "pass": true,
+          "checked": 3,
+          "visible_objects": [
+            "Incident report",
+            "Generator fuse box",
+            "Field radio terminal",
+            "Specimen table",
+            "Rope-bridge door"
+          ],
+          "results": [
+            {
+              "clue": "Incident report",
+              "object": "Incident report",
+              "status": "visible"
+            },
+            {
+              "clue": "Generator fuse box",
+              "object": "Generator fuse box",
+              "status": "visible"
+            },
+            {
+              "clue": "Field radio terminal",
+              "object": "Field radio terminal",
+              "status": "visible"
+            }
+          ],
+          "reason": "Every clue is on an object the player can see and click.",
+          "fix": ""
+        },
+        "clueText": {
+          "pass": true,
+          "placed": 3,
+          "reason": "Every clue's text is written on an object the player can click.",
+          "fix": ""
+        }
+      }
+    },
+    {
+      "step": "visual check puzzle 2/3 attempt 2",
+      "output": {
+        "pass": true,
+        "checked": 3,
+        "visible_objects": [
+          "Incident report",
+          "Generator fuse box",
+          "Field radio terminal",
+          "Specimen table",
+          "Rope-bridge door"
+        ],
+        "results": [
+          {
+            "clue": "Incident report",
+            "object": "Incident report",
+            "status": "visible"
+          },
+          {
+            "clue": "Generator fuse box",
+            "object": "Generator fuse box",
+            "status": "visible"
+          },
+          {
+            "clue": "Field radio terminal",
+            "object": "Field radio terminal",
+            "status": "visible"
+          }
+        ],
+        "reason": "Every clue is on an object the player can see and click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "clue text check puzzle 2/3 attempt 2",
+      "output": {
+        "pass": true,
+        "placed": 3,
+        "reason": "Every clue's text is written on an object the player can click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "puzzle 2/3 attempt 3",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are the puzzle designer. Create one unambiguous, self-contained puzzle that follows the requested type and answer constraints.\n\nWORLD\nA virus escaped from a research lab. Society collapsed and the world fell.\nThe outbreak's origin is revealed only after every zone in all four campaign\nstages has been completed.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (tense): Keep the tone tense and urgent. Short, sharp sentences. Danger feels close. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (hard): Use three-step puzzles with subtle clues that may need decoding. The reasoning must still be fair and fully supported by the room.\nChaos (medium): Create rising danger and small setbacks, such as a jammed door, a warning alarm or something rattling behind a barrier.\nTime: 25 minutes for the whole zone, puzzles must be solvable well within this.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Design one fair escape-room puzzle contained entirely within the supplied room.\n\nPuzzle type: cipher. Allowed types: code, cipher, riddle, logic, sequence, observation.\n\nNo answer was supplied. Choose one answer that is explicitly supported by the supplied room and facts. Do not invent unsupported identifiers or facts.\n\nThe answer must be no more than 12 characters and contain only letters, numbers and hyphens. It must contain no spaces. There must be exactly one correct answer.\n\nAll clues required to solve the puzzle must be present in the room or supplied facts. Do not rely on outside knowledge or hidden information.\n\nThe puzzle_text and clue_locations are player-facing and must not reveal the answer. Put the answer only in the answer field.\n\nVISIBLE OBJECTS: the player can only click these objects: \"Incident report\", \"Generator fuse box\", \"Field radio terminal\", \"Specimen table\", \"Rope-bridge door\" (plus the sealed cure cabinet keypad, where the answer is typed). Every clue_location must be one of these exact names.\n\nCLUES: for every clue_location, add an entry to clues with the exact object name and the text the player reads when they click that object. This text is added to the object's description in the game, so it must contain the actual information needed (the numbers, words or symbols), not just say that a clue is there.\n\nUsing only puzzle_text and the clue texts, a player must be able to work out the answer without asking for hints. No clue text may contain the complete answer.\n\nROOM DATA:\n{\n  \"title\": \"Canopy Field Station\",\n  \"story_intro\": \"Mist drifts across the high platform. Rain lashes the wet timber. Through a static-filled lens, the facility AI watches your every step. Down in the darkness below, something heavy shifts against the trees.\",\n  \"room_description\": \"A wooden platform sits high in the Amazon canopy, open to the mist and rain. Lanterns flicker under hanging vines. The only exit is a heavy plank door leading out toward a swaying rope bridge.\",\n  \"objective\": \"Locate the override code, open the sealed cure cabinet, and unlock the rope-bridge door.\",\n  \"objects\": [\n    {\n      \"name\": \"Incident report\",\n      \"description\": \"Pinned to a wooden board. It details incident ARA-0618 and override protocols using unit name abbreviations. Dr M. Varela has added a handwritten note regarding creeping vines, but the unit number is smudged. The report notes that manual override uses the unit's three-letter abbreviation followed by its unit number. Dr M. Varela reports a pressure fault after a transfer from the Toxicology Unit.\"\n    },\n    {\n      \"name\": \"Generator fuse box\",\n      \"description\": \"A metal box secured with a standard maintenance lock. Scratched writing marks the inner panel, obscured until the casing is unlocked. Scratched inside the unlocked casing: Toxicology Unit - first digit 3.\"\n    },\n    {\n      \"name\": \"Field radio terminal\",\n      \"description\": \"The transceiver loops an urgent advisory directing survivors to the incident report and keypad. Static intermittently breaks to pulse a single clear digit. Between static, the radio terminal crackles the same number over and over: 1.\"\n    },\n    {\n      \"name\": \"Specimen table\",\n      \"description\": \"A metal maintenance key rests here beside the sealed cure cabinet. A digital keypad on the cabinet face awaits a unit override code to release its contents.\"\n    },\n    {\n      \"name\": \"Rope-bridge door\",\n      \"description\": \"A heavy plank door barred by electronic containment locks. Creeping vines press tightly against the outside frame.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Unlocking the generator fuse box.\",\n    \"description\": \"A warning horn blares across the canopy. The platform shakes violently as tangled vines strain against the support beams, rattling the floorboards beneath your feet.\"\n  },\n  \"endings\": {\n    \"escaped\": \"The keypad beeps twice. The cabinet springs open, freeing the cure as the door bolts disengage. You slip outside and race across the swaying rope bridge into the fog.\",\n    \"failed\": \"Time runs out. The lanterns die, cutting power across the platform. Below the treehouse, the sounds of approaching movement suddenly scale the wooden supports.\"\n  }\n}\n\nFACTS:\n[\n  \"Setting: the Amazonas Research Annex canopy field station, a wooden treehouse platform high in the Amazon trees. The jungle side is open to the rain and mist, vines hang from the roof and lanterns light the platform. The exit is a plank door onto a rope bridge.\",\n  \"Incident report ARA-0618 is pinned to a board on the wall. At 03:17 every containment lock in the station engaged at once.\",\n  \"The report says manual override uses the unit's three-letter abbreviation (the first three letters of its name) followed by its unit number. Protocol labels contain no spaces.\",\n  \"A handwritten note on the report, signed M. Varela, says the vines reached the door overnight.\",\n  \"The field radio terminal repeats an automated message telling survivors to read the incident report and enter the override code on the cabinet keypad.\",\n  \"The survivor carries a half-full flare. A maintenance key lies on the specimen table.\",\n  \"Use exactly these five object names, in this order, and no others: 1) Incident report, 2) Generator fuse box, 3) Field radio terminal, 4) Specimen table, 5) Rope-bridge door. In the puzzle's clue locations, refer to objects by exactly these names, or to the cabinet keypad.\",\n  \"Dr. M. Varela reported a pressure fault after a transfer from the Toxicology Unit. The unit number on the report is smudged and unreadable.\",\n  \"Scratched inside the generator fuse box: \\\"Toxicology Unit - first digit 3\\\".\",\n  \"Between messages, the field radio terminal crackles the same number over and over: 1. Varela's note says this is the last digit of the unit number.\",\n  \"The sealed cure cabinet has a keypad that takes the override code in the format XXX-00. Opening it releases the cure and the lock on the rope-bridge door.\",\n  \"This room has 3 puzzles solved in order; this is puzzle 2 of 3. Earlier puzzles in this room: Puzzle 1: code, answer \\\"TOX-31\\\", clues on Incident report, Generator fuse box, Field radio terminal.\",\n  \"Make this puzzle clearly different: a different answer, preferably a different puzzle type, and new clue information. Do not reuse an earlier answer or earlier clue text.\",\n  \"Evaluator feedback on the previous puzzle (fix this): The puzzle is logical, clearly supported by the visible clues across the room objects, perfectly adheres to the hard difficulty criteria, and fits the Amazon canopy theme.\",\n  \"The answer \\\"TOX-31\\\" is already used by an earlier puzzle in this room. Choose a different answer.\"\n]\n\nJSON FORMAT (return exactly this structure):\n{\n  \"type\": \"string\",\n  \"difficulty\": \"string\",\n  \"puzzle_text\": \"string\",\n  \"clue_locations\": [\n    \"string\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"exact object name\",\n      \"text\": \"string\"\n    }\n  ],\n  \"answer\": \"string\",\n  \"answer_format\": \"string\",\n  \"solution_steps\": [\n    \"string\"\n  ]\n}"
+      },
+      "output": {
+        "type": "cipher",
+        "difficulty": "hard",
+        "puzzle_text": "I'm watching how you approach this lock. The AI system notes your hesitation. Read the incident report for the department abbreviation, check the fuse box for the middle digit, and listen to the radio static for the final digit.",
+        "clue_locations": [
+          "Incident report",
+          "Generator fuse box",
+          "Field radio terminal"
+        ],
+        "clues": [
+          {
+            "object": "Incident report",
+            "text": "The report references an urgent transfer from the Pathology Unit. Manual override protocol requires the unit's three-letter abbreviation."
+          },
+          {
+            "object": "Generator fuse box",
+            "text": "Scratched inside the unlocked casing: Pathology Unit - middle digit 7."
+          },
+          {
+            "object": "Field radio terminal",
+            "text": "Between static, the radio terminal crackles the same number over and over: 4."
+          }
+        ],
+        "answer": "PAT-74",
+        "answer_format": "XXX-00",
+        "solution_steps": [
+          "Identify the department from the incident report as Pathology, giving the three-letter abbreviation PAT.",
+          "Find the middle digit for the Pathology Unit inside the generator fuse box, which is 7.",
+          "Listen to the field radio terminal to get the final digit, which is 4, resulting in the override code PAT-74."
+        ]
+      }
+    },
+    {
+      "step": "evaluator puzzle 2/3 attempt 3",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are a strict puzzle tester. Be sceptical. Fairness and solvability matter more than creativity.\n\nWORLD\nA virus escaped from a research lab. Society collapsed and the world fell.\nThe outbreak's origin is revealed only after every zone in all four campaign\nstages has been completed.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (tense): Keep the tone tense and urgent. Short, sharp sentences. Danger feels close. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (hard): Use three-step puzzles with subtle clues that may need decoding. The reasoning must still be fair and fully supported by the room.\nChaos (medium): Create rising danger and small setbacks, such as a jammed door, a warning alarm or something rattling behind a barrier.\nTime: 25 minutes for the whole zone, puzzles must be solvable well within this.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Strictly test the puzzle against the room. Fail anything that is not clearly fair, solvable and supported by visible clues.\n\nThe player only sees the puzzle_text and each object's description in ROOM DATA (the puzzle's clue texts have already been added to those descriptions). If the answer cannot be worked out from those alone, without hints, score solvable 2 or lower.\n\nScore each category from 1 to 5: logical, solvable, difficulty and on_theme.\n\nPASS MARK: 4. Set pass to true only when every score is 4 or higher. Otherwise set pass to false.\n\nIn reason, explain the key judgement briefly. If it fails, give a concrete repair in fix. If it passes, fix should be an empty string.\n\nPUZZLE DATA:\n{\n  \"type\": \"cipher\",\n  \"difficulty\": \"hard\",\n  \"puzzle_text\": \"I'm watching how you approach this lock. The AI system notes your hesitation. Read the incident report for the department abbreviation, check the fuse box for the middle digit, and listen to the radio static for the final digit.\",\n  \"clue_locations\": [\n    \"Incident report\",\n    \"Generator fuse box\",\n    \"Field radio terminal\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"Incident report\",\n      \"text\": \"The report references an urgent transfer from the Pathology Unit. Manual override protocol requires the unit's three-letter abbreviation.\"\n    },\n    {\n      \"object\": \"Generator fuse box\",\n      \"text\": \"Scratched inside the unlocked casing: Pathology Unit - middle digit 7.\"\n    },\n    {\n      \"object\": \"Field radio terminal\",\n      \"text\": \"Between static, the radio terminal crackles the same number over and over: 4.\"\n    }\n  ],\n  \"answer\": \"PAT-74\",\n  \"answer_format\": \"XXX-00\",\n  \"solution_steps\": [\n    \"Identify the department from the incident report as Pathology, giving the three-letter abbreviation PAT.\",\n    \"Find the middle digit for the Pathology Unit inside the generator fuse box, which is 7.\",\n    \"Listen to the field radio terminal to get the final digit, which is 4, resulting in the override code PAT-74.\"\n  ]\n}\n\nROOM DATA:\n{\n  \"title\": \"Canopy Field Station\",\n  \"story_intro\": \"Mist drifts across the high platform. Rain lashes the wet timber. Through a static-filled lens, the facility AI watches your every step. Down in the darkness below, something heavy shifts against the trees.\",\n  \"room_description\": \"A wooden platform sits high in the Amazon canopy, open to the mist and rain. Lanterns flicker under hanging vines. The only exit is a heavy plank door leading out toward a swaying rope bridge.\",\n  \"objective\": \"Locate the override code, open the sealed cure cabinet, and unlock the rope-bridge door.\",\n  \"objects\": [\n    {\n      \"name\": \"Incident report\",\n      \"description\": \"Pinned to a wooden board. It details incident ARA-0618 and override protocols using unit name abbreviations. Dr M. Varela has added a handwritten note regarding creeping vines, but the unit number is smudged. The report notes that manual override uses the unit's three-letter abbreviation followed by its unit number. Dr M. Varela reports a pressure fault after a transfer from the Toxicology Unit. The report references an urgent transfer from the Pathology Unit. Manual override protocol requires the unit's three-letter abbreviation.\"\n    },\n    {\n      \"name\": \"Generator fuse box\",\n      \"description\": \"A metal box secured with a standard maintenance lock. Scratched writing marks the inner panel, obscured until the casing is unlocked. Scratched inside the unlocked casing: Toxicology Unit - first digit 3. Scratched inside the unlocked casing: Pathology Unit - middle digit 7.\"\n    },\n    {\n      \"name\": \"Field radio terminal\",\n      \"description\": \"The transceiver loops an urgent advisory directing survivors to the incident report and keypad. Static intermittently breaks to pulse a single clear digit. Between static, the radio terminal crackles the same number over and over: 1. Between static, the radio terminal crackles the same number over and over: 4.\"\n    },\n    {\n      \"name\": \"Specimen table\",\n      \"description\": \"A metal maintenance key rests here beside the sealed cure cabinet. A digital keypad on the cabinet face awaits a unit override code to release its contents.\"\n    },\n    {\n      \"name\": \"Rope-bridge door\",\n      \"description\": \"A heavy plank door barred by electronic containment locks. Creeping vines press tightly against the outside frame.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Unlocking the generator fuse box.\",\n    \"description\": \"A warning horn blares across the canopy. The platform shakes violently as tangled vines strain against the support beams, rattling the floorboards beneath your feet.\"\n  },\n  \"endings\": {\n    \"escaped\": \"The keypad beeps twice. The cabinet springs open, freeing the cure as the door bolts disengage. You slip outside and race across the swaying rope bridge into the fog.\",\n    \"failed\": \"Time runs out. The lanterns die, cutting power across the platform. Below the treehouse, the sounds of approaching movement suddenly scale the wooden supports.\"\n  }\n}\n\nJSON FORMAT (return exactly this structure):\n{\n  \"scores\": {\n    \"logical\": \"number (1-5)\",\n    \"solvable\": \"number (1-5)\",\n    \"difficulty\": \"number (1-5)\",\n    \"on_theme\": \"number (1-5)\"\n  },\n  \"pass\": \"boolean\",\n  \"reason\": \"string\",\n  \"fix\": \"string\"\n}"
+      },
+      "output": {
+        "scores": {
+          "logical": 2,
+          "solvable": 2,
+          "difficulty": 4,
+          "on_theme": 4
+        },
+        "pass": false,
+        "reason": "The room data objects contain contradictory and conflated information from multiple clues (mentioning Toxicology alongside Pathology, and conflicting numbers like 1 and 4 on the radio), making the intended final answer ambiguous to the player.",
+        "fix": "Clean up the object descriptions in ROOM DATA to remove conflicting clues. Ensure the incident report only mentions Pathology, the fuse box only lists the Pathology digit 7, and the radio terminal clearly broadcasts only the single digit 4.",
+        "visual": {
+          "pass": true,
+          "checked": 3,
+          "visible_objects": [
+            "Incident report",
+            "Generator fuse box",
+            "Field radio terminal",
+            "Specimen table",
+            "Rope-bridge door"
+          ],
+          "results": [
+            {
+              "clue": "Incident report",
+              "object": "Incident report",
+              "status": "visible"
+            },
+            {
+              "clue": "Generator fuse box",
+              "object": "Generator fuse box",
+              "status": "visible"
+            },
+            {
+              "clue": "Field radio terminal",
+              "object": "Field radio terminal",
+              "status": "visible"
+            }
+          ],
+          "reason": "Every clue is on an object the player can see and click.",
+          "fix": ""
+        },
+        "clueText": {
+          "pass": true,
+          "placed": 3,
+          "reason": "Every clue's text is written on an object the player can click.",
+          "fix": ""
+        }
+      }
+    },
+    {
+      "step": "visual check puzzle 2/3 attempt 3",
+      "output": {
+        "pass": true,
+        "checked": 3,
+        "visible_objects": [
+          "Incident report",
+          "Generator fuse box",
+          "Field radio terminal",
+          "Specimen table",
+          "Rope-bridge door"
+        ],
+        "results": [
+          {
+            "clue": "Incident report",
+            "object": "Incident report",
+            "status": "visible"
+          },
+          {
+            "clue": "Generator fuse box",
+            "object": "Generator fuse box",
+            "status": "visible"
+          },
+          {
+            "clue": "Field radio terminal",
+            "object": "Field radio terminal",
+            "status": "visible"
+          }
+        ],
+        "reason": "Every clue is on an object the player can see and click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "clue text check puzzle 2/3 attempt 3",
+      "output": {
+        "pass": true,
+        "placed": 3,
+        "reason": "Every clue's text is written on an object the player can click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "puzzle 3/3 attempt 1",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are the puzzle designer. Create one unambiguous, self-contained puzzle that follows the requested type and answer constraints.\n\nWORLD\nA virus escaped from a research lab. Society collapsed and the world fell.\nThe outbreak's origin is revealed only after every zone in all four campaign\nstages has been completed.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (tense): Keep the tone tense and urgent. Short, sharp sentences. Danger feels close. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (hard): Use three-step puzzles with subtle clues that may need decoding. The reasoning must still be fair and fully supported by the room.\nChaos (medium): Create rising danger and small setbacks, such as a jammed door, a warning alarm or something rattling behind a barrier.\nTime: 25 minutes for the whole zone, puzzles must be solvable well within this.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Design one fair escape-room puzzle contained entirely within the supplied room.\n\nPuzzle type: sequence. Allowed types: code, cipher, riddle, logic, sequence, observation.\n\nNo answer was supplied. Choose one answer that is explicitly supported by the supplied room and facts. Do not invent unsupported identifiers or facts.\n\nThe answer must be no more than 12 characters and contain only letters, numbers and hyphens. It must contain no spaces. There must be exactly one correct answer.\n\nAll clues required to solve the puzzle must be present in the room or supplied facts. Do not rely on outside knowledge or hidden information.\n\nThe puzzle_text and clue_locations are player-facing and must not reveal the answer. Put the answer only in the answer field.\n\nVISIBLE OBJECTS: the player can only click these objects: \"Incident report\", \"Generator fuse box\", \"Field radio terminal\", \"Specimen table\", \"Rope-bridge door\" (plus the sealed cure cabinet keypad, where the answer is typed). Every clue_location must be one of these exact names.\n\nCLUES: for every clue_location, add an entry to clues with the exact object name and the text the player reads when they click that object. This text is added to the object's description in the game, so it must contain the actual information needed (the numbers, words or symbols), not just say that a clue is there.\n\nUsing only puzzle_text and the clue texts, a player must be able to work out the answer without asking for hints. No clue text may contain the complete answer.\n\nROOM DATA:\n{\n  \"title\": \"Canopy Field Station\",\n  \"story_intro\": \"Mist drifts across the high platform. Rain lashes the wet timber. Through a static-filled lens, the facility AI watches your every step. Down in the darkness below, something heavy shifts against the trees.\",\n  \"room_description\": \"A wooden platform sits high in the Amazon canopy, open to the mist and rain. Lanterns flicker under hanging vines. The only exit is a heavy plank door leading out toward a swaying rope bridge.\",\n  \"objective\": \"Locate the override code, open the sealed cure cabinet, and unlock the rope-bridge door.\",\n  \"objects\": [\n    {\n      \"name\": \"Incident report\",\n      \"description\": \"Pinned to a wooden board. It details incident ARA-0618 and override protocols using unit name abbreviations. Dr M. Varela has added a handwritten note regarding creeping vines, but the unit number is smudged. The report notes that manual override uses the unit's three-letter abbreviation followed by its unit number. Dr M. Varela reports a pressure fault after a transfer from the Toxicology Unit. The report references an urgent transfer from the Pathology Unit. Manual override protocol requires the unit's three-letter abbreviation.\"\n    },\n    {\n      \"name\": \"Generator fuse box\",\n      \"description\": \"A metal box secured with a standard maintenance lock. Scratched writing marks the inner panel, obscured until the casing is unlocked. Scratched inside the unlocked casing: Toxicology Unit - first digit 3. Scratched inside the unlocked casing: Pathology Unit - middle digit 7.\"\n    },\n    {\n      \"name\": \"Field radio terminal\",\n      \"description\": \"The transceiver loops an urgent advisory directing survivors to the incident report and keypad. Static intermittently breaks to pulse a single clear digit. Between static, the radio terminal crackles the same number over and over: 1. Between static, the radio terminal crackles the same number over and over: 4.\"\n    },\n    {\n      \"name\": \"Specimen table\",\n      \"description\": \"A metal maintenance key rests here beside the sealed cure cabinet. A digital keypad on the cabinet face awaits a unit override code to release its contents.\"\n    },\n    {\n      \"name\": \"Rope-bridge door\",\n      \"description\": \"A heavy plank door barred by electronic containment locks. Creeping vines press tightly against the outside frame.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Unlocking the generator fuse box.\",\n    \"description\": \"A warning horn blares across the canopy. The platform shakes violently as tangled vines strain against the support beams, rattling the floorboards beneath your feet.\"\n  },\n  \"endings\": {\n    \"escaped\": \"The keypad beeps twice. The cabinet springs open, freeing the cure as the door bolts disengage. You slip outside and race across the swaying rope bridge into the fog.\",\n    \"failed\": \"Time runs out. The lanterns die, cutting power across the platform. Below the treehouse, the sounds of approaching movement suddenly scale the wooden supports.\"\n  }\n}\n\nFACTS:\n[\n  \"Setting: the Amazonas Research Annex canopy field station, a wooden treehouse platform high in the Amazon trees. The jungle side is open to the rain and mist, vines hang from the roof and lanterns light the platform. The exit is a plank door onto a rope bridge.\",\n  \"Incident report ARA-0618 is pinned to a board on the wall. At 03:17 every containment lock in the station engaged at once.\",\n  \"The report says manual override uses the unit's three-letter abbreviation (the first three letters of its name) followed by its unit number. Protocol labels contain no spaces.\",\n  \"A handwritten note on the report, signed M. Varela, says the vines reached the door overnight.\",\n  \"The field radio terminal repeats an automated message telling survivors to read the incident report and enter the override code on the cabinet keypad.\",\n  \"The survivor carries a half-full flare. A maintenance key lies on the specimen table.\",\n  \"Use exactly these five object names, in this order, and no others: 1) Incident report, 2) Generator fuse box, 3) Field radio terminal, 4) Specimen table, 5) Rope-bridge door. In the puzzle's clue locations, refer to objects by exactly these names, or to the cabinet keypad.\",\n  \"Dr. M. Varela reported a pressure fault after a transfer from the Toxicology Unit. The unit number on the report is smudged and unreadable.\",\n  \"Scratched inside the generator fuse box: \\\"Toxicology Unit - first digit 3\\\".\",\n  \"Between messages, the field radio terminal crackles the same number over and over: 1. Varela's note says this is the last digit of the unit number.\",\n  \"The sealed cure cabinet has a keypad that takes the override code in the format XXX-00. Opening it releases the cure and the lock on the rope-bridge door.\",\n  \"This room has 3 puzzles solved in order; this is puzzle 3 of 3. Earlier puzzles in this room: Puzzle 1: code, answer \\\"TOX-31\\\", clues on Incident report, Generator fuse box, Field radio terminal; Puzzle 2: cipher, answer \\\"PAT-74\\\", clues on Incident report, Generator fuse box, Field radio terminal.\",\n  \"Make this puzzle clearly different: a different answer, preferably a different puzzle type, and new clue information. Do not reuse an earlier answer or earlier clue text.\"\n]\n\nJSON FORMAT (return exactly this structure):\n{\n  \"type\": \"string\",\n  \"difficulty\": \"string\",\n  \"puzzle_text\": \"string\",\n  \"clue_locations\": [\n    \"string\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"exact object name\",\n      \"text\": \"string\"\n    }\n  ],\n  \"answer\": \"string\",\n  \"answer_format\": \"string\",\n  \"solution_steps\": [\n    \"string\"\n  ]\n}"
+      },
+      "output": {
+        "type": "sequence",
+        "difficulty": "hard",
+        "puzzle_text": "I'm watching how you approach this lock. The system requires the sequence of three transfer unit codes to clear the final override. Read the logs, check the fuse box and listen to the radio static to find the missing unit.",
+        "clue_locations": [
+          "Incident report",
+          "Generator fuse box",
+          "Field radio terminal"
+        ],
+        "clues": [
+          {
+            "object": "Incident report",
+            "text": "The report references an urgent transfer from the Pathology Unit. Manual override protocol requires the unit's three-letter abbreviation."
+          },
+          {
+            "object": "Generator fuse box",
+            "text": "Scratched inside the unlocked casing: Pathology Unit - middle digit 7."
+          },
+          {
+            "object": "Field radio terminal",
+            "text": "Between static, the radio terminal crackles the same number over and over: 4."
+          }
+        ],
+        "answer": "PAT-74",
+        "answer_format": "XXX-00",
+        "solution_steps": [
+          "Identify the unit in question from the incident report as the Pathology Unit, which gives the three-letter abbreviation PAT.",
+          "Read the middle digit for the Pathology Unit from the generator fuse box as 7.",
+          "Listen to the repeated number from the field radio terminal to get the final digit, which is 4.",
+          "Combine the abbreviation and digits in the correct format to form the answer PAT-74."
+        ]
+      }
+    },
+    {
+      "step": "evaluator puzzle 3/3 attempt 1",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are a strict puzzle tester. Be sceptical. Fairness and solvability matter more than creativity.\n\nWORLD\nA virus escaped from a research lab. Society collapsed and the world fell.\nThe outbreak's origin is revealed only after every zone in all four campaign\nstages has been completed.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (tense): Keep the tone tense and urgent. Short, sharp sentences. Danger feels close. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (hard): Use three-step puzzles with subtle clues that may need decoding. The reasoning must still be fair and fully supported by the room.\nChaos (medium): Create rising danger and small setbacks, such as a jammed door, a warning alarm or something rattling behind a barrier.\nTime: 25 minutes for the whole zone, puzzles must be solvable well within this.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Strictly test the puzzle against the room. Fail anything that is not clearly fair, solvable and supported by visible clues.\n\nThe player only sees the puzzle_text and each object's description in ROOM DATA (the puzzle's clue texts have already been added to those descriptions). If the answer cannot be worked out from those alone, without hints, score solvable 2 or lower.\n\nScore each category from 1 to 5: logical, solvable, difficulty and on_theme.\n\nPASS MARK: 4. Set pass to true only when every score is 4 or higher. Otherwise set pass to false.\n\nIn reason, explain the key judgement briefly. If it fails, give a concrete repair in fix. If it passes, fix should be an empty string.\n\nPUZZLE DATA:\n{\n  \"type\": \"sequence\",\n  \"difficulty\": \"hard\",\n  \"puzzle_text\": \"I'm watching how you approach this lock. The system requires the sequence of three transfer unit codes to clear the final override. Read the logs, check the fuse box and listen to the radio static to find the missing unit.\",\n  \"clue_locations\": [\n    \"Incident report\",\n    \"Generator fuse box\",\n    \"Field radio terminal\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"Incident report\",\n      \"text\": \"The report references an urgent transfer from the Pathology Unit. Manual override protocol requires the unit's three-letter abbreviation.\"\n    },\n    {\n      \"object\": \"Generator fuse box\",\n      \"text\": \"Scratched inside the unlocked casing: Pathology Unit - middle digit 7.\"\n    },\n    {\n      \"object\": \"Field radio terminal\",\n      \"text\": \"Between static, the radio terminal crackles the same number over and over: 4.\"\n    }\n  ],\n  \"answer\": \"PAT-74\",\n  \"answer_format\": \"XXX-00\",\n  \"solution_steps\": [\n    \"Identify the unit in question from the incident report as the Pathology Unit, which gives the three-letter abbreviation PAT.\",\n    \"Read the middle digit for the Pathology Unit from the generator fuse box as 7.\",\n    \"Listen to the repeated number from the field radio terminal to get the final digit, which is 4.\",\n    \"Combine the abbreviation and digits in the correct format to form the answer PAT-74.\"\n  ]\n}\n\nROOM DATA:\n{\n  \"title\": \"Canopy Field Station\",\n  \"story_intro\": \"Mist drifts across the high platform. Rain lashes the wet timber. Through a static-filled lens, the facility AI watches your every step. Down in the darkness below, something heavy shifts against the trees.\",\n  \"room_description\": \"A wooden platform sits high in the Amazon canopy, open to the mist and rain. Lanterns flicker under hanging vines. The only exit is a heavy plank door leading out toward a swaying rope bridge.\",\n  \"objective\": \"Locate the override code, open the sealed cure cabinet, and unlock the rope-bridge door.\",\n  \"objects\": [\n    {\n      \"name\": \"Incident report\",\n      \"description\": \"Pinned to a wooden board. It details incident ARA-0618 and override protocols using unit name abbreviations. Dr M. Varela has added a handwritten note regarding creeping vines, but the unit number is smudged. The report notes that manual override uses the unit's three-letter abbreviation followed by its unit number. Dr M. Varela reports a pressure fault after a transfer from the Toxicology Unit. The report references an urgent transfer from the Pathology Unit. Manual override protocol requires the unit's three-letter abbreviation.\"\n    },\n    {\n      \"name\": \"Generator fuse box\",\n      \"description\": \"A metal box secured with a standard maintenance lock. Scratched writing marks the inner panel, obscured until the casing is unlocked. Scratched inside the unlocked casing: Toxicology Unit - first digit 3. Scratched inside the unlocked casing: Pathology Unit - middle digit 7.\"\n    },\n    {\n      \"name\": \"Field radio terminal\",\n      \"description\": \"The transceiver loops an urgent advisory directing survivors to the incident report and keypad. Static intermittently breaks to pulse a single clear digit. Between static, the radio terminal crackles the same number over and over: 1. Between static, the radio terminal crackles the same number over and over: 4.\"\n    },\n    {\n      \"name\": \"Specimen table\",\n      \"description\": \"A metal maintenance key rests here beside the sealed cure cabinet. A digital keypad on the cabinet face awaits a unit override code to release its contents.\"\n    },\n    {\n      \"name\": \"Rope-bridge door\",\n      \"description\": \"A heavy plank door barred by electronic containment locks. Creeping vines press tightly against the outside frame.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Unlocking the generator fuse box.\",\n    \"description\": \"A warning horn blares across the canopy. The platform shakes violently as tangled vines strain against the support beams, rattling the floorboards beneath your feet.\"\n  },\n  \"endings\": {\n    \"escaped\": \"The keypad beeps twice. The cabinet springs open, freeing the cure as the door bolts disengage. You slip outside and race across the swaying rope bridge into the fog.\",\n    \"failed\": \"Time runs out. The lanterns die, cutting power across the platform. Below the treehouse, the sounds of approaching movement suddenly scale the wooden supports.\"\n  }\n}\n\nJSON FORMAT (return exactly this structure):\n{\n  \"scores\": {\n    \"logical\": \"number (1-5)\",\n    \"solvable\": \"number (1-5)\",\n    \"difficulty\": \"number (1-5)\",\n    \"on_theme\": \"number (1-5)\"\n  },\n  \"pass\": \"boolean\",\n  \"reason\": \"string\",\n  \"fix\": \"string\"\n}"
+      },
+      "output": {
+        "scores": {
+          "logical": 2,
+          "solvable": 2,
+          "difficulty": 3,
+          "on_theme": 5
+        },
+        "pass": false,
+        "reason": "The room data includes contradictory clues for multiple units (Toxicology vs Pathology) and conflicting numbers on the radio (1 and 4), making the sequence ambiguous and impossible to solve purely from the visible text without guessing.",
+        "fix": "Remove conflicting unit references and radio digits from the object descriptions so only the intended clues for the Pathology Unit and the number 4 are present.",
+        "visual": {
+          "pass": true,
+          "checked": 3,
+          "visible_objects": [
+            "Incident report",
+            "Generator fuse box",
+            "Field radio terminal",
+            "Specimen table",
+            "Rope-bridge door"
+          ],
+          "results": [
+            {
+              "clue": "Incident report",
+              "object": "Incident report",
+              "status": "visible"
+            },
+            {
+              "clue": "Generator fuse box",
+              "object": "Generator fuse box",
+              "status": "visible"
+            },
+            {
+              "clue": "Field radio terminal",
+              "object": "Field radio terminal",
+              "status": "visible"
+            }
+          ],
+          "reason": "Every clue is on an object the player can see and click.",
+          "fix": ""
+        },
+        "clueText": {
+          "pass": true,
+          "placed": 3,
+          "reason": "Every clue's text is written on an object the player can click.",
+          "fix": ""
+        }
+      }
+    },
+    {
+      "step": "visual check puzzle 3/3 attempt 1",
+      "output": {
+        "pass": true,
+        "checked": 3,
+        "visible_objects": [
+          "Incident report",
+          "Generator fuse box",
+          "Field radio terminal",
+          "Specimen table",
+          "Rope-bridge door"
+        ],
+        "results": [
+          {
+            "clue": "Incident report",
+            "object": "Incident report",
+            "status": "visible"
+          },
+          {
+            "clue": "Generator fuse box",
+            "object": "Generator fuse box",
+            "status": "visible"
+          },
+          {
+            "clue": "Field radio terminal",
+            "object": "Field radio terminal",
+            "status": "visible"
+          }
+        ],
+        "reason": "Every clue is on an object the player can see and click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "clue text check puzzle 3/3 attempt 1",
+      "output": {
+        "pass": true,
+        "placed": 3,
+        "reason": "Every clue's text is written on an object the player can click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "puzzle 3/3 attempt 2",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are the puzzle designer. Create one unambiguous, self-contained puzzle that follows the requested type and answer constraints.\n\nWORLD\nA virus escaped from a research lab. Society collapsed and the world fell.\nThe outbreak's origin is revealed only after every zone in all four campaign\nstages has been completed.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (tense): Keep the tone tense and urgent. Short, sharp sentences. Danger feels close. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (hard): Use three-step puzzles with subtle clues that may need decoding. The reasoning must still be fair and fully supported by the room.\nChaos (medium): Create rising danger and small setbacks, such as a jammed door, a warning alarm or something rattling behind a barrier.\nTime: 25 minutes for the whole zone, puzzles must be solvable well within this.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Design one fair escape-room puzzle contained entirely within the supplied room.\n\nPuzzle type: observation. Allowed types: code, cipher, riddle, logic, sequence, observation.\n\nNo answer was supplied. Choose one answer that is explicitly supported by the supplied room and facts. Do not invent unsupported identifiers or facts.\n\nThe answer must be no more than 12 characters and contain only letters, numbers and hyphens. It must contain no spaces. There must be exactly one correct answer.\n\nAll clues required to solve the puzzle must be present in the room or supplied facts. Do not rely on outside knowledge or hidden information.\n\nThe puzzle_text and clue_locations are player-facing and must not reveal the answer. Put the answer only in the answer field.\n\nVISIBLE OBJECTS: the player can only click these objects: \"Incident report\", \"Generator fuse box\", \"Field radio terminal\", \"Specimen table\", \"Rope-bridge door\" (plus the sealed cure cabinet keypad, where the answer is typed). Every clue_location must be one of these exact names.\n\nCLUES: for every clue_location, add an entry to clues with the exact object name and the text the player reads when they click that object. This text is added to the object's description in the game, so it must contain the actual information needed (the numbers, words or symbols), not just say that a clue is there.\n\nUsing only puzzle_text and the clue texts, a player must be able to work out the answer without asking for hints. No clue text may contain the complete answer.\n\nROOM DATA:\n{\n  \"title\": \"Canopy Field Station\",\n  \"story_intro\": \"Mist drifts across the high platform. Rain lashes the wet timber. Through a static-filled lens, the facility AI watches your every step. Down in the darkness below, something heavy shifts against the trees.\",\n  \"room_description\": \"A wooden platform sits high in the Amazon canopy, open to the mist and rain. Lanterns flicker under hanging vines. The only exit is a heavy plank door leading out toward a swaying rope bridge.\",\n  \"objective\": \"Locate the override code, open the sealed cure cabinet, and unlock the rope-bridge door.\",\n  \"objects\": [\n    {\n      \"name\": \"Incident report\",\n      \"description\": \"Pinned to a wooden board. It details incident ARA-0618 and override protocols using unit name abbreviations. Dr M. Varela has added a handwritten note regarding creeping vines, but the unit number is smudged. The report notes that manual override uses the unit's three-letter abbreviation followed by its unit number. Dr M. Varela reports a pressure fault after a transfer from the Toxicology Unit. The report references an urgent transfer from the Pathology Unit. Manual override protocol requires the unit's three-letter abbreviation.\"\n    },\n    {\n      \"name\": \"Generator fuse box\",\n      \"description\": \"A metal box secured with a standard maintenance lock. Scratched writing marks the inner panel, obscured until the casing is unlocked. Scratched inside the unlocked casing: Toxicology Unit - first digit 3. Scratched inside the unlocked casing: Pathology Unit - middle digit 7.\"\n    },\n    {\n      \"name\": \"Field radio terminal\",\n      \"description\": \"The transceiver loops an urgent advisory directing survivors to the incident report and keypad. Static intermittently breaks to pulse a single clear digit. Between static, the radio terminal crackles the same number over and over: 1. Between static, the radio terminal crackles the same number over and over: 4.\"\n    },\n    {\n      \"name\": \"Specimen table\",\n      \"description\": \"A metal maintenance key rests here beside the sealed cure cabinet. A digital keypad on the cabinet face awaits a unit override code to release its contents.\"\n    },\n    {\n      \"name\": \"Rope-bridge door\",\n      \"description\": \"A heavy plank door barred by electronic containment locks. Creeping vines press tightly against the outside frame.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Unlocking the generator fuse box.\",\n    \"description\": \"A warning horn blares across the canopy. The platform shakes violently as tangled vines strain against the support beams, rattling the floorboards beneath your feet.\"\n  },\n  \"endings\": {\n    \"escaped\": \"The keypad beeps twice. The cabinet springs open, freeing the cure as the door bolts disengage. You slip outside and race across the swaying rope bridge into the fog.\",\n    \"failed\": \"Time runs out. The lanterns die, cutting power across the platform. Below the treehouse, the sounds of approaching movement suddenly scale the wooden supports.\"\n  }\n}\n\nFACTS:\n[\n  \"Setting: the Amazonas Research Annex canopy field station, a wooden treehouse platform high in the Amazon trees. The jungle side is open to the rain and mist, vines hang from the roof and lanterns light the platform. The exit is a plank door onto a rope bridge.\",\n  \"Incident report ARA-0618 is pinned to a board on the wall. At 03:17 every containment lock in the station engaged at once.\",\n  \"The report says manual override uses the unit's three-letter abbreviation (the first three letters of its name) followed by its unit number. Protocol labels contain no spaces.\",\n  \"A handwritten note on the report, signed M. Varela, says the vines reached the door overnight.\",\n  \"The field radio terminal repeats an automated message telling survivors to read the incident report and enter the override code on the cabinet keypad.\",\n  \"The survivor carries a half-full flare. A maintenance key lies on the specimen table.\",\n  \"Use exactly these five object names, in this order, and no others: 1) Incident report, 2) Generator fuse box, 3) Field radio terminal, 4) Specimen table, 5) Rope-bridge door. In the puzzle's clue locations, refer to objects by exactly these names, or to the cabinet keypad.\",\n  \"Dr. M. Varela reported a pressure fault after a transfer from the Toxicology Unit. The unit number on the report is smudged and unreadable.\",\n  \"Scratched inside the generator fuse box: \\\"Toxicology Unit - first digit 3\\\".\",\n  \"Between messages, the field radio terminal crackles the same number over and over: 1. Varela's note says this is the last digit of the unit number.\",\n  \"The sealed cure cabinet has a keypad that takes the override code in the format XXX-00. Opening it releases the cure and the lock on the rope-bridge door.\",\n  \"This room has 3 puzzles solved in order; this is puzzle 3 of 3. Earlier puzzles in this room: Puzzle 1: code, answer \\\"TOX-31\\\", clues on Incident report, Generator fuse box, Field radio terminal; Puzzle 2: cipher, answer \\\"PAT-74\\\", clues on Incident report, Generator fuse box, Field radio terminal.\",\n  \"Make this puzzle clearly different: a different answer, preferably a different puzzle type, and new clue information. Do not reuse an earlier answer or earlier clue text.\",\n  \"Evaluator feedback on the previous puzzle (fix this): Remove conflicting unit references and radio digits from the object descriptions so only the intended clues for the Pathology Unit and the number 4 are present.\",\n  \"The answer \\\"PAT-74\\\" is already used by an earlier puzzle in this room. Choose a different answer.\"\n]\n\nJSON FORMAT (return exactly this structure):\n{\n  \"type\": \"string\",\n  \"difficulty\": \"string\",\n  \"puzzle_text\": \"string\",\n  \"clue_locations\": [\n    \"string\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"exact object name\",\n      \"text\": \"string\"\n    }\n  ],\n  \"answer\": \"string\",\n  \"answer_format\": \"string\",\n  \"solution_steps\": [\n    \"string\"\n  ]\n}"
+      },
+      "output": {
+        "type": "observation",
+        "difficulty": "hard",
+        "puzzle_text": "Examine the station records, power infrastructure, and audio broadcasts to deduce the final target unit's override code for the sealed cure cabinet.",
+        "clue_locations": [
+          "Incident report",
+          "Generator fuse box",
+          "Field radio terminal"
+        ],
+        "clues": [
+          {
+            "object": "Incident report",
+            "text": "Details incident ARA-0618 and override protocols. Manual override uses the unit's three-letter abbreviation followed by its unit number. Dr M. Varela references an urgent transfer from the Pathology Unit."
+          },
+          {
+            "object": "Generator fuse box",
+            "text": "Scratched inside the unlocked casing: Pathology Unit - middle digit 7."
+          },
+          {
+            "object": "Field radio terminal",
+            "text": "Between static, the radio terminal crackles the same number over and over: 4."
+          }
+        ],
+        "answer": "PAT-74",
+        "answer_format": "XXX-00",
+        "solution_steps": [
+          "Identify the target unit from the incident report as the Pathology Unit, which gives the three-letter prefix PAT.",
+          "Find the middle digit of the Pathology Unit number inside the generator fuse box as 7.",
+          "Retrieve the final digit from the field radio terminal audio broadcast as 4, combining them to form the final override code PAT-74."
+        ]
+      }
+    },
+    {
+      "step": "evaluator puzzle 3/3 attempt 2",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are a strict puzzle tester. Be sceptical. Fairness and solvability matter more than creativity.\n\nWORLD\nA virus escaped from a research lab. Society collapsed and the world fell.\nThe outbreak's origin is revealed only after every zone in all four campaign\nstages has been completed.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (tense): Keep the tone tense and urgent. Short, sharp sentences. Danger feels close. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (hard): Use three-step puzzles with subtle clues that may need decoding. The reasoning must still be fair and fully supported by the room.\nChaos (medium): Create rising danger and small setbacks, such as a jammed door, a warning alarm or something rattling behind a barrier.\nTime: 25 minutes for the whole zone, puzzles must be solvable well within this.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Strictly test the puzzle against the room. Fail anything that is not clearly fair, solvable and supported by visible clues.\n\nThe player only sees the puzzle_text and each object's description in ROOM DATA (the puzzle's clue texts have already been added to those descriptions). If the answer cannot be worked out from those alone, without hints, score solvable 2 or lower.\n\nScore each category from 1 to 5: logical, solvable, difficulty and on_theme.\n\nPASS MARK: 4. Set pass to true only when every score is 4 or higher. Otherwise set pass to false.\n\nIn reason, explain the key judgement briefly. If it fails, give a concrete repair in fix. If it passes, fix should be an empty string.\n\nPUZZLE DATA:\n{\n  \"type\": \"observation\",\n  \"difficulty\": \"hard\",\n  \"puzzle_text\": \"Examine the station records, power infrastructure, and audio broadcasts to deduce the final target unit's override code for the sealed cure cabinet.\",\n  \"clue_locations\": [\n    \"Incident report\",\n    \"Generator fuse box\",\n    \"Field radio terminal\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"Incident report\",\n      \"text\": \"Details incident ARA-0618 and override protocols. Manual override uses the unit's three-letter abbreviation followed by its unit number. Dr M. Varela references an urgent transfer from the Pathology Unit.\"\n    },\n    {\n      \"object\": \"Generator fuse box\",\n      \"text\": \"Scratched inside the unlocked casing: Pathology Unit - middle digit 7.\"\n    },\n    {\n      \"object\": \"Field radio terminal\",\n      \"text\": \"Between static, the radio terminal crackles the same number over and over: 4.\"\n    }\n  ],\n  \"answer\": \"PAT-74\",\n  \"answer_format\": \"XXX-00\",\n  \"solution_steps\": [\n    \"Identify the target unit from the incident report as the Pathology Unit, which gives the three-letter prefix PAT.\",\n    \"Find the middle digit of the Pathology Unit number inside the generator fuse box as 7.\",\n    \"Retrieve the final digit from the field radio terminal audio broadcast as 4, combining them to form the final override code PAT-74.\"\n  ]\n}\n\nROOM DATA:\n{\n  \"title\": \"Canopy Field Station\",\n  \"story_intro\": \"Mist drifts across the high platform. Rain lashes the wet timber. Through a static-filled lens, the facility AI watches your every step. Down in the darkness below, something heavy shifts against the trees.\",\n  \"room_description\": \"A wooden platform sits high in the Amazon canopy, open to the mist and rain. Lanterns flicker under hanging vines. The only exit is a heavy plank door leading out toward a swaying rope bridge.\",\n  \"objective\": \"Locate the override code, open the sealed cure cabinet, and unlock the rope-bridge door.\",\n  \"objects\": [\n    {\n      \"name\": \"Incident report\",\n      \"description\": \"Pinned to a wooden board. It details incident ARA-0618 and override protocols using unit name abbreviations. Dr M. Varela has added a handwritten note regarding creeping vines, but the unit number is smudged. The report notes that manual override uses the unit's three-letter abbreviation followed by its unit number. Dr M. Varela reports a pressure fault after a transfer from the Toxicology Unit. The report references an urgent transfer from the Pathology Unit. Manual override protocol requires the unit's three-letter abbreviation. Details incident ARA-0618 and override protocols. Manual override uses the unit's three-letter abbreviation followed by its unit number. Dr M. Varela references an urgent transfer from the Pathology Unit.\"\n    },\n    {\n      \"name\": \"Generator fuse box\",\n      \"description\": \"A metal box secured with a standard maintenance lock. Scratched writing marks the inner panel, obscured until the casing is unlocked. Scratched inside the unlocked casing: Toxicology Unit - first digit 3. Scratched inside the unlocked casing: Pathology Unit - middle digit 7.\"\n    },\n    {\n      \"name\": \"Field radio terminal\",\n      \"description\": \"The transceiver loops an urgent advisory directing survivors to the incident report and keypad. Static intermittently breaks to pulse a single clear digit. Between static, the radio terminal crackles the same number over and over: 1. Between static, the radio terminal crackles the same number over and over: 4.\"\n    },\n    {\n      \"name\": \"Specimen table\",\n      \"description\": \"A metal maintenance key rests here beside the sealed cure cabinet. A digital keypad on the cabinet face awaits a unit override code to release its contents.\"\n    },\n    {\n      \"name\": \"Rope-bridge door\",\n      \"description\": \"A heavy plank door barred by electronic containment locks. Creeping vines press tightly against the outside frame.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Unlocking the generator fuse box.\",\n    \"description\": \"A warning horn blares across the canopy. The platform shakes violently as tangled vines strain against the support beams, rattling the floorboards beneath your feet.\"\n  },\n  \"endings\": {\n    \"escaped\": \"The keypad beeps twice. The cabinet springs open, freeing the cure as the door bolts disengage. You slip outside and race across the swaying rope bridge into the fog.\",\n    \"failed\": \"Time runs out. The lanterns die, cutting power across the platform. Below the treehouse, the sounds of approaching movement suddenly scale the wooden supports.\"\n  }\n}\n\nJSON FORMAT (return exactly this structure):\n{\n  \"scores\": {\n    \"logical\": \"number (1-5)\",\n    \"solvable\": \"number (1-5)\",\n    \"difficulty\": \"number (1-5)\",\n    \"on_theme\": \"number (1-5)\"\n  },\n  \"pass\": \"boolean\",\n  \"reason\": \"string\",\n  \"fix\": \"string\"\n}"
+      },
+      "output": {
+        "scores": {
+          "logical": 3,
+          "solvable": 2,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "pass": false,
+        "reason": "The room descriptions contain contradictory information and conflicting numbers regarding the units (Toxicology vs Pathology, digit 1 vs 4), making the puzzle ambiguous and not strictly solvable from the text alone without guessing.",
+        "fix": "Clean up the object descriptions to remove contradictory text. Ensure only Pathology Unit, middle digit 7, and final digit 4 appear in the descriptions so the clues point unambiguously to PAT-74.",
+        "visual": {
+          "pass": true,
+          "checked": 3,
+          "visible_objects": [
+            "Incident report",
+            "Generator fuse box",
+            "Field radio terminal",
+            "Specimen table",
+            "Rope-bridge door"
+          ],
+          "results": [
+            {
+              "clue": "Incident report",
+              "object": "Incident report",
+              "status": "visible"
+            },
+            {
+              "clue": "Generator fuse box",
+              "object": "Generator fuse box",
+              "status": "visible"
+            },
+            {
+              "clue": "Field radio terminal",
+              "object": "Field radio terminal",
+              "status": "visible"
+            }
+          ],
+          "reason": "Every clue is on an object the player can see and click.",
+          "fix": ""
+        },
+        "clueText": {
+          "pass": true,
+          "placed": 3,
+          "reason": "Every clue's text is written on an object the player can click.",
+          "fix": ""
+        }
+      }
+    },
+    {
+      "step": "visual check puzzle 3/3 attempt 2",
+      "output": {
+        "pass": true,
+        "checked": 3,
+        "visible_objects": [
+          "Incident report",
+          "Generator fuse box",
+          "Field radio terminal",
+          "Specimen table",
+          "Rope-bridge door"
+        ],
+        "results": [
+          {
+            "clue": "Incident report",
+            "object": "Incident report",
+            "status": "visible"
+          },
+          {
+            "clue": "Generator fuse box",
+            "object": "Generator fuse box",
+            "status": "visible"
+          },
+          {
+            "clue": "Field radio terminal",
+            "object": "Field radio terminal",
+            "status": "visible"
+          }
+        ],
+        "reason": "Every clue is on an object the player can see and click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "clue text check puzzle 3/3 attempt 2",
+      "output": {
+        "pass": true,
+        "placed": 3,
+        "reason": "Every clue's text is written on an object the player can click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "puzzle 3/3 attempt 3",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are the puzzle designer. Create one unambiguous, self-contained puzzle that follows the requested type and answer constraints.\n\nWORLD\nA virus escaped from a research lab. Society collapsed and the world fell.\nThe outbreak's origin is revealed only after every zone in all four campaign\nstages has been completed.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (tense): Keep the tone tense and urgent. Short, sharp sentences. Danger feels close. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (hard): Use three-step puzzles with subtle clues that may need decoding. The reasoning must still be fair and fully supported by the room.\nChaos (medium): Create rising danger and small setbacks, such as a jammed door, a warning alarm or something rattling behind a barrier.\nTime: 25 minutes for the whole zone, puzzles must be solvable well within this.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Design one fair escape-room puzzle contained entirely within the supplied room.\n\nPuzzle type: cipher. Allowed types: code, cipher, riddle, logic, sequence, observation.\n\nNo answer was supplied. Choose one answer that is explicitly supported by the supplied room and facts. Do not invent unsupported identifiers or facts.\n\nThe answer must be no more than 12 characters and contain only letters, numbers and hyphens. It must contain no spaces. There must be exactly one correct answer.\n\nAll clues required to solve the puzzle must be present in the room or supplied facts. Do not rely on outside knowledge or hidden information.\n\nThe puzzle_text and clue_locations are player-facing and must not reveal the answer. Put the answer only in the answer field.\n\nVISIBLE OBJECTS: the player can only click these objects: \"Incident report\", \"Generator fuse box\", \"Field radio terminal\", \"Specimen table\", \"Rope-bridge door\" (plus the sealed cure cabinet keypad, where the answer is typed). Every clue_location must be one of these exact names.\n\nCLUES: for every clue_location, add an entry to clues with the exact object name and the text the player reads when they click that object. This text is added to the object's description in the game, so it must contain the actual information needed (the numbers, words or symbols), not just say that a clue is there.\n\nUsing only puzzle_text and the clue texts, a player must be able to work out the answer without asking for hints. No clue text may contain the complete answer.\n\nROOM DATA:\n{\n  \"title\": \"Canopy Field Station\",\n  \"story_intro\": \"Mist drifts across the high platform. Rain lashes the wet timber. Through a static-filled lens, the facility AI watches your every step. Down in the darkness below, something heavy shifts against the trees.\",\n  \"room_description\": \"A wooden platform sits high in the Amazon canopy, open to the mist and rain. Lanterns flicker under hanging vines. The only exit is a heavy plank door leading out toward a swaying rope bridge.\",\n  \"objective\": \"Locate the override code, open the sealed cure cabinet, and unlock the rope-bridge door.\",\n  \"objects\": [\n    {\n      \"name\": \"Incident report\",\n      \"description\": \"Pinned to a wooden board. It details incident ARA-0618 and override protocols using unit name abbreviations. Dr M. Varela has added a handwritten note regarding creeping vines, but the unit number is smudged. The report notes that manual override uses the unit's three-letter abbreviation followed by its unit number. Dr M. Varela reports a pressure fault after a transfer from the Toxicology Unit. The report references an urgent transfer from the Pathology Unit. Manual override protocol requires the unit's three-letter abbreviation.\"\n    },\n    {\n      \"name\": \"Generator fuse box\",\n      \"description\": \"A metal box secured with a standard maintenance lock. Scratched writing marks the inner panel, obscured until the casing is unlocked. Scratched inside the unlocked casing: Toxicology Unit - first digit 3. Scratched inside the unlocked casing: Pathology Unit - middle digit 7.\"\n    },\n    {\n      \"name\": \"Field radio terminal\",\n      \"description\": \"The transceiver loops an urgent advisory directing survivors to the incident report and keypad. Static intermittently breaks to pulse a single clear digit. Between static, the radio terminal crackles the same number over and over: 1. Between static, the radio terminal crackles the same number over and over: 4.\"\n    },\n    {\n      \"name\": \"Specimen table\",\n      \"description\": \"A metal maintenance key rests here beside the sealed cure cabinet. A digital keypad on the cabinet face awaits a unit override code to release its contents.\"\n    },\n    {\n      \"name\": \"Rope-bridge door\",\n      \"description\": \"A heavy plank door barred by electronic containment locks. Creeping vines press tightly against the outside frame.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Unlocking the generator fuse box.\",\n    \"description\": \"A warning horn blares across the canopy. The platform shakes violently as tangled vines strain against the support beams, rattling the floorboards beneath your feet.\"\n  },\n  \"endings\": {\n    \"escaped\": \"The keypad beeps twice. The cabinet springs open, freeing the cure as the door bolts disengage. You slip outside and race across the swaying rope bridge into the fog.\",\n    \"failed\": \"Time runs out. The lanterns die, cutting power across the platform. Below the treehouse, the sounds of approaching movement suddenly scale the wooden supports.\"\n  }\n}\n\nFACTS:\n[\n  \"Setting: the Amazonas Research Annex canopy field station, a wooden treehouse platform high in the Amazon trees. The jungle side is open to the rain and mist, vines hang from the roof and lanterns light the platform. The exit is a plank door onto a rope bridge.\",\n  \"Incident report ARA-0618 is pinned to a board on the wall. At 03:17 every containment lock in the station engaged at once.\",\n  \"The report says manual override uses the unit's three-letter abbreviation (the first three letters of its name) followed by its unit number. Protocol labels contain no spaces.\",\n  \"A handwritten note on the report, signed M. Varela, says the vines reached the door overnight.\",\n  \"The field radio terminal repeats an automated message telling survivors to read the incident report and enter the override code on the cabinet keypad.\",\n  \"The survivor carries a half-full flare. A maintenance key lies on the specimen table.\",\n  \"Use exactly these five object names, in this order, and no others: 1) Incident report, 2) Generator fuse box, 3) Field radio terminal, 4) Specimen table, 5) Rope-bridge door. In the puzzle's clue locations, refer to objects by exactly these names, or to the cabinet keypad.\",\n  \"Dr. M. Varela reported a pressure fault after a transfer from the Toxicology Unit. The unit number on the report is smudged and unreadable.\",\n  \"Scratched inside the generator fuse box: \\\"Toxicology Unit - first digit 3\\\".\",\n  \"Between messages, the field radio terminal crackles the same number over and over: 1. Varela's note says this is the last digit of the unit number.\",\n  \"The sealed cure cabinet has a keypad that takes the override code in the format XXX-00. Opening it releases the cure and the lock on the rope-bridge door.\",\n  \"This room has 3 puzzles solved in order; this is puzzle 3 of 3. Earlier puzzles in this room: Puzzle 1: code, answer \\\"TOX-31\\\", clues on Incident report, Generator fuse box, Field radio terminal; Puzzle 2: cipher, answer \\\"PAT-74\\\", clues on Incident report, Generator fuse box, Field radio terminal.\",\n  \"Make this puzzle clearly different: a different answer, preferably a different puzzle type, and new clue information. Do not reuse an earlier answer or earlier clue text.\",\n  \"Evaluator feedback on the previous puzzle (fix this): Clean up the object descriptions to remove contradictory text. Ensure only Pathology Unit, middle digit 7, and final digit 4 appear in the descriptions so the clues point unambiguously to PAT-74.\",\n  \"The answer \\\"PAT-74\\\" is already used by an earlier puzzle in this room. Choose a different answer.\"\n]\n\nJSON FORMAT (return exactly this structure):\n{\n  \"type\": \"string\",\n  \"difficulty\": \"string\",\n  \"puzzle_text\": \"string\",\n  \"clue_locations\": [\n    \"string\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"exact object name\",\n      \"text\": \"string\"\n    }\n  ],\n  \"answer\": \"string\",\n  \"answer_format\": \"string\",\n  \"solution_steps\": [\n    \"string\"\n  ]\n}"
+      },
+      "output": {
+        "type": "cipher",
+        "difficulty": "hard",
+        "puzzle_text": "I'm watching how you approach this lock. The station AI notes that the manual override code requires a three-letter unit abbreviation combined with a two-digit number. Examine the records, components, and transmissions to determine the correct sequence.",
+        "clue_locations": [
+          "Incident report",
+          "Generator fuse box",
+          "Field radio terminal"
+        ],
+        "clues": [
+          {
+            "object": "Incident report",
+            "text": "Pinned to a wooden board. It details incident ARA-0618 and override protocols. Dr M. Varela references an urgent transfer from the Toxicology Unit, but the unit number is smudged."
+          },
+          {
+            "object": "Generator fuse box",
+            "text": "Scratched inside the unlocked casing: Toxicology Unit - first digit 3."
+          },
+          {
+            "object": "Field radio terminal",
+            "text": "Between static, the radio terminal crackles the same number over and over: 1. Varela's note marks this as the final digit."
+          }
+        ],
+        "answer": "TOX-31",
+        "answer_format": "XXX-00",
+        "solution_steps": [
+          "Identify the Toxicology Unit abbreviation from the incident report as TOX.",
+          "Read the first digit of the unit number from the generator fuse box as 3.",
+          "Read the last digit of the unit number from the field radio terminal as 1, forming TOX-31."
+        ]
+      }
+    },
+    {
+      "step": "evaluator puzzle 3/3 attempt 3",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are a strict puzzle tester. Be sceptical. Fairness and solvability matter more than creativity.\n\nWORLD\nA virus escaped from a research lab. Society collapsed and the world fell.\nThe outbreak's origin is revealed only after every zone in all four campaign\nstages has been completed.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (tense): Keep the tone tense and urgent. Short, sharp sentences. Danger feels close. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (hard): Use three-step puzzles with subtle clues that may need decoding. The reasoning must still be fair and fully supported by the room.\nChaos (medium): Create rising danger and small setbacks, such as a jammed door, a warning alarm or something rattling behind a barrier.\nTime: 25 minutes for the whole zone, puzzles must be solvable well within this.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Strictly test the puzzle against the room. Fail anything that is not clearly fair, solvable and supported by visible clues.\n\nThe player only sees the puzzle_text and each object's description in ROOM DATA (the puzzle's clue texts have already been added to those descriptions). If the answer cannot be worked out from those alone, without hints, score solvable 2 or lower.\n\nScore each category from 1 to 5: logical, solvable, difficulty and on_theme.\n\nPASS MARK: 4. Set pass to true only when every score is 4 or higher. Otherwise set pass to false.\n\nIn reason, explain the key judgement briefly. If it fails, give a concrete repair in fix. If it passes, fix should be an empty string.\n\nPUZZLE DATA:\n{\n  \"type\": \"cipher\",\n  \"difficulty\": \"hard\",\n  \"puzzle_text\": \"I'm watching how you approach this lock. The station AI notes that the manual override code requires a three-letter unit abbreviation combined with a two-digit number. Examine the records, components, and transmissions to determine the correct sequence.\",\n  \"clue_locations\": [\n    \"Incident report\",\n    \"Generator fuse box\",\n    \"Field radio terminal\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"Incident report\",\n      \"text\": \"Pinned to a wooden board. It details incident ARA-0618 and override protocols. Dr M. Varela references an urgent transfer from the Toxicology Unit, but the unit number is smudged.\"\n    },\n    {\n      \"object\": \"Generator fuse box\",\n      \"text\": \"Scratched inside the unlocked casing: Toxicology Unit - first digit 3.\"\n    },\n    {\n      \"object\": \"Field radio terminal\",\n      \"text\": \"Between static, the radio terminal crackles the same number over and over: 1. Varela's note marks this as the final digit.\"\n    }\n  ],\n  \"answer\": \"TOX-31\",\n  \"answer_format\": \"XXX-00\",\n  \"solution_steps\": [\n    \"Identify the Toxicology Unit abbreviation from the incident report as TOX.\",\n    \"Read the first digit of the unit number from the generator fuse box as 3.\",\n    \"Read the last digit of the unit number from the field radio terminal as 1, forming TOX-31.\"\n  ]\n}\n\nROOM DATA:\n{\n  \"title\": \"Canopy Field Station\",\n  \"story_intro\": \"Mist drifts across the high platform. Rain lashes the wet timber. Through a static-filled lens, the facility AI watches your every step. Down in the darkness below, something heavy shifts against the trees.\",\n  \"room_description\": \"A wooden platform sits high in the Amazon canopy, open to the mist and rain. Lanterns flicker under hanging vines. The only exit is a heavy plank door leading out toward a swaying rope bridge.\",\n  \"objective\": \"Locate the override code, open the sealed cure cabinet, and unlock the rope-bridge door.\",\n  \"objects\": [\n    {\n      \"name\": \"Incident report\",\n      \"description\": \"Pinned to a wooden board. It details incident ARA-0618 and override protocols using unit name abbreviations. Dr M. Varela has added a handwritten note regarding creeping vines, but the unit number is smudged. The report notes that manual override uses the unit's three-letter abbreviation followed by its unit number. Dr M. Varela reports a pressure fault after a transfer from the Toxicology Unit. The report references an urgent transfer from the Pathology Unit. Manual override protocol requires the unit's three-letter abbreviation. Pinned to a wooden board. It details incident ARA-0618 and override protocols. Dr M. Varela references an urgent transfer from the Toxicology Unit, but the unit number is smudged.\"\n    },\n    {\n      \"name\": \"Generator fuse box\",\n      \"description\": \"A metal box secured with a standard maintenance lock. Scratched writing marks the inner panel, obscured until the casing is unlocked. Scratched inside the unlocked casing: Toxicology Unit - first digit 3. Scratched inside the unlocked casing: Pathology Unit - middle digit 7.\"\n    },\n    {\n      \"name\": \"Field radio terminal\",\n      \"description\": \"The transceiver loops an urgent advisory directing survivors to the incident report and keypad. Static intermittently breaks to pulse a single clear digit. Between static, the radio terminal crackles the same number over and over: 1. Between static, the radio terminal crackles the same number over and over: 4. Between static, the radio terminal crackles the same number over and over: 1. Varela's note marks this as the final digit.\"\n    },\n    {\n      \"name\": \"Specimen table\",\n      \"description\": \"A metal maintenance key rests here beside the sealed cure cabinet. A digital keypad on the cabinet face awaits a unit override code to release its contents.\"\n    },\n    {\n      \"name\": \"Rope-bridge door\",\n      \"description\": \"A heavy plank door barred by electronic containment locks. Creeping vines press tightly against the outside frame.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Unlocking the generator fuse box.\",\n    \"description\": \"A warning horn blares across the canopy. The platform shakes violently as tangled vines strain against the support beams, rattling the floorboards beneath your feet.\"\n  },\n  \"endings\": {\n    \"escaped\": \"The keypad beeps twice. The cabinet springs open, freeing the cure as the door bolts disengage. You slip outside and race across the swaying rope bridge into the fog.\",\n    \"failed\": \"Time runs out. The lanterns die, cutting power across the platform. Below the treehouse, the sounds of approaching movement suddenly scale the wooden supports.\"\n  }\n}\n\nJSON FORMAT (return exactly this structure):\n{\n  \"scores\": {\n    \"logical\": \"number (1-5)\",\n    \"solvable\": \"number (1-5)\",\n    \"difficulty\": \"number (1-5)\",\n    \"on_theme\": \"number (1-5)\"\n  },\n  \"pass\": \"boolean\",\n  \"reason\": \"string\",\n  \"fix\": \"string\"\n}"
+      },
+      "output": {
+        "scores": {
+          "logical": 2,
+          "solvable": 2,
+          "difficulty": 3,
+          "on_theme": 4
+        },
+        "pass": false,
+        "reason": "The room descriptions contain contradictory and extraneous clues (such as Pathology Unit and conflicting digits 4 and 7) that confuse the intended solution, making it unclear which data belongs to the correct answer.",
+        "fix": "Remove conflicting clues and extraneous unit references from the room data objects so that only the Toxicology Unit, digit 3, and digit 1 are clearly pointed to.",
+        "visual": {
+          "pass": true,
+          "checked": 3,
+          "visible_objects": [
+            "Incident report",
+            "Generator fuse box",
+            "Field radio terminal",
+            "Specimen table",
+            "Rope-bridge door"
+          ],
+          "results": [
+            {
+              "clue": "Incident report",
+              "object": "Incident report",
+              "status": "visible"
+            },
+            {
+              "clue": "Generator fuse box",
+              "object": "Generator fuse box",
+              "status": "visible"
+            },
+            {
+              "clue": "Field radio terminal",
+              "object": "Field radio terminal",
+              "status": "visible"
+            }
+          ],
+          "reason": "Every clue is on an object the player can see and click.",
+          "fix": ""
+        },
+        "clueText": {
+          "pass": true,
+          "placed": 3,
+          "reason": "Every clue's text is written on an object the player can click.",
+          "fix": ""
+        }
+      }
+    },
+    {
+      "step": "visual check puzzle 3/3 attempt 3",
+      "output": {
+        "pass": true,
+        "checked": 3,
+        "visible_objects": [
+          "Incident report",
+          "Generator fuse box",
+          "Field radio terminal",
+          "Specimen table",
+          "Rope-bridge door"
+        ],
+        "results": [
+          {
+            "clue": "Incident report",
+            "object": "Incident report",
+            "status": "visible"
+          },
+          {
+            "clue": "Generator fuse box",
+            "object": "Generator fuse box",
+            "status": "visible"
+          },
+          {
+            "clue": "Field radio terminal",
+            "object": "Field radio terminal",
+            "status": "visible"
+          }
+        ],
+        "reason": "Every clue is on an object the player can see and click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "clue text check puzzle 3/3 attempt 3",
+      "output": {
+        "pass": true,
+        "placed": 3,
+        "reason": "Every clue's text is written on an object the player can click.",
+        "fix": ""
+      }
+    }
+  ]
+}

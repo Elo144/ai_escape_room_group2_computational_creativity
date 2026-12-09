@@ -1,0 +1,192 @@
+{
+  "settings": {
+    "difficulty": "Medium",
+    "chaos": "Medium",
+    "timeLimit": "25",
+    "mood": "Tense"
+  },
+  "stage": {
+    "stage": 4,
+    "place": "Antarctica",
+    "title": "Whiteout",
+    "location": "Vostok Deep Lab"
+  },
+  "steps": [
+    {
+      "step": "room",
+      "model": "gemini-3.8-flash",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are the level designer. Design a fair, atmospheric room using the supplied stage facts and player memory.\n\nWORLD\nA virus escaped from a research lab. Society collapsed and the world fell.\nThe outbreak's origin is revealed only after every zone in all four campaign\nstages has been completed.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (tense): Keep the tone tense and urgent. Short, sharp sentences. Danger feels close. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (medium): Use two-step puzzles. The player must connect two clues, but the link should be clear once noticed.\nChaos (medium): Create rising danger and small setbacks, such as a jammed door, a warning alarm or something rattling behind a barrier.\nTime: 25 minutes for the whole zone, puzzles must be solvable well within this.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Design one escape-room location for the campaign.\n\nSTAGE DATA:\n{\n  \"stage\": 4,\n  \"place\": \"Antarctica\",\n  \"title\": \"Whiteout\",\n  \"location\": \"Vostok Deep Lab\"\n}\n\nRoom number: 1 of 1.\n\nFACTS — use these as the only source of story-specific evidence:\nnone\n\nPLAYER MEMORY — respect previous choices and avoid contradicting them:\nnone\n\nCreate 3–5 interactable objects. Exactly one object must lead directly to or contain the puzzle interaction. Make every object useful, informative or atmospheric; do not add arbitrary clutter.\n\nThe chaos event must match the selected chaos level and must not make the room impossible to escape.\n\nProvide both escaped and failed endings. Keep all player-facing text spoiler-free.\n\nJSON FORMAT (return exactly this structure):\n{\n  \"title\": \"string\",\n  \"story_intro\": \"string\",\n  \"room_description\": \"string\",\n  \"objective\": \"string\",\n  \"objects\": [\n    {\n      \"name\": \"string\",\n      \"description\": \"string\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"string\",\n    \"description\": \"string\"\n  },\n  \"endings\": {\n    \"escaped\": \"string\",\n    \"failed\": \"string\"\n  }\n}"
+      },
+      "output": {
+        "title": "Sub-Zero Vestibule",
+        "story_intro": "The storm howls outside. You step through the breached outer hatch into Vostok Deep Lab. The AI flickers to life on an overhead monitor: 'Your core temperature is dropping. Let us see if your mind keeps pace.'",
+        "room_description": "Frost coats the reinforced steel bulkheads. Emergency lamps pulse a low amber. A heavy blast door seals the inner facility. Behind you, ice dust sifts through the buckled outer hatch.",
+        "objective": "Unlock the blast door before the outer hatch fails.",
+        "objects": [
+          {
+            "name": "Thermal Regulator",
+            "description": "A wall-mounted heater unit with three valve wheels marked with coloured indicator stripes: blue, yellow, and red. A warning plaque reads: 'Equalise pressure starting from lowest to highest.'"
+          },
+          {
+            "name": "Technician Logbook",
+            "description": "A frozen clipboard rests on a crate. The scrawled note reads: 'Valve pressure rankings logged: yellow low, blue mid, red critical.'"
+          },
+          {
+            "name": "Blast Door Console",
+            "description": "The digital bypass unit requires a three-colour sequence input matching the pressure protocol to disengage the heavy magnetic bolts."
+          },
+          {
+            "name": "Observation Window",
+            "description": "A thick pane of reinforced glass looks down the dark corridor. Shapes shuffle past the glass. Something heavy slams against the frame, then moves on."
+          }
+        ],
+        "chaos_event": {
+          "trigger": "Entering the first sequence input on the console.",
+          "description": "An emergency klaxon screams. The damaged outer hatch rattles violently against its hinges under heavy pounding from outside."
+        },
+        "endings": {
+          "escaped": "The magnetic latches release with a loud hiss. You slip through the gap and bolt the inner door, leaving the storm and the scraping noises behind.",
+          "failed": "The cold numbs your fingers as the timer expires. The outer hatch gives way with a deafening screech of torn metal, and shadows flood the room."
+        }
+      }
+    },
+    {
+      "step": "puzzle attempt 1",
+      "model": "gemini-3.8-flash",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are the puzzle designer. Create one unambiguous, self-contained puzzle that follows the requested type and answer constraints.\n\nWORLD\nA virus escaped from a research lab. Society collapsed and the world fell.\nThe outbreak's origin is revealed only after every zone in all four campaign\nstages has been completed.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (tense): Keep the tone tense and urgent. Short, sharp sentences. Danger feels close. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (medium): Use two-step puzzles. The player must connect two clues, but the link should be clear once noticed.\nChaos (medium): Create rising danger and small setbacks, such as a jammed door, a warning alarm or something rattling behind a barrier.\nTime: 25 minutes for the whole zone, puzzles must be solvable well within this.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Design one fair escape-room puzzle contained entirely within the supplied room.\n\nPuzzle type: cipher. Allowed types: code, cipher, riddle, logic, sequence, observation.\n\nNo answer was supplied. Choose one answer that is explicitly supported by the supplied room and facts. Do not invent unsupported identifiers or facts.\n\nThe answer must be no more than 12 characters and contain only letters, numbers and hyphens. It must contain no spaces. There must be exactly one correct answer.\n\nAll clues required to solve the puzzle must be present in the room or supplied facts. Do not rely on outside knowledge or hidden information.\n\nThe puzzle_text and clue_locations are player-facing and must not reveal the answer. Put the answer only in the answer field.\n\nVISIBLE OBJECTS: the player can only click these objects: \"Thermal Regulator\", \"Technician Logbook\", \"Blast Door Console\", \"Observation Window\" (plus the sealed cure cabinet keypad, where the answer is typed). Every clue_location must be one of these exact names.\n\nCLUES: for every clue_location, add an entry to clues with the exact object name and the text the player reads when they click that object. This text is added to the object's description in the game, so it must contain the actual information needed (the numbers, words or symbols), not just say that a clue is there.\n\nUsing only puzzle_text and the clue texts, a player must be able to work out the answer without asking for hints. No clue text may contain the complete answer.\n\nROOM DATA:\n{\n  \"title\": \"Sub-Zero Vestibule\",\n  \"story_intro\": \"The storm howls outside. You step through the breached outer hatch into Vostok Deep Lab. The AI flickers to life on an overhead monitor: 'Your core temperature is dropping. Let us see if your mind keeps pace.'\",\n  \"room_description\": \"Frost coats the reinforced steel bulkheads. Emergency lamps pulse a low amber. A heavy blast door seals the inner facility. Behind you, ice dust sifts through the buckled outer hatch.\",\n  \"objective\": \"Unlock the blast door before the outer hatch fails.\",\n  \"objects\": [\n    {\n      \"name\": \"Thermal Regulator\",\n      \"description\": \"A wall-mounted heater unit with three valve wheels marked with coloured indicator stripes: blue, yellow, and red. A warning plaque reads: 'Equalise pressure starting from lowest to highest.'\"\n    },\n    {\n      \"name\": \"Technician Logbook\",\n      \"description\": \"A frozen clipboard rests on a crate. The scrawled note reads: 'Valve pressure rankings logged: yellow low, blue mid, red critical.'\"\n    },\n    {\n      \"name\": \"Blast Door Console\",\n      \"description\": \"The digital bypass unit requires a three-colour sequence input matching the pressure protocol to disengage the heavy magnetic bolts.\"\n    },\n    {\n      \"name\": \"Observation Window\",\n      \"description\": \"A thick pane of reinforced glass looks down the dark corridor. Shapes shuffle past the glass. Something heavy slams against the frame, then moves on.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Entering the first sequence input on the console.\",\n    \"description\": \"An emergency klaxon screams. The damaged outer hatch rattles violently against its hinges under heavy pounding from outside.\"\n  },\n  \"endings\": {\n    \"escaped\": \"The magnetic latches release with a loud hiss. You slip through the gap and bolt the inner door, leaving the storm and the scraping noises behind.\",\n    \"failed\": \"The cold numbs your fingers as the timer expires. The outer hatch gives way with a deafening screech of torn metal, and shadows flood the room.\"\n  }\n}\n\nFACTS:\nnone\n\nJSON FORMAT (return exactly this structure):\n{\n  \"type\": \"string\",\n  \"difficulty\": \"string\",\n  \"puzzle_text\": \"string\",\n  \"clue_locations\": [\n    \"string\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"exact object name\",\n      \"text\": \"string\"\n    }\n  ],\n  \"answer\": \"string\",\n  \"answer_format\": \"string\",\n  \"solution_steps\": [\n    \"string\"\n  ]\n}"
+      },
+      "output": {
+        "type": "cipher",
+        "difficulty": "medium",
+        "puzzle_text": "The blast door's magnetic locks are engaged. A bypass prompt on the console demands a three-letter key decoded from the facility pressure sequence. Decrypt the code before the outer hatch buckles.",
+        "clue_locations": [
+          "Blast Door Console",
+          "Technician Logbook",
+          "Thermal Regulator"
+        ],
+        "clues": [
+          {
+            "object": "Blast Door Console",
+            "text": "The monitor flashes an encrypted override string: 'JEH'. A system prompt instructs: 'Shift each letter backwards through the alphabet by that stage's pressure value (Stage 1 to Stage 3).'"
+          },
+          {
+            "object": "Technician Logbook",
+            "text": "A scribbled table in the margin lists the shift values: 'Pressure ratings: Low = 1, Mid = 2, Critical = 3.'"
+          },
+          {
+            "object": "Thermal Regulator",
+            "text": "A stamped plate clarifies the operational stages: 'Stage 1: Lowest pressure. Stage 2: Mid pressure. Stage 3: Highest pressure.'"
+          }
+        ],
+        "answer": "ICE",
+        "answer_format": "3-letter word",
+        "solution_steps": [
+          "Read the Thermal Regulator and Technician Logbook to correlate the three stages with pressure values: Stage 1 is Lowest (1), Stage 2 is Mid (2), and Stage 3 is Highest/Critical (3).",
+          "Examine the Blast Door Console to find the encrypted string 'JEH' and the decryption rule (shift each letter backward by its stage value).",
+          "Decrypt the first letter (Stage 1, shift back 1): J minus 1 = I.",
+          "Decrypt the second letter (Stage 2, shift back 2): E minus 2 = C.",
+          "Decrypt the third letter (Stage 3, shift back 3): H minus 3 = E, producing the code ICE."
+        ]
+      }
+    },
+    {
+      "step": "evaluator attempt 1",
+      "model": "gemini-flash-lite-latest",
+      "prompt": {
+        "system": "PROMPT LIBRARY VERSION: 1.2.0\n\nROLE: You are a strict puzzle tester. Be sceptical. Fairness and solvability matter more than creativity.\n\nWORLD\nA virus escaped from a research lab. Society collapsed and the world fell.\nThe outbreak's origin is revealed only after every zone in all four campaign\nstages has been completed.\n\nTHE PLAYER\nThe player is a lone survivor searching abandoned facilities for the cure,\none zone at a time. Each zone contains rooms that must be escaped before the\ntimer runs out. The player finds items, reads clues and solves puzzles.\nThe player never fights zombies directly. Zombies are an indirect threat:\ntheir noises, rattling doors and other signs of approaching danger create\ntension. Keep every room escapable.\n\nCAMPAIGN STAGES\nStage 1: Brazil — \"Verdant Protocol\", at Amazonas Research Annex.\nStage 2: New York, USA — \"The Silent Grid\", at Manhattan Quarantine Zone.\nStage 3: Europe — \"Last Broadcast\", at Alpine Relay Station.\nStage 4: Antarctica — \"Whiteout\", at Vostok Deep Lab.\nCompleting every zone reveals the origin of the outbreak. Do not reveal that\norigin early or invent details about it.\n\nTHE AI GAME MASTER\nThe facility's watchful AI system is the AI Game Master. It speaks in the\nfirst person, remembers the player's choices and uses short, calm, slightly\nunsettling observations. Its voice is observant rather than theatrical.\nExample style: \"I'm watching how you approach this lock.\"\n\nTONE\nTENSE, ATMOSPHERIC SURVIVAL. Grounded and immersive, with small moments of\ndark humour. Show danger through sounds, movement and environmental details,\nnot gore. Suitable for ages 12+. Use clear, simple British English and short\nsentences that fit on a game screen. Avoid melodrama, excessive exposition\nand complicated vocabulary.\n\nMOOD SETTINGS\nMood (tense): Keep the tone tense and urgent. Short, sharp sentences. Danger feels close. This adjusts the general TONE where they differ, but content must stay suitable for ages 12+.\nDifficulty (medium): Use two-step puzzles. The player must connect two clues, but the link should be clear once noticed.\nChaos (medium): Create rising danger and small setbacks, such as a jammed door, a warning alarm or something rattling behind a barrier.\nTime: 25 minutes for the whole zone, puzzles must be solvable well within this.\n\nOUTPUT RULES\nReturn one valid JSON object only. Do not use markdown or code fences.\nUse exactly the field names requested in the user prompt. Do not add fields.\nOnly use facts from the provided context data. Never invent real-world facts,\ndates or numbers. Never put a puzzle's answer in player-facing text unless\nthe field is explicitly called \"answer\".\nKeep descriptions under 80 words and dialogue under 40 words.",
+        "user": "Strictly test the puzzle against the room. Fail anything that is not clearly fair, solvable and supported by visible clues.\n\nThe player only sees the puzzle_text and each object's description in ROOM DATA (the puzzle's clue texts have already been added to those descriptions). If the answer cannot be worked out from those alone, without hints, score solvable 2 or lower.\n\nScore each category from 1 to 5: logical, solvable, difficulty and on_theme.\n\nPASS MARK: 4. Set pass to true only when every score is 4 or higher. Otherwise set pass to false.\n\nIn reason, explain the key judgement briefly. If it fails, give a concrete repair in fix. If it passes, fix should be an empty string.\n\nPUZZLE DATA:\n{\n  \"type\": \"cipher\",\n  \"difficulty\": \"medium\",\n  \"puzzle_text\": \"The blast door's magnetic locks are engaged. A bypass prompt on the console demands a three-letter key decoded from the facility pressure sequence. Decrypt the code before the outer hatch buckles.\",\n  \"clue_locations\": [\n    \"Blast Door Console\",\n    \"Technician Logbook\",\n    \"Thermal Regulator\"\n  ],\n  \"clues\": [\n    {\n      \"object\": \"Blast Door Console\",\n      \"text\": \"The monitor flashes an encrypted override string: 'JEH'. A system prompt instructs: 'Shift each letter backwards through the alphabet by that stage's pressure value (Stage 1 to Stage 3).'\"\n    },\n    {\n      \"object\": \"Technician Logbook\",\n      \"text\": \"A scribbled table in the margin lists the shift values: 'Pressure ratings: Low = 1, Mid = 2, Critical = 3.'\"\n    },\n    {\n      \"object\": \"Thermal Regulator\",\n      \"text\": \"A stamped plate clarifies the operational stages: 'Stage 1: Lowest pressure. Stage 2: Mid pressure. Stage 3: Highest pressure.'\"\n    }\n  ],\n  \"answer\": \"ICE\",\n  \"answer_format\": \"3-letter word\",\n  \"solution_steps\": [\n    \"Read the Thermal Regulator and Technician Logbook to correlate the three stages with pressure values: Stage 1 is Lowest (1), Stage 2 is Mid (2), and Stage 3 is Highest/Critical (3).\",\n    \"Examine the Blast Door Console to find the encrypted string 'JEH' and the decryption rule (shift each letter backward by its stage value).\",\n    \"Decrypt the first letter (Stage 1, shift back 1): J minus 1 = I.\",\n    \"Decrypt the second letter (Stage 2, shift back 2): E minus 2 = C.\",\n    \"Decrypt the third letter (Stage 3, shift back 3): H minus 3 = E, producing the code ICE.\"\n  ]\n}\n\nROOM DATA:\n{\n  \"title\": \"Sub-Zero Vestibule\",\n  \"story_intro\": \"The storm howls outside. You step through the breached outer hatch into Vostok Deep Lab. The AI flickers to life on an overhead monitor: 'Your core temperature is dropping. Let us see if your mind keeps pace.'\",\n  \"room_description\": \"Frost coats the reinforced steel bulkheads. Emergency lamps pulse a low amber. A heavy blast door seals the inner facility. Behind you, ice dust sifts through the buckled outer hatch.\",\n  \"objective\": \"Unlock the blast door before the outer hatch fails.\",\n  \"objects\": [\n    {\n      \"name\": \"Thermal Regulator\",\n      \"description\": \"A wall-mounted heater unit with three valve wheels marked with coloured indicator stripes: blue, yellow, and red. A warning plaque reads: 'Equalise pressure starting from lowest to highest.' A stamped plate clarifies the operational stages: 'Stage 1: Lowest pressure. Stage 2: Mid pressure. Stage 3: Highest pressure.'\"\n    },\n    {\n      \"name\": \"Technician Logbook\",\n      \"description\": \"A frozen clipboard rests on a crate. The scrawled note reads: 'Valve pressure rankings logged: yellow low, blue mid, red critical.' A scribbled table in the margin lists the shift values: 'Pressure ratings: Low = 1, Mid = 2, Critical = 3.'\"\n    },\n    {\n      \"name\": \"Blast Door Console\",\n      \"description\": \"The digital bypass unit requires a three-colour sequence input matching the pressure protocol to disengage the heavy magnetic bolts. The monitor flashes an encrypted override string: 'JEH'. A system prompt instructs: 'Shift each letter backwards through the alphabet by that stage's pressure value (Stage 1 to Stage 3).'\"\n    },\n    {\n      \"name\": \"Observation Window\",\n      \"description\": \"A thick pane of reinforced glass looks down the dark corridor. Shapes shuffle past the glass. Something heavy slams against the frame, then moves on.\"\n    }\n  ],\n  \"chaos_event\": {\n    \"trigger\": \"Entering the first sequence input on the console.\",\n    \"description\": \"An emergency klaxon screams. The damaged outer hatch rattles violently against its hinges under heavy pounding from outside.\"\n  },\n  \"endings\": {\n    \"escaped\": \"The magnetic latches release with a loud hiss. You slip through the gap and bolt the inner door, leaving the storm and the scraping noises behind.\",\n    \"failed\": \"The cold numbs your fingers as the timer expires. The outer hatch gives way with a deafening screech of torn metal, and shadows flood the room.\"\n  }\n}\n\nJSON FORMAT (return exactly this structure):\n{\n  \"scores\": {\n    \"logical\": \"number (1-5)\",\n    \"solvable\": \"number (1-5)\",\n    \"difficulty\": \"number (1-5)\",\n    \"on_theme\": \"number (1-5)\"\n  },\n  \"pass\": \"boolean\",\n  \"reason\": \"string\",\n  \"fix\": \"string\"\n}"
+      },
+      "output": {
+        "scores": {
+          "logical": 5,
+          "solvable": 5,
+          "difficulty": 4,
+          "on_theme": 5
+        },
+        "pass": true,
+        "reason": "The puzzle is logical, fully supported by the visible clues across the room objects, and fits the Antarctic Vostok Deep Lab theme well. The steps to find the shift values and apply them to the string 'JEH' are completely clear and solvable.",
+        "fix": "",
+        "visual": {
+          "pass": true,
+          "checked": 3,
+          "visible_objects": [
+            "Thermal Regulator",
+            "Technician Logbook",
+            "Blast Door Console",
+            "Observation Window"
+          ],
+          "results": [
+            {
+              "clue": "Blast Door Console",
+              "object": "Blast Door Console",
+              "status": "visible"
+            },
+            {
+              "clue": "Technician Logbook",
+              "object": "Technician Logbook",
+              "status": "visible"
+            },
+            {
+              "clue": "Thermal Regulator",
+              "object": "Thermal Regulator",
+              "status": "visible"
+            }
+          ],
+          "reason": "Every clue is on an object the player can see and click.",
+          "fix": ""
+        },
+        "clueText": {
+          "pass": true,
+          "placed": 3,
+          "reason": "Every clue's text is written on an object the player can click.",
+          "fix": ""
+        }
+      }
+    },
+    {
+      "step": "visual check attempt 1",
+      "output": {
+        "pass": true,
+        "checked": 3,
+        "visible_objects": [
+          "Thermal Regulator",
+          "Technician Logbook",
+          "Blast Door Console",
+          "Observation Window"
+        ],
+        "results": [
+          {
+            "clue": "Blast Door Console",
+            "object": "Blast Door Console",
+            "status": "visible"
+          },
+          {
+            "clue": "Technician Logbook",
+            "object": "Technician Logbook",
+            "status": "visible"
+          },
+          {
+            "clue": "Thermal Regulator",
+            "object": "Thermal Regulator",
+            "status": "visible"
+          }
+        ],
+        "reason": "Every clue is on an object the player can see and click.",
+        "fix": ""
+      }
+    },
+    {
+      "step": "clue text check attempt 1",
+      "output": {
+        "pass": true,
+        "placed": 3,
+        "reason": "Every clue's text is written on an object the player can click.",
+        "fix": ""
+      }
+    }
+  ]
+}

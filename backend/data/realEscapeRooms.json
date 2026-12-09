@@ -1,0 +1,66 @@
+{
+  "about": "KAN-159: real escape-room data used to judge how novel our generated rooms are. Collected 9 Dec 2026.",
+  "sources": {
+    "survey": "Low, L.-F. and Elumir, E. (2017) 2017 Escape Room Enthusiast Survey, v1.1, 250 respondents. https://thecodex.ca/wp-content/uploads/2017/09/2017EscapeRoomEnthusiastSurveyV1.1.pdf. Puzzle types are Nicholson's (2015) categories from 'Peeking Behind the Locked Door: A Survey of Escape Room Facilities'.",
+    "venues": "paulpierre/escape_rooms (GitHub): every escape-room venue listed on TripAdvisor worldwide, July 2019. 5,212 unique venue names. https://github.com/paulpierre/escape_rooms"
+  },
+  "puzzleTypesNote": "The 33 puzzle types in the order the survey chart shows them: from least often seen by enthusiasts (rank 1) to most often seen (rank 33). The exact percentages are only in the chart image, so only the rank is used.",
+  "puzzleTypes": [
+    "Taste",
+    "Temperature",
+    "Physical engagement with actors",
+    "Social engagement with actors",
+    "Strategic thinking (e.g. chess)",
+    "Research using information sources",
+    "Rope or chains",
+    "Smell",
+    "Physical agility (e.g. laser maze)",
+    "Knowledge of facts not provided in the room",
+    "Traditional word puzzles (e.g. crossword)",
+    "Liquids",
+    "Hand-eye coordination",
+    "Touch",
+    "Searching for objects in images",
+    "Abstract logic (e.g. sudoku)",
+    "Ciphers without a key (e.g. letter substitution)",
+    "Using something in an unusual way (aha thinking)",
+    "Maze",
+    "Mirrors",
+    "Pattern identification",
+    "Hearing",
+    "Symbol substitution with a key",
+    "Team communication",
+    "Shape manipulation",
+    "Riddles",
+    "Logic puzzles",
+    "Counting",
+    "Algebra and other mathematics",
+    "Noticing something obvious in the room",
+    "Searching for physical objects hidden in the room",
+    "Assembly of a physical object",
+    "Light (e.g. black light)"
+  ],
+  "physicalOnly": [
+    "Taste", "Physical engagement with actors", "Social engagement with actors", "Rope or chains", "Smell",
+    "Physical agility (e.g. laser maze)", "Liquids", "Hand-eye coordination", "Touch", "Team communication",
+    "Shape manipulation", "Assembly of a physical object"
+  ],
+  "themesByPreference": [
+    "Tomb / Ancient civilisation", "Space", "Science", "Spy", "Historical", "Supernatural", "Heist / Thieves",
+    "Detective / Police / Crime", "Sherlock", "Airplane", "Dream", "Carnival", "Bomb defusal", "Prison",
+    "Medical / Asylum", "Western", "Music", "Serial killer", "Vampire", "Library", "Military", "Horror",
+    "Zombie", "Office", "Themeless"
+  ],
+  "venueNameCountsNote": "How many of the 5,212 real venue names contain each word (whole-word start match, case-insensitive). Venue names are company names, so this only shows which themes are common enough to name a business after.",
+  "venueNameCounts": {
+    "mystery": 61, "lab": 18, "prison": 16, "sherlock/detective": 14, "zombie": 11, "space": 11,
+    "haunted/ghost": 9, "pirate": 6, "asylum": 5, "spy": 5, "virus": 4, "tomb/egypt/temple": 4,
+    "outbreak": 2, "apocalypse": 2, "infect": 2, "arctic/polar": 1,
+    "jungle/rainforest": 0, "amazon": 0, "brazil": 0, "antarctic": 0, "cure/antidote": 0, "fungus/spore": 0
+  },
+  "ourThemes": {
+    "familiar": ["Zombie", "Science", "Medical / Asylum"],
+    "familiarVenueWords": ["zombie", "lab", "virus", "outbreak", "apocalypse", "infect"],
+    "ourSettingWords": ["jungle/rainforest", "amazon", "brazil", "antarctic", "cure/antidote", "fungus/spore"]
+  }
+}
