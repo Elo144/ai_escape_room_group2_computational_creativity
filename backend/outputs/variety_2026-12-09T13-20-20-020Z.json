@@ -1,0 +1,53 @@
+{
+  "space": {
+    "playableStages": [
+      "Brazil",
+      "Antarctica"
+    ],
+    "settingCombos": 180,
+    "otherSettingCombos": 60,
+    "rows": [
+      {
+        "difficulty": "Easy",
+        "locks": 1,
+        "variants": 5,
+        "extraLockTypeCombos": 1,
+        "puzzleStructures": 5
+      },
+      {
+        "difficulty": "Medium",
+        "locks": 2,
+        "variants": 5,
+        "extraLockTypeCombos": 5,
+        "puzzleStructures": 25
+      },
+      {
+        "difficulty": "Hard",
+        "locks": 3,
+        "variants": 5,
+        "extraLockTypeCombos": 20,
+        "puzzleStructures": 100
+      }
+    ],
+    "perStage": 7800,
+    "total": 15600
+  },
+  "seen": {
+    "files": 10,
+    "rooms": 10,
+    "puzzles": 23,
+    "distinct": {
+      "titles": 6,
+      "objectNames": 18,
+      "objectSets": 4,
+      "puzzles": 23,
+      "answers": 14,
+      "types": 6,
+      "clues": 47,
+      "chaosEvents": 10,
+      "intros": 10,
+      "variants": 6,
+      "settings": 3
+    }
+  }
+}
