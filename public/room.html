@@ -849,7 +849,7 @@ const gm = t => { $('gmText').textContent = t; };
 let baseObjective = ''; const seen = new Set();
 function renderTracker() {
   const need = (game ? NEEDED[game.stage.stage] || [] : []).map(n => (inventory.includes(n) ? '✓ ' : '○ ') + n.replace(' canister', '')).join(' · ');
-  const synthNeeds = game?.stage.stage === 4 ? ' · Synthesiser: ' + [[CURE_PART[1], 'Enzyme'], [CURE_PART[4], 'Stabiliser'], [null, 'Key']].map(([n, l]) => ((n ? inventory.includes(n) : inventory.includes('Maintenance key') || inventory.includes('Spare maintenance key')) ? '✓ ' : '○ ') + l).join(' · ') : '';
+  const synthNeeds = game?.stage.stage === 4 ? ' · Synthesiser: ' + [[CURE_PART[1], 'Enzyme'], [CURE_PART[4], 'Stabiliser'], [null, 'Key'], ['Half-full flare', 'Flare']].map(([n, l]) => ((n ? inventory.includes(n) : inventory.includes('Maintenance key') || inventory.includes('Spare maintenance key')) ? '✓ ' : '○ ') + l).join(' · ') : '';
   $('objective').textContent = `${baseObjective} · Searched ${seen.size}/${interactive.filter(g => !g.userData.pickup && !g.userData.isPuzzle && !g.userData.machine).length}${need ? ' · For the plane: ' + need : ''}${synthNeeds}`;
 }
 /* ---------- Inventory (stages that define start / finds in LOOKS) ---------- */
@@ -888,7 +888,7 @@ const ITEM_INFO = {
   'Jet fuel canister': 'Found by the generator. The bush plane on the roof cannot reach Antarctica without it. It only runs on JET A-1.',
   'Flight coordinates': 'Taken from the field radio. The only route to the Vostok Deep Lab through the storm.',
   'Cure part: Fungal enzyme': 'Cure part 1, from Brazil. The cure machine cannot make the cure without it.',
-  'Cure part: Cold stabiliser': 'Cure part 2, from Antarctica. It keeps the cure stable once it is mixed.'
+   'Cure part: Cold stabiliser': 'Cure part 2, from Antarctica. Sealed in the cryo vault at minus 80 degrees. It keeps the cure stable once it is mixed.'
 };
 const STORY = {
   1: {
@@ -1139,7 +1139,9 @@ const ITEMS = {
   'Diesel canister': { model: 'jerrycan', front: 'DIESEL\n20 L\nNOT FOR AIRCRAFT', back: 'Generator fuel only.\nAircraft engines need JET A-1.', info: 'Found by the generator. Fuel for the generator, not for aircraft.' },
   'Flight coordinates': { model: 'coords', info: ITEM_INFO['Flight coordinates'] },
   'Cure part: Fungal enzyme': { model: 'cure', color: 0x7cff4f, front: 'ENZYME\nPART 1', info: ITEM_INFO['Cure part: Fungal enzyme'] },
-  'Cure part: Cold stabiliser': { model: 'cure', color: 0x4fc3ff, front: 'STABILISER\nPART 2', info: ITEM_INFO['Cure part: Cold stabiliser'] }
+  'Cure part: Cold stabiliser': { model: 'cure', color: 0x4fc3ff, front: 'STABILISER\nPART 2', back: 'LOT A\nKept at -80 C\nSEALED', info: ITEM_INFO['Cure part: Cold stabiliser'] },
+  'Cure part: Warm stabiliser': { model: 'cure', color: 0xff9a4f, front: 'STABILISER\nLOT B', back: 'Left out of the vault.\nStore below -20 C.', info: 'Found loose beside the vault. It feels warm to the touch.' },
+  'Cure part: Expired stabiliser': { model: 'cure', color: 0xb98cff, front: 'STABILISER\nLOT C', back: 'EXPIRED 2019\nDo not use.', info: 'The label is faded and the date passed years ago.' }
 };
 for (const [n, d] of Object.entries(ITEMS)) ITEM_INFO[n] ??= d.info;
 const EXTRA_MODELS = {}; // more item models (the Antarctica items add theirs)
@@ -1463,22 +1465,91 @@ const machineLight = new THREE.PointLight(0x7cff4f, 0, 4, 2); machineLight.posit
 makeInteractive(machine, 'Cure synthesiser'); machine.userData.machine = true; machine.userData.description = 'The machine that combines the two cure parts.'; interactive.pop(); machine.userData.theme = 'ice'; decoys.push(machine);
 machineScreen(['INSERT PART 1 + 2', 'MAINT. PANEL LOCKED'], '#9fd8ff');
 let machineDone = false, synth = null;
+
+// KAN-134: the vault gives three stabiliser vials. Only one is right, and the wrong one spoils the batch.
+const STAB_DECOYS = ['Cure part: Warm stabiliser', 'Cure part: Expired stabiliser'], STAB_OPTIONS = [CURE_PART[4], ...STAB_DECOYS];
+let stabTries = 0, panelUnlocked = false;
+const loadOverlay = document.createElement('div'); loadOverlay.className = 'overlay hidden';
+loadOverlay.innerHTML = '<div class="card" style="max-width:420px"><h2>Cure synthesiser</h2><p id="loadMsg"></p><div id="loadBtns" style="display:grid;gap:8px;margin:12px 0"></div><button class="btn secondary" id="loadCancel">Cancel</button></div>';
+document.body.appendChild(loadOverlay);
+const closeLoad = () => loadOverlay.classList.add('hidden');
+$('loadCancel').addEventListener('click', closeLoad);
+
+// the maintenance panel: insert the key, then the vial menu opens
+const keyOverlay = document.createElement('div'); keyOverlay.className = 'overlay hidden';
+keyOverlay.innerHTML = `<div class="card" style="max-width:440px;text-align:center"><h2>Maintenance panel</h2>
+  <svg viewBox="0 0 320 120" width="100%" style="max-width:340px;margin:8px auto;display:block">
+    <rect x="170" y="20" width="140" height="80" rx="8" fill="#0d1a22" stroke="#4a6070" stroke-width="3"/>
+    <rect id="keyLed" x="282" y="28" width="16" height="10" rx="3" fill="#ff6b5a"/>
+    <rect x="180" y="52" width="70" height="16" rx="3" fill="#050b0f" stroke="#4a6070"/>
+    <g id="keyShape"><circle cx="30" cy="60" r="18" fill="none" stroke="#e8c547" stroke-width="7"/><rect x="46" y="55" width="120" height="10" fill="#e8c547"/><rect x="120" y="65" width="9" height="14" fill="#e8c547"/><rect x="140" y="65" width="9" height="10" fill="#e8c547"/></g>
+  </svg>
+  <p id="keyMsg"></p>
+  <div style="display:flex;justify-content:center;gap:10px;margin-top:10px"><button class="btn" id="keyInsert">Insert maintenance key</button><button class="btn secondary" id="keyCancel">Back</button></div></div>`;
+document.body.appendChild(keyOverlay);
+function openKeyPanel(hasKey) {
+  $('keyShape').style.transition = 'none'; $('keyShape').style.transform = 'translateX(0)'; $('keyLed').setAttribute('fill', '#ff6b5a');
+  $('keyMsg').textContent = hasKey ? 'The panel is locked. Use the maintenance key.' : 'The panel is locked. You need a maintenance key. Search the lab.';
+  $('keyInsert').style.display = hasKey ? '' : 'none'; $('keyInsert').disabled = false; keyOverlay.classList.remove('hidden');
+}
+$('keyInsert').addEventListener('click', () => {
+  $('keyInsert').disabled = true; $('keyShape').style.transition = 'transform 1s ease-in-out'; $('keyShape').style.transform = 'translateX(80px)';
+  sfxTone('square', 300, 200, 0.12, 0.1, 0.9);
+  setTimeout(() => { $('keyLed').setAttribute('fill', '#7cff4f'); $('keyMsg').textContent = 'KEY ACCEPTED. Panel unlocked.'; machineScreen(['KEY ACCEPTED', 'PANEL UNLOCKED'], '#7cff4f'); sfxTone('sine', 500, 1000, 0.25, 0.15); panelUnlocked = true; gm('The panel clicks open. Choose the right stabiliser.'); }, 1100);
+  setTimeout(() => { keyOverlay.classList.add('hidden'); useMachine(); }, 2300);
+});
+$('keyCancel').addEventListener('click', () => keyOverlay.classList.add('hidden'));
+const maxStabTries = () => ({ Easy: 2, Medium: 2, Hard: 1 }[game?.settings?.difficulty] ?? 2);
+function vialMessage() {
+  const n = maxStabTries(); $('feedback').style.whiteSpace = 'pre-line';
+  return `Correct! The cryo vault hisses open and three stabiliser vials slide out. Only ONE keeps the cure stable.\n1. Click each vial in your bag and read its label.\n2. Go to the cure synthesiser at the back wall and unlock its panel with a maintenance key.\n3. Load the right stabiliser into slot 2. A wrong vial spoils the batch. You get ${n} ${n === 1 ? 'chance' : 'chances'}.`;
+}
+function openLoad(stabs) {
+  $('loadMsg').textContent = `Slot 1 holds the fungal enzyme. Choose the part for slot 2. Chances left: ${maxStabTries() - stabTries}. Check each vial in your inventory first.`;
+  $('loadBtns').innerHTML = stabs.map(n => `<button class="btn" data-n="${esc(n)}">${esc(n.replace('Cure part: ', ''))}</button>`).join('');
+  loadOverlay.classList.remove('hidden');
+}
+$('loadBtns').addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (b) loadStab(b.dataset.n); });
+function loadStab(name) {
+  closeLoad(); if (machineDone || !playing) return;
+  if (name === CURE_PART[4]) { machineDone = true; synth = { t0: clock.elapsedTime, dur: 5 }; gm('Both parts are in. The synthesiser hums to life…'); toast('Synthesising the cure'); return; }
+  stabTries++; inventory = inventory.filter(n => n !== name); renderInventory(); renderTracker(); setSlot(1, false); sfxTone('sawtooth', 220, 50, 0.7, 0.3);
+  const left = maxStabTries() - stabTries;
+  if (left <= 0) {
+    machineScreen(['WRONG PART', 'BATCH RUINED', 'CURE LOST'], '#ff6b5a'); gm('The wrong stabiliser! The batch curdles and the chamber goes dark.');
+    setTimeout(() => endGame(false, 'You loaded the wrong stabiliser. The batch curdled in the chamber and the cure was lost for good.'), 2200); return;
+  }
+  machineScreen(['WRONG PART', 'BATCH SPOILED', `${left} CHANCE LEFT`], '#ff6b5a'); toast('Wrong stabiliser');
+  gm(`That stabiliser spoiled the batch and the machine purged itself. You have ${left} chance left, so check the other vials.`);
+}
 function setSlot(i, on) { const m = machine.children.find(o => o.userData.slot === i)?.material; if (!m) return; const col = i ? 0x4fc3ff : 0x7cff4f; m.color.setHex(on ? col : 0x111111); m.emissive.setHex(on ? col : 0); m.emissiveIntensity = on ? 1.6 : 0; }
 function useMachine() {
   if (machineDone || !playing) return;
-  const has = n => inventory.includes(n), key = has('Maintenance key') || has('Spare maintenance key'), p1 = has(CURE_PART[1]), p2 = has(CURE_PART[4]);
-  if (!key) { machineScreen(['PANEL LOCKED', 'MAINTENANCE KEY', 'REQUIRED'], '#ff6b5a'); gm('The synthesiser\'s maintenance panel is locked. You need a maintenance key.'); return; }
+  const has = n => inventory.includes(n), key = has('Maintenance key') || has('Spare maintenance key'), p1 = has(CURE_PART[1]), stabs = STAB_OPTIONS.filter(has), p2 = stabs.length > 0;
+  if (!key) { machineScreen(['PANEL LOCKED', 'MAINTENANCE KEY', 'REQUIRED'], '#ff6b5a'); gm('The synthesiser\'s maintenance panel is locked. You need a maintenance key.'); openKeyPanel(false); return; }
+      if (!panelUnlocked) { openKeyPanel(true); return; }
   setSlot(0, p1); setSlot(1, p2);
   if (!p1 || !p2) { machineScreen(['PANEL OPEN', `PART 1  ${p1 ? 'LOADED' : 'EMPTY'}`, `PART 2  ${p2 ? 'LOADED' : 'EMPTY'}`], '#e8c547');
-    gm(p1 ? 'The enzyme clicks into slot 1. Slot 2 needs the cold stabiliser, sealed in the cryo vault.' : 'Both slots are empty. You need the fungal enzyme and the cold stabiliser.'); return; }
-  machineDone = true; synth = { t0: clock.elapsedTime, dur: 5 }; gm('Both parts are in. The synthesiser hums to life…'); toast('Synthesising the cure');
+    gm(p1 ? 'The enzyme clicks into slot 1. Slot 2 needs a stabiliser from the cryo vault.' : 'Both slots are empty. You need the fungal enzyme and a stabiliser.'); return; }
+  openLoad(stabs);
 }
 function tickMachine() {
   if (!synth) return; const k = Math.min(1, (clock.elapsedTime - synth.t0) / synth.dur);
   chamberMat.emissive.setHex(0x7cff4f); chamberMat.emissiveIntensity = 0.3 + k * 1.6 + Math.sin(clock.elapsedTime * 12) * 0.15 * (1 - k); machineLight.intensity = 1 + k * 5;
   machineScreen(k < 1 ? ['SYNTHESISING', `${Math.round(k * 100)} %`] : ['CURE READY', 'DOSE 1 OF 1'], '#7cff4f');
-  if (k >= 1) { synth = null; gm('The first dose of the cure is ready. Get to the airlock – the helicopter is close.'); setTimeout(() => endGame(true), 1800); }
-}
+
+}   
+  if (k >= 1) {
+    synth = null;
+    if (inventory.includes('Half-full flare')) {
+      inventory = inventory.filter(n => n !== 'Half-full flare'); renderInventory(); renderTracker();
+      gm('The first dose of the cure is ready. You fire the flare. The helicopter spots it and swings in to land!'); toast('Flare fired');
+      setTimeout(() => endGame(true), 2800);
+    } else {
+      gm('The first dose of the cure is ready, but you have no way to signal the helicopter through the blizzard…');
+      setTimeout(() => endGame(false, 'The cure was ready, but you had no flare to signal the helicopter. It flew past in the blizzard and the cure never left Antarctica.'), 2800);
+    }
+  }
 
 /* Antarctica decoys */
 const iceDecoy = (n, t, p, r, b) => decoy(n, t, p, r, b, iceG);
@@ -2049,7 +2120,7 @@ function startGame(data, settings) {
   try { if (data.stage.stage > 1) cureParts = JSON.parse(localStorage.getItem('cureParts') || '[]'); } catch (e) { /* storage unavailable */ }
   let carried = { items: [], notes: {} };
   try { if (data.stage.stage > 1) carried = JSON.parse(localStorage.getItem('carried') || '{"items":[],"notes":{}}'); } catch (e) { /* storage unavailable */ }
-  resetPickups(); Object.assign(itemNotes, carried.notes || {}); machineDone = false; synth = null;
+  resetPickups(); Object.assign(itemNotes, carried.notes || {}); machineDone = false; synth = null; stabTries = 0; panelUnlocked = false; closeLoad(); keyOverlay.classList.add('hidden');
   inventory = [...new Set([...(look.start || []), ...cureParts, ...(carried.items || [])])].slice(0, INV_SLOTS + 2); renderInventory();
   $('inventory').classList.remove('hidden');
    const r = data.room;
@@ -2065,6 +2136,13 @@ function startGame(data, settings) {
   $('startOverlay').classList.add('hidden'); $('briefOverlay').classList.add('hidden'); if (!$('clipOverlay').classList.contains('hidden')) endClip(); clueLog.clear(); $('hudTop').classList.remove('hidden'); $('hudBottom').classList.remove('hidden');
   totalSeconds = settings.timeLimit === 'Unlimited' ? Infinity : Number(settings.timeLimit) * 60; secondsLeft = totalSeconds;
   clearInterval(timerId); timerId = setInterval(tick, 1000); tick();
+  if (params.has('dev') && data.stage.stage === 4) { // test shortcut: add &dev=1 to the URL to skip the code puzzle in Antarctica
+    game.solved = game.total; cabinetOpen = true;
+    [CURE_PART[4], ...STAB_DECOYS, 'Spare maintenance key', 'Half-full flare'].forEach(n => addItem(n));
+    renderTracker(); gm('Read the label on each vial, then load the right stabiliser into the cure synthesiser by the back wall.');
+    puzzleObj = 'Cryo vault'; showPuzzle(); $('feedback').className = 'ok'; $('feedback').textContent = vialMessage();
+    setTimeout(() => $('puzzleOverlay').classList.add('hidden'), 60000);
+  }
 }
 function tick() {
   if (secondsLeft === Infinity) { $('timer').textContent = '∞'; return; }
@@ -2130,8 +2208,8 @@ async function check() {
       }, 1400);
     }
     else if (r.correct) { // last lock: Angela's cure-part flow
-      game.solved = game.total; cabinetOpen = true; addItem(CURE_PART[game.stage.stage]); $('feedback').className = 'ok';
-      if (game.stage.stage === 4) { $('feedback').textContent = 'Correct! The cryo vault hisses open. You have the cold stabiliser.'; gm('Load both cure parts into the cure synthesiser by the back wall.'); renderTracker(); setTimeout(() => $('puzzleOverlay').classList.add('hidden'), 2400); $('pzCheck').disabled = false; return; }
+      game.solved = game.total; cabinetOpen = true; addItem(CURE_PART[game.stage.stage]); if (game.stage.stage === 4) STAB_DECOYS.forEach(n => addItem(n));$('feedback').className = 'ok';
+      if (game.stage.stage === 4) { $('feedback').textContent = vialMessage(); gm('Read the label on each vial, then load the right stabiliser into the cure synthesiser by the back wall.'); renderTracker(); setTimeout(() => $('puzzleOverlay').classList.add('hidden'), 60000); $('pzCheck').disabled = false; return; }
       if (game.stage.stage === 1) { $('feedback').textContent = 'Correct! The cabinet unlocks. You have the fungal enzyme. Head for the plane on the roof!'; renderTracker(); setTimeout(toThePlane, 1800); $('pzCheck').disabled = false; return; }
       const m = missing();
       if (!m.length) { $('feedback').textContent = 'Correct! The cabinet unlocks.'; setTimeout(() => endGame(true), 900); }
