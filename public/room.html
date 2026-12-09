@@ -1533,12 +1533,11 @@ function useMachine() {
     gm(p1 ? 'The enzyme clicks into slot 1. Slot 2 needs a stabiliser from the cryo vault.' : 'Both slots are empty. You need the fungal enzyme and a stabiliser.'); return; }
   openLoad(stabs);
 }
+
 function tickMachine() {
   if (!synth) return; const k = Math.min(1, (clock.elapsedTime - synth.t0) / synth.dur);
   chamberMat.emissive.setHex(0x7cff4f); chamberMat.emissiveIntensity = 0.3 + k * 1.6 + Math.sin(clock.elapsedTime * 12) * 0.15 * (1 - k); machineLight.intensity = 1 + k * 5;
   machineScreen(k < 1 ? ['SYNTHESISING', `${Math.round(k * 100)} %`] : ['CURE READY', 'DOSE 1 OF 1'], '#7cff4f');
-
-}   
   if (k >= 1) {
     synth = null;
     if (inventory.includes('Half-full flare')) {
@@ -1550,6 +1549,7 @@ function tickMachine() {
       setTimeout(() => endGame(false, 'The cure was ready, but you had no flare to signal the helicopter. It flew past in the blizzard and the cure never left Antarctica.'), 2800);
     }
   }
+}
 
 /* Antarctica decoys */
 const iceDecoy = (n, t, p, r, b) => decoy(n, t, p, r, b, iceG);
