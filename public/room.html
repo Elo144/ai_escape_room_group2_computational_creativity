@@ -225,7 +225,7 @@
 <div id="cockpit" class="hidden" role="dialog" aria-label="Bush plane cockpit">
   <span class="label">Bush plane · pre-flight checklist</span>
   <h2>Get the plane in the air</h2>
-  <div class="cp-step"><b>1. Fuel</b><p id="cpFuelText"></p><button class="btn secondary" id="cpPour">Pour in the jet fuel</button></div>
+  <div class="cp-step"><b>1. Fuel</b><p id="cpFuelText"></p><div class="row" style="margin-top:6px"><button class="btn secondary" id="cpPour">Pour in the jet fuel</button><button class="btn secondary hidden" id="cpPourDiesel">Pour in the diesel</button></div></div>
   <div class="cp-step"><b>2. Route</b><p id="cpRouteText"></p>
     <div id="cpCoords"><div class="coords"><span>LAT</span><input id="latD" inputmode="numeric" maxlength="2" aria-label="Latitude degrees">°<input id="latM" inputmode="numeric" maxlength="2" aria-label="Latitude minutes">′ S</div>
       <div class="coords"><span>LON</span><input id="lonD" inputmode="numeric" maxlength="3" aria-label="Longitude degrees">°<input id="lonM" inputmode="numeric" maxlength="2" aria-label="Longitude minutes">′ E</div>
@@ -853,7 +853,7 @@ function renderTracker() {
   $('objective').textContent = `${baseObjective} · Searched ${seen.size}/${interactive.filter(g => !g.userData.pickup && !g.userData.isPuzzle && !g.userData.machine).length}${need ? ' · For the plane: ' + need : ''}${synthNeeds}`;
 }
 /* ---------- Inventory (stages that define start / finds in LOOKS) ---------- */
-const INV_SLOTS = 10; let inventory = [];
+const INV_SLOTS = 10; let inventory = [], lostSlots = 0; const MAX_LOST_SLOTS = 3, slotLimit = () => INV_SLOTS - lostSlots;
 const CURE_PART = { 1: 'Cure part: Fungal enzyme', 4: 'Cure part: Cold stabiliser' };
 
 /* ---------- KAN-126: storyline for each room (briefing before the room + Story tab) ---------- */
@@ -862,7 +862,7 @@ const ITEM_INFO = {
   'Half-full flare': 'Light and a distress signal. Keep it: you will need to signal the extraction helicopter in Antarctica.',
   'Incident report': 'Pinned to the wall. It explains how the override code is built.',
   'Maintenance key': 'Found on the specimen table. The cure machine in Antarctica has a locked maintenance panel.',
-  'Jet fuel canister': 'Found by the generator. The bush plane on the roof cannot reach Antarctica without it.',
+  'Jet fuel canister': 'Found by the generator. The bush plane on the roof cannot reach Antarctica without it. It only runs on JET A-1.',
   'Flight coordinates': 'Taken from the field radio. The only route to the Vostok Deep Lab through the storm.',
   'Cure part: Fungal enzyme': 'Cure part 1, from Brazil. The cure machine cannot make the cure without it.',
   'Cure part: Cold stabiliser': 'Cure part 2, from Antarctica. It keeps the cure stable once it is mixed.'
@@ -1088,7 +1088,7 @@ const ITEMS = {
   'Cracked test tube': { model: 'tube', front: 'CULTURE B\nFAILED', info: 'Cracked down one side. Empty.' },
   'Torch': { model: 'torch', front: 'PROPERTY OF ARA', info: 'Click. Nothing. The batteries are dead.' },
   'Purple glove': { model: 'glove', front: 'SIZE M', info: 'One nitrile glove, torn at the thumb.' },
-  'Field notebook': { model: 'notebook', color: 0x2c4a2a, front: 'FIELD NOTES\nVOL. 4', back: 'Day 41. Rain again. Generator coughing. 14 days to resupply. Nobody believes me about the samples.', hand: true, info: 'Water-stained, most pages stuck together.' },
+  'Field notebook': { model: 'notebook', color: 0x2c4a2a, front: 'FIELD NOTES\nVOL. 4', back: 'Day 41. Rain again. The generator takes diesel, but the plane takes JET A-1 only. Nobody believes me about the samples.', hand: true, info: 'Water-stained, most pages stuck together.' },
   'Pencil stub': { model: 'pencil', front: 'HB', info: 'Chewed at one end.' },
   'Dead batteries': { model: 'batteries', front: 'AA 1.5V', info: 'Two batteries. Both flat.' },
   'Compass': { model: 'compass', info: 'The needle spins and never settles. Useless this close to the generator.' },
@@ -1112,7 +1112,8 @@ const ITEMS = {
   'Half-full flare': { model: 'flare', front: 'MARINE FLARE\n50%', info: ITEM_INFO['Half-full flare'] },
   'Incident report': { model: 'report', info: ITEM_INFO['Incident report'] },
   'Maintenance key': { model: 'key', tag: 'MAINT.\nPANEL', brass: true, info: ITEM_INFO['Maintenance key'] },
-  'Jet fuel canister': { model: 'jerrycan', front: 'JET A-1\n20 L\nFLAMMABLE', info: ITEM_INFO['Jet fuel canister'] },
+    'Jet fuel canister': { model: 'jerrycan', front: 'JET A-1\n20 L\nFLAMMABLE', info: ITEM_INFO['Jet fuel canister'] },
+  'Diesel canister': { model: 'jerrycan', front: 'DIESEL\n20 L\nNOT FOR AIRCRAFT', back: 'Generator fuel only.\nAircraft engines need JET A-1.', info: 'Found by the generator. Fuel for the generator, not for aircraft.' },
   'Flight coordinates': { model: 'coords', info: ITEM_INFO['Flight coordinates'] },
   'Cure part: Fungal enzyme': { model: 'cure', color: 0x7cff4f, front: 'ENZYME\nPART 1', info: ITEM_INFO['Cure part: Fungal enzyme'] },
   'Cure part: Cold stabiliser': { model: 'cure', color: 0x4fc3ff, front: 'STABILISER\nPART 2', info: ITEM_INFO['Cure part: Cold stabiliser'] }
@@ -1179,7 +1180,7 @@ function buildItem(name) {
     case 'flare': { cyl(0.018, 0.018, 0.2, mat(0xd8341c, 0.5), 0, 0.1, 0, g, 14); cyl(0.02, 0.02, 0.03, C.black, 0, 0.215, 0, g, 14); wrapLabel(0.0185, 0.1, 2.2, L(d.front, { bg: '#e8c547', fg: '#161616' }), 0.1, g); break; }
     case 'jerrycan': { box(0.17, 0.24, 0.08, mat(0xb5371f, 0.55, 0.3), 0, 0.12, 0, g); for (const x of [-0.04, 0.04]) box(0.015, 0.03, 0.03, mat(0xb5371f, 0.55, 0.3), x, 0.255, 0, g); box(0.1, 0.012, 0.03, mat(0xb5371f, 0.55, 0.3), 0, 0.27, 0, g);
       cyl(0.015, 0.015, 0.03, C.black, 0.065, 0.25, 0, g, 10).rotation.z = -0.5; const f = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.12), texMat(L(d.front, { w: 256, h: 256, bg: '#e8c547', fg: '#161616', size: 52 }))); f.position.set(0, 0.12, 0.041); g.add(f);
-      const b = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.14), texMat(textTex(note || 'Fill to the line. Do not smoke.', { w: 256, h: 300, bg: '#efe6cf', hand: true, size: 40 }))); b.rotation.y = Math.PI; b.position.set(0, 0.12, -0.041); g.add(b); break; }
+      const b = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.14), texMat(textTex(note || d.back || 'Fill to the line. Do not smoke.', { w: 256, h: 300, bg: '#efe6cf', hand: true, size: 40 }))); b.rotation.y = Math.PI; b.position.set(0, 0.12, -0.041); g.add(b); break; }
     default: { const x = EXTRA_MODELS[d.model]; if (x) { const r = x(g, d, L, note); if (r) return wrapUp(r, d); } else box(0.06, 0.06, 0.06, C.card, 0, 0.03, 0, g); }
   }
   return wrapUp(g, d);
@@ -1211,7 +1212,7 @@ function makePickup(name, parent, x, z, rotY = 0, y = 0) {
   [onWork, 'Screwdriver', -0.42, 0.12, 0.3], [onWork, 'Measuring tape', 0.1, -0.12], [onWork, 'Dead batteries', 0.36, 0.16, 1], [onWork, 'Matchbox', -0.1, 0.2, 0.5], [onWork, 'Rusty key', 0.55, -0.1, 2], [onWork, 'USB stick', -0.55, -0.15, 0.7],
   [onCrate, 'Tin of beans', 0.1, 0.05], [onCrate, 'Bug spray', -0.16, -0.1],
   [onLocker, 'Compass', 0.17, 0.02], [onLocker, 'Postcard', -0.14, 0.02, 0.25],
-  [onFloor, 'Purple glove', 1.0, -0.7, 1.2], [onFloor, 'Pill bottle', -2.2, -2.3, 0.4], [onFloor, 'Toothbrush', -3.55, -4.85, 0.8], [onFloor, 'Pencil stub', 2.3, -1.4, 2.0]
+  [onFloor, 'Diesel canister', 1.7, -0.9, 0.6], [onFloor, 'Purple glove', 1.0, -0.7, 1.2],[onFloor, 'Pill bottle', -2.2, -2.3, 0.4], [onFloor, 'Toothbrush', -3.55, -4.85, 0.8], [onFloor, 'Pencil stub', 2.3, -1.4, 2.0]
 ].forEach(([s, n, x, z, r]) => makePickup(n, s, x, z, r || 0));
 
 /* Fill every surface with scenery */
@@ -1234,6 +1235,7 @@ function pickUp(g) {
   const name = g.userData.pickup;
   if (!addItem(name)) return;
   hidePickup(g); gm(`You pick up the ${name.toLowerCase()}. Click it in your inventory to look closer.`);
+  penaltyFor(name);
 }
 function dropItem(name) {
   if (name.startsWith('Cure part')) return;
@@ -1288,8 +1290,9 @@ function renderWriting() {
   if (!rows.length) rows.push('<p class="muted">Nothing written on it.</p>');
   $('itWriting').innerHTML = rows.join('');
 }
-function openItem(name) {
-  initItemView(); itemOpen = name; itemFlipped = false; iYaw = iTYaw = -0.35; iPitch = iTPitch = 0; iSpin = true; stageItem(name);
+function openItem(name) 
+{   
+initItemView(); penaltyFor(name, true); itemOpen = name; itemFlipped = false; iYaw = iTYaw = -0.35; iPitch = iTPitch = 0; iSpin = true; stageItem(name);
   $('itName').textContent = name.replace('Cure part: ', 'Cure part · '); $('itInfo').textContent = ITEM_INFO[name] || ITEMS[name]?.info || 'Might be useful later.';
   $('itDrop').classList.toggle('hidden', name.startsWith('Cure part')); renderWriting();
   $('itemOverlay').classList.remove('hidden'); cancelAnimationFrame(iRAF);
@@ -1632,10 +1635,12 @@ const setNeedle = (k, v) => { needles[k].rotation.z = -(Math.PI * 0.75 + v * Mat
 setNeedle('ALT', 0.02); setNeedle('SPEED', 0); setNeedle('OIL', 0.55); setNeedle('FUEL', 0);
 
 function cockpitText() {
-  const hasFuel = inventory.includes('Jet fuel canister'), hasCoords = inventory.includes('Flight coordinates');
-  $('cpFuelText').innerHTML = fuelled ? '<span class="ok">Tank full.</span>' : hasFuel ? 'The tank is empty. You have a <b>jet fuel canister</b>.' : 'The tank is empty, and you have no fuel. <b>Search the lab for jet fuel.</b>';
+  const hasFuel = inventory.includes('Jet fuel canister'), hasDiesel = inventory.includes('Diesel canister'), hasCoords = inventory.includes('Flight coordinates');
+  const placard = 'A placard by the fuel cap reads <b>JET A-1 ONLY</b>. ';
+  $('cpFuelText').innerHTML = fuelled ? '<span class="ok">Tank full.</span>' : (hasFuel || hasDiesel) ? 'The tank is empty. ' + placard + (hasFuel && hasDiesel ? 'You are carrying two fuel cans. Check their labels.' : hasFuel ? 'You have a <b>jet fuel canister</b>.' : 'You have a fuel can.') : 'The tank is empty, and you have no fuel. <b>Search the lab for jet fuel.</b>';
   $('cpPour').disabled = fuelled || !hasFuel; $('cpPour').classList.toggle('hidden', fuelled);
-  $('cpRouteText').innerHTML = routeSet ? '<span class="ok">Route set: Vostok Deep Lab, Antarctica.</span>' : hasCoords ? 'Type the destination into the navigation computer. Open the <b>flight coordinates</b> in your inventory to read them.' : 'Type the destination into the navigation computer. <b>You have no coordinates. They might still be in the lab.</b>';
+  $('cpPourDiesel').classList.toggle('hidden', fuelled || !hasDiesel);
+  $('cpRouteText').innerHTML = routeSet ? '<span class="ok">Route set: Vostok Deep Lab, Antarctica.</span>' : hasCoords ? 'Type the destination into the navigation computer. Open the <b>flight coordinates</b> in your inventory to read them. <b>Three wrong tries lock the computer.</b>' : 'Type the destination into the navigation computer. <b>You have no coordinates. They might still be in the lab.</b>';
   $('cpCoords').classList.toggle('hidden', routeSet);
   $('cpTakeoff').disabled = !(fuelled && routeSet);
 }
@@ -1651,9 +1656,23 @@ $('cpPour').addEventListener('click', () => {
   inventory = inventory.filter(n => n !== 'Jet fuel canister'); renderInventory(); renderTracker();
   fuelAnim = { t0: clock.elapsedTime }; $('cpPour').disabled = true; toast('Refuelling…'); gm('You pour the jet fuel into the wing tank. The needle creeps up.');
 });
+$('cpPourDiesel').addEventListener('click', () => {
+  if (!inventory.includes('Diesel canister') || fuelled) return;
+  inventory = inventory.filter(n => n !== 'Diesel canister'); renderInventory(); renderTracker();
+  $('cpPour').disabled = true; $('cpPourDiesel').disabled = true; toast('Refuelling…'); gm('You pour the diesel into the wing tank…');
+  setTimeout(() => endGame(false, 'You fuelled the plane with diesel. The engine coughed, stalled and never started again. The cure never left Brazil.'), 2000);
+});
+let coordTries = 0;
 $('cpSet').addEventListener('click', () => {
   const v = id => parseInt($(id).value, 10), ok = v('latD') === DEST.latD && v('latM') === DEST.latM && v('lonD') === DEST.lonD && v('lonM') === DEST.lonM;
-  if (!ok) { drawNav(['ROUTE REJECTED', 'NO RUNWAY THERE', 'CHECK COORDINATES'], '#ff6b5a'); $('cpRouteMsg').textContent = 'The navigation computer rejects that route. Check the coordinates again.'; return; }
+  if (!ok) {
+    coordTries++;
+    if (coordTries >= 3) {
+      drawNav(['ROUTE REJECTED', 'TOO MANY ATTEMPTS', 'NAV LOCKED'], '#ff6b5a'); $('cpRouteMsg').textContent = 'Third wrong route. The navigation computer locks you out.'; $('cpSet').disabled = true;
+      setTimeout(() => endGame(false, 'The navigation computer locked after three wrong routes. The plane never left the roof, and the cure never left Brazil.'), 1800); return;
+    }
+    drawNav(['ROUTE REJECTED', 'NO RUNWAY THERE', `WRONG ${coordTries} OF 3`], '#ff6b5a'); $('cpRouteMsg').textContent = `The navigation computer rejects that route (${coordTries} of 3 wrong). Check the coordinates again.`; return;
+  }
   routeSet = true; $('cpRouteMsg').textContent = ''; drawNav(['ROUTE SET', 'VOSTOK DEEP LAB', '10,912 km'], '#7cff4f'); toast('Route set'); gm('Route set: Vostok Deep Lab, Antarctica.'); cockpitText();
 });
 $('cpBack').addEventListener('click', () => { leaveCockpit(); gm('Back in the lab. Find what the plane needs, then go back out through the rope-bridge door.'); });
@@ -1665,7 +1684,7 @@ function tickCockpit() {
   if (!fuelAnim) return; const k = Math.min(1, (clock.elapsedTime - fuelAnim.t0) / 2.2); setNeedle('FUEL', k);
   if (k >= 1) { fuelAnim = null; fuelled = true; toast('Tank full'); gm('Tank full.'); cockpitText(); }
 }
-function resetCockpit() { cockpitOn = false; fuelled = routeSet = travelDone = false; fuelAnim = null; setNeedle('FUEL', 0); ['latD', 'latM', 'lonD', 'lonM'].forEach(id => { $(id).value = ''; }); $('cpRouteMsg').textContent = ''; $('cockpit').classList.add('hidden'); }
+function resetCockpit() { cockpitOn = false; coordTries = 0; $('cpSet').disabled = false; $('cpPourDiesel').disabled = false; fuelled = routeSet = travelDone = false; fuelAnim = null; setNeedle('FUEL', 0); ['latD', 'latM', 'lonD', 'lonM'].forEach(id => { $(id).value = ''; }); $('cpRouteMsg').textContent = ''; $('cockpit').classList.add('hidden'); }
 // Opening the cabinet in Brazil: climb to the roof (first part of the flight video), then the cockpit
 function toThePlane() { $('puzzleOverlay').classList.add('hidden'); playClip('travel', enterCockpit, { to: 7 }); }
 
@@ -1673,7 +1692,7 @@ function renderInventory() {
   const total = Math.max(INV_SLOTS, inventory.length);
   $('invSlots').innerHTML = Array.from({ length: total }, (_, i) => inventory[i]
     ? `<button class="slot full ${inventory[i].startsWith('Cure part') ? 'cure' : ''}" data-i="${i}" title="${esc(inventory[i])} (click to look closer)"><img alt="" src="${thumbFor(inventory[i])}"><span>${esc(inventory[i].replace('Cure part: ', ''))}</span></button>`
-    : `<div class="slot" title="Empty"></div>`).join('');
+        : i >= INV_SLOTS - lostSlots ? `<div class="slot" style="opacity:.45;border-color:#ff6b5a;color:#ff6b5a" title="Contaminated, unusable">✕</div>` : `<div class="slot" title="Empty"></div>`).join('');
   $('pip1').classList.toggle('on', inventory.includes(CURE_PART[1]));
   $('pip2').classList.toggle('on', inventory.includes(CURE_PART[4]));
 }
@@ -1681,10 +1700,140 @@ function renderInventory() {
 const NEEDED = { 1: ['Jet fuel canister', 'Flight coordinates'] };
 let cabinetOpen = false, toastT = null;
 const missing = () => (game ? NEEDED[game.stage.stage] || [] : []).filter(n => !inventory.includes(n));
+// KAN-134: picking up something the mission does not need changes the room (stronger on harder difficulties)
+const USEFUL = new Set(['Half-full flare', 'Incident report', 'Jet fuel canister', 'Diesel canister', 'Flight coordinates', 'Maintenance key', 'Spare maintenance key', 'Logbook page']);
+const EFFECT_ORDER = ['dark', 'alarm', 'storm', 'fire', 'slot', 'blur'];
+const EFFECT_BY_ITEM = { 'Dead batteries': 'dark', 'USB stick': 'dark', 'Screwdriver': 'dark', 'Walkie-talkie': 'radio', 'Compass': 'alarm', 'Bug spray': 'storm', 'Torch': 'storm', 'Tin of beans': 'storm', 'Matchbox': 'fire', 'Coffee mug': 'fire', 'Snake specimen jar': 'slot', 'Petri dish': 'slot', 'Sample vial': 'slot', 'Sticky note': 'blur', 'Penguin photo': 'shake', 'Frozen walkie-talkie': 'radio' };
+const effectFor = name => EFFECT_BY_ITEM[name] || EFFECT_ORDER[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % EFFECT_ORDER.length];
+const EFFECTS_ALLOWED = { Easy: ['fire', 'slot', 'blur'], Medium: [...EFFECT_ORDER, 'shake', 'radio'], Hard: [...EFFECT_ORDER, 'shake', 'radio'] };
+const FX_SECONDS = { Medium: { dark: 8, alarm: 8, storm: 15, blur: 8, shake: 3 }, Hard: { dark: 12, alarm: 12, storm: 25, blur: 12, shake: 6 } };
+const FX_LABEL = { dark: 'Power cut', alarm: 'Alarm', storm: 'Storm', fire: 'Fire spreads', slot: 'Slot contaminated', blur: 'Clues blurred', shake: 'Tremor', radio: 'Radio static' };
+const FX_TEXT = { dark: 'The lights cut out and the power flickers!', alarm: 'An alarm goes off and the room turns red!', storm: 'The rain shutter slams open. The storm gets in and the fog thickens.', fire: 'A fire catches and spreads across the floor!', slot: 'Something leaks inside your bag. One slot is contaminated and unusable.', blur: 'The ink runs. Everything you read blurs for a while.', shake: 'The whole room shakes! Something heavy shifted under the floor.', radio: 'The radio crackles with static. Someone out there may have heard you.' };
+const CLICK_ITEMS = new Set(['Sticky note']); // these trigger when opened, not when picked up
+const penalised = new Set();
+
+// timed effects: power cut, alarm, storm, blur
+const fx = { dark: 0, alarm: 0, storm: 0, blur: 0 }; let fxBase = null, fxTimer = null, fxStormOn = false;
+function fxStart(kind, ms, stack) {
+  if (!fxBase) fxBase = { exp: renderer.toneMappingExposure, sun: sun.intensity, alarm: alarm.intensity };
+  const now = Date.now(); fx[kind] = stack ? Math.max(fx[kind], now) + ms : Math.max(fx[kind], now + ms);
+  if (kind === 'dark') sfxPowerCut(fx.dark - now); if (kind === 'alarm') sfxAlarmStart(fx.alarm - now);
+  if (kind === 'dark') sfxPowerCut(fx.dark - now); if (kind === 'alarm') sfxAlarmStart(fx.alarm - now);
+  fxUpdate(); if (!fxTimer) fxTimer = setInterval(fxUpdate, 120);
+}
+function fxUpdate() {
+  if (!fxBase) return;
+  const now = Date.now(), on = k => fx[k] > now, lvl = on('dark') ? (Math.random() < 0.12 ? 0.6 : 0.1) : 1;
+  renderer.toneMappingExposure = fxBase.exp * lvl; sun.intensity = fxBase.sun * lvl;
+  alarm.intensity = on('alarm') ? 22 : (chaosShown ? 22 : fxBase.alarm);
+  if (on('storm') !== fxStormOn) { fxStormOn = on('storm'); scene.fog.density *= fxStormOn ? 6 : 1 / 6; }
+  mist.style.opacity = on('storm') ? '1' : '0';
+  const f = on('blur') ? 'blur(3px)' : ''; ['gmText', 'objective', 'itWriting', 'itInfo'].forEach(id => { $(id).style.filter = f; });
+  if (!['dark', 'alarm', 'storm', 'blur'].some(on)) { clearInterval(fxTimer); fxTimer = null; fxBase = null; }
+}
+function fxReset() { Object.keys(fx).forEach(k => { fx[k] = 0; }); shakeUntil = 0; sfxAlarmStop(); try { speechSynthesis.cancel(); } catch (e) { /* no speech */ } fxUpdate(); }
+
+// grey mist over the screen during the storm
+const mist = document.createElement('div');
+mist.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .8s;background:radial-gradient(ellipse at center,rgba(170,190,180,.18),rgba(150,170,160,.5))';
+document.body.appendChild(mist);
+
+// KAN-134: sound effects for the room effects (Web Audio and the browser voice, no files)
+let sfxCtx = null, sfxAlarm = null, shakeUntil = 0, shakeMs = 1;
+function sfxContext() {
+  if (!audioOn()) return null;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+  if (!sfxCtx) sfxCtx = new AC();
+  if (sfxCtx.state === 'suspended') sfxCtx.resume();
+  return sfxCtx;
+}
+function sfxTone(type, f0, f1, dur, vol, delay = 0) {
+  const c = sfxContext(); if (!c) return;
+  const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+function sfxPop(delay, vol) { // short electrical crackle
+  const c = sfxContext(); if (!c) return;
+  const n = Math.floor(c.sampleRate * 0.08), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = c.createBufferSource(), h = c.createBiquadFilter(), g = c.createGain();
+  h.type = 'highpass'; h.frequency.value = 1500; g.gain.value = vol; s.buffer = b; s.connect(h); h.connect(g); g.connect(c.destination); s.start(c.currentTime + delay);
+}
+function sfxPowerCut(ms) {
+  sfxTone('sine', 140, 30, 0.6, 0.35); sfxTone('sawtooth', 90, 50, 0.5, 0.08);
+  for (let t = 0.3; t < ms / 1000 - 0.3; t += 0.15 + Math.random() * 0.5) sfxPop(t, 0.15 + Math.random() * 0.2);
+  sfxTone('sine', 200, 900, 0.35, 0.15, ms / 1000); // power back on
+}
+function sfxAlarmStop() { if (!sfxAlarm) return; try { sfxAlarm.g.gain.cancelScheduledValues(0); sfxAlarm.g.gain.value = 0; sfxAlarm.o.stop(); sfxAlarm.l.stop(); } catch (e) { /* already stopped */ } sfxAlarm = null; }
+function sfxAlarmStart(ms) {
+  sfxAlarmStop();
+  const c = sfxContext(); if (!c) return;
+  const o = c.createOscillator(), l = c.createOscillator(), lg = c.createGain(), g = c.createGain(), t = c.currentTime, s = ms / 1000;
+  o.type = 'square'; o.frequency.value = 760; l.frequency.value = 1.6; lg.gain.value = 170; l.connect(lg); lg.connect(o.frequency);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.1, t + 0.1); g.gain.setValueAtTime(0.1, t + s - 0.4); g.gain.linearRampToValueAtTime(0.0001, t + s);
+  o.connect(g); g.connect(c.destination); o.start(t); l.start(t); o.stop(t + s + 0.05); l.stop(t + s + 0.05);
+  sfxAlarm = { o, l, g };
+}
+function sfxStatic(sec) { // radio tuning noise
+  const c = sfxContext(); if (!c) return;
+  const n = Math.floor(c.sampleRate * sec), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (Math.sin(i / c.sampleRate * 14) > -0.3 ? 1 : 0.25);
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
+  f.type = 'bandpass'; f.Q.value = 0.8; f.frequency.setValueAtTime(800, t); f.frequency.linearRampToValueAtTime(3200, t + sec * 0.5); f.frequency.linearRampToValueAtTime(1200, t + sec);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.25, t + 0.1); g.gain.linearRampToValueAtTime(0.0001, t + sec);
+  s.buffer = b; s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
+  sfxTone('sine', 500, 1600, sec * 0.6, 0.05); sfxTone('sine', 1800, 700, sec * 0.4, 0.05, sec * 0.5);
+}
+function sfxShake(sec) { // low rumble and rattles
+  sfxTone('sine', 55, 28, sec, 0.4);
+  const c = sfxContext(); if (!c) return;
+  const n = Math.floor(c.sampleRate * sec), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); f.type = 'lowpass'; f.frequency.value = 220; g.gain.value = 0.6;
+  s.buffer = b; s.connect(f); f.connect(g); g.connect(c.destination); s.start();
+  for (let t = 0.2; t < sec - 0.3; t += 0.3 + Math.random() * 0.5) sfxPop(t, 0.12);
+}
+
+function sfxVoice(text) { // automated announcement
+  if (!audioOn() || !('speechSynthesis' in window)) return;
+  sfxTone('square', 880, 880, 0.12, 0.08); sfxTone('square', 880, 880, 0.12, 0.08, 0.2);
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = 0.9; u.pitch = 0.7; u.volume = 0.9;
+  speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), 450);
+}
+
+// spreading fire (flat flames on the floor, they flicker in animate)
+const fires = [], FIRE_SPOTS = [[-1.6, 0.9], [1.5, 1.0], [0, 0.2], [-0.6, 1.5], [1.9, 0.1], [-1.9, 0.3]]; let fireBoost = 0;
+function spawnFire() {
+  if (fires.length >= FIRE_SPOTS.length) return;
+  const host = jungle.visible ? jungle : iceG.visible ? iceG : scene, [x, z] = FIRE_SPOTS[fires.length];
+  const outer = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.6, 8), new THREE.MeshBasicMaterial({ color: 0xff6a1a, transparent: true, opacity: 0.85 })); outer.position.y = 0.3;
+  const inner = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.38, 8), new THREE.MeshBasicMaterial({ color: 0xffd34a })); inner.position.y = 0.19;
+  const flame = new THREE.Group(); flame.add(outer, inner); const g = new THREE.Group(); g.add(flame); g.position.set(x, 0, z); g.userData = { flame, ph: Math.random() * 6 };
+  host.add(g); fires.push(g); fireBoost += 1.2; fireGlow.userData.base = (fireGlow.userData.base || 0) + 1.2;
+}
+function clearFires() { fires.forEach(f => f.removeFromParent()); fires.length = 0; fireGlow.userData.base = Math.max(0, (fireGlow.userData.base || 0) - fireBoost); fireBoost = 0; }
+
+function runEffect(kind, diff, name) {
+  if (kind === 'fire') { for (let i = 0; i < (diff === 'Hard' ? 2 : 1); i++) spawnFire(); }
+  else if (kind === 'slot') { lostSlots = Math.min(MAX_LOST_SLOTS, lostSlots + 1); renderInventory(); sfxVoice('Warning. Contamination detected. One storage slot has been sealed.'); }
+    else if (kind === 'shake') { const ms = (FX_SECONDS[diff] || FX_SECONDS.Medium).shake * 1000; shakeMs = ms; shakeUntil = Date.now() + ms; sfxShake(ms / 1000); }
+    else if (kind === 'radio') sfxStatic(diff === 'Hard' ? 5 : 3);
+  else fxStart(kind, (FX_SECONDS[diff] || FX_SECONDS.Medium)[kind] * 1000, diff === 'Hard');
+}
+function penaltyFor(name, opened) {
+  if (!playing || !game || USEFUL.has(name) || name.startsWith('Cure part') || penalised.has(name)) return;
+  if (CLICK_ITEMS.has(name) !== !!opened) return;
+  penalised.add(name);
+  const diff = game.settings?.difficulty || 'Medium', kind = effectFor(name);
+  if (!(EFFECTS_ALLOWED[diff] || EFFECTS_ALLOWED.Medium).includes(kind)) { gm(`The ${name.toLowerCase()} is not something you need. You can drop it.`); return; }
+  runEffect(kind, diff, name); toast(FX_LABEL[kind]); gm(`${FX_TEXT[kind]} (you did not need the ${name.toLowerCase()})`);
+}
 function toast(text) { $('toast').textContent = text; $('toast').classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.add('hidden'), 2400); }
 function addItem(name) {
   if (!name || inventory.includes(name)) return false;
-  if (inventory.length >= INV_SLOTS && !name.startsWith('Cure part')) { toast('Your bag is full'); gm(`No room for the ${name.toLowerCase()}. Open something in your inventory and drop it first.`); return false; }
+    if (inventory.length >= slotLimit() && !name.startsWith('Cure part')) { toast('Your bag is full'); gm(`No room for the ${name.toLowerCase()}. Open something in your inventory and drop it first.`); return false; }
   const lying = pickups.get(name); if (lying && lying.visible) hidePickup(lying);
   inventory.push(name); renderInventory(); renderTracker();
   if (!name.startsWith('Cure part')) toast('+ ' + name);
@@ -1822,7 +1971,7 @@ function stopAmbient() {
 }
 
 function startGame(data, settings) {
-  game = data; playing = true; startTime = Date.now(); cabinetOpen = false; resetWalk(); resetCockpit();
+  game = data; playing = true; startTime = Date.now(); cabinetOpen = false; resetWalk(); resetCockpit(); penalised.clear(); lostSlots = 0; fxReset(); clearFires();
   game.solved = 0; game.total = data.puzzleCount || 1; // KAN-132: several puzzles per room
     const look = LOOKS[data.stage.stage];
     let cureParts = [];
@@ -1958,13 +2107,13 @@ function chaosEvent() {
   alarm.intensity = 22; fluo.material.emissiveIntensity = 0; scene.fog.density *= 1.5;
   setTimeout(() => $('chaos').classList.add('hidden'), 8000);
 }
-function endGame(won) {
-  stopAmbient(); if (cockpitOn) leaveCockpit();
+function endGame(won, reason) {
+    stopAmbient(); fxReset(); if (cockpitOn) leaveCockpit();
   if (!playing) return; playing = false; clearInterval(timerId);
   $('puzzleOverlay').classList.add('hidden');
   $('endCard').className = 'card ' + (won ? 'won' : 'lost');
   $('endTitle').textContent = won ? 'YOU ESCAPED' : 'MISSION FAILED';
-  $('endText').textContent = won ? game.room.endings?.escaped : game.room.endings?.failed;
+  $('endText').textContent = reason || (won ? game.room.endings?.escaped : game.room.endings?.failed);
   const s = Math.round((Date.now() - startTime) / 1000);
   const hintsUsed = hintsTotal + hintLevel;
   $('endStats').textContent = `Time ${Math.floor(s / 60)}m ${s % 60}s · Puzzles ${game.solved}/${game.total} · Wrong answers ${wrong} · Hints used ${hintsUsed}`;
@@ -2028,7 +2177,8 @@ function animate() {
   yaw += (targetYaw - yaw) * 0.12; pitch += (targetPitch - pitch) * 0.12;
   const sway = reduceMotion ? 0 : Math.sin(t * 0.6) * 0.008;
   const moving = walk(dt), bob = moving && !reduceMotion ? Math.sin(stepT * 9) * 0.025 : 0;
-  camera.position.set(CAM_POS.x + sway, CAM_POS.y + sway * 0.5 + bob, CAM_POS.z);
+  const shk = shakeUntil > Date.now() ? (shakeUntil - Date.now()) / shakeMs : 0, shx = (Math.random() - 0.5) * 0.07 * shk, shy = (Math.random() - 0.5) * 0.07 * shk;
+  camera.position.set(CAM_POS.x + sway + shx, CAM_POS.y + sway * 0.5 + bob + shy, CAM_POS.z);
   camera.rotation.set(pitch, yaw, 0, 'YXZ');
   const p = pGeo.attributes.position, dir = particleMode === 'embers' ? 1 : -1, speed = particleMode === 'rain' ? 8 : 1;
   for (let i = 0; i < COUNT; i++) {
@@ -2038,7 +2188,8 @@ function animate() {
   p.needsUpdate = true;
   smoke.forEach(s => { s.position.x += s.userData.v * dt; if (s.position.x > 8) s.position.x = -8; });
   if (!reduceMotion) {
-    if (fireGlow.userData.base) fireGlow.intensity = fireGlow.userData.base + Math.sin(t * 7) * 0.8 + Math.sin(t * 13) * 0.5;
+       if (fireGlow.userData.base) fireGlow.intensity = fireGlow.userData.base + Math.sin(t * 7) * 0.8 + Math.sin(t * 13) * 0.5;
+    fires.forEach(f => f.userData.flame.scale.set(1, 0.85 + Math.sin(t * 9 + f.userData.ph) * 0.2, 1));
     if (alarm.intensity > 0) { alarm.target.position.set(Math.sin(t * 3) * 4, 0, -3 + Math.cos(t * 3) * 2); alarmBulb.material.emissiveIntensity = 1 + Math.sin(t * 6); }
   }
   tickCockpit();
