@@ -138,6 +138,8 @@
   #callFace.talking .cf-mouth{animation:cfTalk .22s infinite alternate;transform-origin:120px 104px} @keyframes cfTalk{from{transform:scaleY(1)}to{transform:scaleY(2.6)}}
   #callFace.happy .cf-mouth{ry:4}
   #callText{font-size:17px;line-height:1.5;min-height:52px;margin:12px 4px}
+  #callText.loud{font-size:40px;font-weight:700;letter-spacing:.04em;color:var(--toxic-500);text-align:center;text-shadow:0 0 18px rgba(124,255,79,.45);animation:loudPop .5s ease-out}
+  @keyframes loudPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
   @media (prefers-reduced-motion: reduce){#callFace .cf-eyes,#callFace.talking .cf-mouth{animation:none}}
   #moodWash{position:fixed;inset:0;pointer-events:none;z-index:1}
   #moodWash.emergency{box-shadow:inset 0 0 180px 40px rgba(220,30,20,.55);animation:emergencyPulse 1.6s infinite}
@@ -1023,12 +1025,15 @@ const CLIPS = {
 };
 const clipSeen = k => { try { return sessionStorage.getItem('seen-' + k) === '1'; } catch (e) { return false; } };
 const markClipSeen = k => { try { sessionStorage.setItem('seen-' + k, '1'); } catch (e) { /* storage unavailable */ } };
-function say(text) {
+function say(text, { loud = false, woman = false } = {}) {
   if (!audioOn() || !window.speechSynthesis) return;
-  const u = new SpeechSynthesisUtterance(text); u.rate = 1.02; u.pitch = 0.95;
-  const voices = speechSynthesis.getVoices();
-  const v = voices.find(x => /en-GB/i.test(x.lang)) || voices.find(x => /^en/i.test(x.lang)); if (v) u.voice = v;
-  speechSynthesis.speak(u);
+  try { speechSynthesis.cancel(); } catch (e) { /* no speech */ }
+  const u = new SpeechSynthesisUtterance(text); u.rate = loud ? 0.85 : 1.02; u.pitch = loud ? 1.2 : woman ? 1.05 : 0.95; u.volume = 1;
+  const voices = speechSynthesis.getVoices(), en = voices.filter(x => /^en/i.test(x.lang));
+  // Dr Okafor speaks with a woman's voice where the computer has one
+  const v = (woman && en.find(x => /female|samantha|karen|moira|tessa|serena|kate|libby|sonia|hazel|zira/i.test(x.name))) || en.find(x => /en-GB/i.test(x.lang)) || en[0];
+  if (v) u.voice = v;
+  setTimeout(() => speechSynthesis.speak(u), 60); // a short gap so Chrome doesn't drop the line after cancel()
 }
 let clipDone = null;
 // KAN-150: a balance of video and text. The video plays first; "Read instead" switches to a short text card.
@@ -2409,14 +2414,16 @@ function survivorCall(lines, done) {
   let i = 0; $('callOverlay').classList.remove('hidden'); $('callFace').classList.add('happy');
   const show = () => {
     if (i >= lines.length) { $('callOverlay').classList.add('hidden'); $('callFace').classList.remove('talking'); clearTimeout(callT); try { speechSynthesis.cancel(); } catch (e) { /* no speech */ } done(); return; }
-    $('callText').textContent = lines[i]; say(lines[i]); $('callFace').classList.add('talking');
-    clearTimeout(callT); callT = setTimeout(() => $('callFace').classList.remove('talking'), Math.min(6000, 900 + lines[i].length * 55));
+    const line = typeof lines[i] === 'string' ? { text: lines[i] } : lines[i];
+    $('callText').textContent = line.text; $('callText').classList.toggle('loud', !!line.loud); say(line.text, { loud: line.loud, woman: true }); $('callFace').classList.add('talking');
+    clearTimeout(callT); callT = setTimeout(() => $('callFace').classList.remove('talking'), Math.min(6000, (line.loud ? 1600 : 900) + line.text.length * 55));
     i++; $('callNext').textContent = i >= lines.length ? 'Continue' : 'Next'; $('callNext').focus();
   };
   $('callNext').onclick = show; show();
 }
 function finaleCall(done) {
   survivorCall([
+    { text: 'CONGRATULATIONS!', loud: true }, // said out loud first, then the rest
     FINALE_OPEN[game?.settings?.mood] || FINALE_OPEN.Tense,
     'I never made it to the labs. I am at the field hospital in Punta Arenas, and the doctors here are ready.',
     'Bring it to us. We will replicate it and send it to every city. You just saved humanity.'
