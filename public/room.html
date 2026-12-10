@@ -125,6 +125,12 @@
   kbd{display:inline-block;min-width:24px;padding:1px 7px;margin:0 2px;border:1px solid var(--ash-300);border-bottom-width:3px;border-radius:4px;background:var(--void-900);color:var(--ash-100);font-family:var(--font-mono);font-size:13px;line-height:20px;text-align:center}
   .howto{border:1px solid var(--void-500);border-radius:4px;padding:10px 14px}
   .howto-row{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:6px;font-size:14px}
+  #moodWash{position:fixed;inset:0;pointer-events:none;z-index:1}
+  #moodWash.emergency{box-shadow:inset 0 0 180px 40px rgba(220,30,20,.55);animation:emergencyPulse 1.6s infinite}
+  @keyframes emergencyPulse{50%{box-shadow:inset 0 0 120px 10px rgba(220,30,20,.2)}}
+  #moodWash.flicker{animation:moodFlicker 7s infinite steps(1)}
+  @keyframes moodFlicker{0%,100%{opacity:1}41%{opacity:1}42%{opacity:.4}43%{opacity:1}44%{opacity:.55}45%{opacity:1}78%{opacity:1}79%{opacity:.5}80%{opacity:1}}
+  @media (prefers-reduced-motion: reduce){#moodWash.flicker{animation:none}}
   #moveHint{position:fixed;left:50%;top:56%;transform:translate(-50%,-50%);z-index:6;display:flex;align-items:center;gap:18px;background:rgba(11,13,12,.86);border:1px solid var(--toxic-500);box-shadow:0 0 24px rgba(124,255,79,.2);color:var(--ash-100);font-size:16px;line-height:24px;padding:14px 22px;border-radius:6px;transition:opacity .8s;pointer-events:none}
   #moveHint b{color:var(--toxic-500)} #moveHint span{color:var(--ash-300);font-size:14px}
   #moveHint .wasd{text-align:center} #moveHint .wasd kbd{min-width:34px;font-size:16px;line-height:28px;margin:2px}
@@ -1084,7 +1090,8 @@ const free = (s, x, z, r) => s.userData.taken.every(([a, b, rr]) => Math.hypot(a
 function scatter(s, [x0, x1, z0, z1], count, mix, r = 0.06) {
   for (let n = 0, tries = 0; n < count && tries < count * 40; tries++) {
     const x = x0 + rnd() * (x1 - x0), z = z0 + rnd() * (z1 - z0); if (!free(s, x, z, r)) continue;
-    s.userData.taken.push([x, z, r]); SCENERY[pickOne(mix)](s, x, z); n++;
+    s.userData.taken.push([x, z, r]); const before = s.children.length; SCENERY[pickOne(mix)](s, x, z);
+    for (let i = before; i < s.children.length; i++) { s.children[i].userData.scenery = true; s.children[i].userData.easyHide = n % 2 === 1; } n++;
   }
 }
 
@@ -1771,7 +1778,7 @@ $('cpSet').addEventListener('click', () => {
   }
   routeSet = true; $('cpRouteMsg').textContent = ''; drawNav(['ROUTE SET', 'VOSTOK DEEP LAB', '10,912 km'], '#7cff4f'); toast('Route set'); gm('Route set: Vostok Deep Lab, Antarctica.'); cockpitText();
 });
-$('cpBack').addEventListener('click', () => { leaveCockpit(); gm('Back in the lab. Find what the plane needs, then go back out through the rope-bridge door.'); });
+$('cpBack').addEventListener('click', () => { leaveCockpit(); if (isFinite(secondsLeft)) { secondsLeft = Math.max(1, secondsLeft - 30); toast('Back to the lab: −0:30'); } gm('Back in the lab. That cost you 30 seconds. Find what the plane needs, then go back out through the rope-bridge door.'); });
 $('cpTakeoff').addEventListener('click', () => {
   if (!(fuelled && routeSet)) return; leaveCockpit(); travelDone = true; clearInterval(timerId);
   playClip('travel', () => endGame(true), { from: 7 });
@@ -2114,7 +2121,7 @@ function stopAmbient() {
 }
 
 function startGame(data, settings) {
-  game = data; playing = true; startTime = Date.now(); cabinetOpen = false; resetWalk(); resetCockpit(); penalised.clear(); lostSlots = 0; fxReset(); clearFires(); itemFxReset();
+  game = data; playing = true; startTime = Date.now(); cabinetOpen = false; resetWalk(); resetCockpit(); resetTimeAndChaos(); penalised.clear(); lostSlots = 0; fxReset(); clearFires(); itemFxReset();
   game.solved = 0; game.total = data.puzzleCount || 1; // KAN-132: several puzzles per room
     const look = LOOKS[data.stage.stage];
     let cureParts = [];
@@ -2134,18 +2141,91 @@ function startGame(data, settings) {
   baseObjective = r.objective; seen.clear(); renderTracker();
   gm(r.story_intro);
   if (settings.chaos === 'High') { alarm.intensity = 18; scene.fog.density *= 1.4; bloom.strength = 0.75; }
+  applySettingsLook(settings); // KAN-155
   $('startOverlay').classList.add('hidden'); $('briefOverlay').classList.add('hidden'); if (!$('clipOverlay').classList.contains('hidden')) endClip(); clueLog.clear(); $('hudTop').classList.remove('hidden'); $('hudBottom').classList.remove('hidden');
   totalSeconds = settings.timeLimit === 'Unlimited' ? Infinity : Number(settings.timeLimit) * 60; secondsLeft = totalSeconds;
   clearInterval(timerId); timerId = setInterval(tick, 1000); tick();
   
  
 }
+
+/* ---------- KAN-155: the start-page settings visibly change the room ---------- */
+// Mood: colour grade, brightness, fog and the light over the room. Chaos: how often the room is disturbed.
+// Difficulty: how much clutter and how many decoys there are, and how dark it is. Time limit: see KAN-151 below.
+const MOOD_LOOK = {
+  Tense: { exp: 1.0, fog: 1.0, sun: 1.0, filter: 'saturate(0.85) contrast(1.05)', wash: 'rgba(60,110,60,0.14)', vig: 0.55, flicker: false },
+  Eerie: { exp: 0.72, fog: 1.8, sun: 0.55, filter: 'saturate(0.55) contrast(1.12) hue-rotate(10deg)', wash: 'rgba(40,60,120,0.3)', vig: 0.85, flicker: true },
+  Hopeful: { exp: 1.3, fog: 0.55, sun: 1.6, filter: 'saturate(1.15) brightness(1.05)', wash: 'rgba(255,190,110,0.16)', vig: 0.22, flicker: false },
+  'Dark humour': { exp: 1.1, fog: 0.9, sun: 1.1, filter: 'saturate(1.7) contrast(1.08)', wash: 'rgba(210,60,170,0.18)', vig: 0.5, flicker: false }
+};
+const moodWash = document.createElement('div'); moodWash.id = 'moodWash'; document.body.appendChild(moodWash);
+let timeDim = 1; // KAN-151 lowers this when the generator fails
+function applyMoodLook(mood) {
+  const k = MOOD_LOOK[mood] || MOOD_LOOK.Tense;
+  renderer.toneMappingExposure = k.exp; scene.fog.density *= k.fog; sun.intensity *= k.sun;
+  renderer.domElement.style.filter = k.filter;
+  moodWash.style.background = `linear-gradient(${k.wash}, ${k.wash}), radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,${k.vig}) 100%)`;
+  moodWash.className = k.flicker ? 'flicker' : '';
+}
+function applyDifficultyLook(diff) {
+  const root = jungle.visible ? jungle : iceG.visible ? iceG : null; if (!root) return;
+  const easy = diff === 'Easy', theme = root === jungle ? 'jungle' : 'ice';
+  root.traverse(o => { if (o.userData.scenery) o.visible = !(easy && o.userData.easyHide); });
+  decoys.filter(d => d.userData.theme === theme && !d.userData.machine).forEach((d, i) => {
+    const hide = easy && i % 2 === 1, k = interactive.indexOf(d); d.visible = !hide;
+    if (hide && k >= 0) interactive.splice(k, 1); if (!hide && k < 0) interactive.push(d);
+  });
+  if (diff === 'Hard') { renderer.toneMappingExposure *= 0.85; scene.fog.density *= 1.25; }
+  buildObstacles();
+}
+let chaosTimer = null;
+const CHAOS_LINES = ['Something scrapes along the outside wall.', 'A groan drifts up from below the floor.', 'The lights stutter.', 'Somewhere close, glass breaks.'];
+function startChaosLoop(level) {
+  clearTimeout(chaosTimer); if (level === 'Low') return;
+  const [lo, hi] = level === 'High' ? [16, 30] : [40, 70];
+  const next = () => { chaosTimer = setTimeout(() => { if (playing && !cockpitOn) disturbance(level); next(); }, (lo + Math.random() * (hi - lo)) * 1000); };
+  next();
+}
+function disturbance(level) {
+  if (Math.random() < 0.5) fxStart('dark', 350 + Math.random() * 500);
+  else { sfxZombies(level === 'High' ? 3 : 1.5); if (level === 'High') { shakeMs = 1400; shakeUntil = Date.now() + 1400; } }
+  gm(CHAOS_LINES[Math.floor(Math.random() * CHAOS_LINES.length)]);
+}
+function applySettingsLook(settings) {
+  applyMoodLook(settings.mood); applyDifficultyLook(settings.difficulty); startChaosLoop(settings.chaos); renderTracker();
+}
+
+/* ---------- KAN-151: consequences of time – the room reacts as the timer runs down ---------- */
+// 5 minutes left: the power starts failing. 2 minutes: the generator dies, emergency light only.
+// 1 minute: they are at the door. 0: the fail ending. Unlimited time has none of this.
+let timeStage = 0, timeLoop = null;
+function setTimeDim(f) { timeDim = f; renderer.toneMappingExposure *= f; sun.intensity *= f; if (fxBase) { fxBase.exp *= f; fxBase.sun *= f; } }
+function timePressure() {
+  if (!isFinite(totalSeconds) || !playing) return;
+  if (timeStage < 1 && secondsLeft <= 300 && totalSeconds > 300) {
+    timeStage = 1; toast('5 minutes left'); gm('Five minutes left. The power is failing and the lights keep flickering.');
+    clearInterval(timeLoop); timeLoop = setInterval(() => { if (playing) fxStart('dark', 300 + Math.random() * 400); }, 9000);
+  }
+  if (timeStage < 2 && secondsLeft <= 120) {
+    timeStage = 2; toast('The generator failed'); gm('Two minutes! The generator dies. Emergency lights only.');
+    sfxPowerCut(1200); setTimeDim(0.4); moodWash.classList.add('emergency'); alarm.intensity = Math.max(alarm.intensity, 14); if (fxBase) fxBase.alarm = Math.max(fxBase.alarm, 14);
+  }
+  if (timeStage < 3 && secondsLeft <= 60) {
+    timeStage = 3; toast('1 minute left'); gm('One minute! They are at the door. Get out NOW.');
+    clearInterval(timeLoop); timeLoop = setInterval(() => { if (!playing) return; sfxZombies(2); shakeMs = 900; shakeUntil = Date.now() + 900; }, 6000);
+    sfxZombies(2); shakeMs = 900; shakeUntil = Date.now() + 900;
+  }
+}
+function resetTimeAndChaos() { moodWash.classList.remove('emergency'); timeStage = 0; timeDim = 1; clearInterval(timeLoop); timeLoop = null; clearTimeout(chaosTimer); chaosTimer = null; }
+
 function tick() {
   if (secondsLeft === Infinity) { $('timer').textContent = '∞'; return; }
   secondsLeft--; if (secondsLeft <= 0) { secondsLeft = 0; endGame(false); }
   $('timer').textContent = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`;
   $('timer').classList.toggle('critical', secondsLeft < 60);
-  if (!chaosShown && secondsLeft <= totalSeconds / 2) chaosEvent();
+  const chaosAt = { Low: 1 / 3, Medium: 1 / 2, High: 2 / 3 }[game?.settings?.chaos] || 1 / 2; // more chaos comes sooner
+  if (!chaosShown && secondsLeft <= totalSeconds * chaosAt) chaosEvent();
+  timePressure();
 }
 
 const reactedTo = new Set(); let reacting = false;
@@ -2253,7 +2333,7 @@ function chaosEvent() {
   setTimeout(() => $('chaos').classList.add('hidden'), 8000);
 }
 function endGame(won, reason) {
-      stopAmbient(); fxReset(); itemFxReset(); if (cockpitOn) leaveCockpit();
+      stopAmbient(); fxReset(); itemFxReset(); resetTimeAndChaos(); if (cockpitOn) leaveCockpit();
   if (!playing) return; playing = false; clearInterval(timerId);
   $('puzzleOverlay').classList.add('hidden');
   $('endCard').className = 'card ' + (won ? 'won' : 'lost');
