@@ -1106,13 +1106,16 @@ function ResultsScreen({
   );
 }
 
+// KAN-152: How to play, with a screenshot of each step (public/img/howto)
 const howSteps = [
-   { title: "Pick your stage", text: "Choose an unlocked stage and set difficulty, time, chaos and mood. Then press Enter the facility to play in 3D." },
-  { title: "Look around and search", text: "Drag to look around, hover to see names and click objects to inspect them. Items go into your inventory." },
-  { title: "Read the clues", text: "Watch your objective and the countdown. Inspected objects hold clues, and the Game Master reacts to what you find." },
-  { title: "Crack the code", text: "Open the cure cabinet to read its puzzle, then enter your answer. Wrong guesses are remembered." },
-  { title: "Ask for help", text: "Chat with the Game Master or open a hint. Each of the three hint levels costs a minute." },
-  { title: "Escape before time runs out", text: "Solve the puzzle before the timer hits zero. Escaping unlocks the next stage." },
+  { title: "Choose your settings", img: "/img/howto/1-settings.jpg", text: "Pick a stage, then set difficulty, time, chaos and mood. Each one changes the room: mood changes the light and colour, chaos how often the room is disturbed, and Easy has less clutter." },
+  { title: "Walk and look around", img: "/img/howto/2-walk.jpg", text: "Use W A S D or the arrow keys to walk and drag the mouse to look around. Walk up close to see small things." },
+  { title: "Search the room", img: "/img/howto/3-search.jpg", text: "Click objects to search them and small items to pick them up. Many are decoys, and your bag only holds 10 items." },
+  { title: "Look closer at items", img: "/img/howto/4-closeup.jpg", text: "Click an item in your inventory to turn it in 3D and read what is written on it. Press Turn over to read the back. Some clues are only on items." },
+  { title: "Crack the code", img: "/img/howto/5-code.jpg", text: "Click the cure cabinet (Brazil) or the cryo vault (Antarctica) and enter the code. Stuck? Ask the AI or open a hint, but each hint costs a minute." },
+  { title: "Fly the plane", img: "/img/howto/6-plane.jpg", text: "Pour in the jet fuel and type the coordinates into the navigation computer. Missing something? Go back to the lab, but it costs 30 seconds. The wrong fuel ends the mission." },
+  { title: "Make the cure", img: "/img/howto/7-cure.jpg", text: "In Antarctica, open the synthesiser's panel with the maintenance key, load both cure parts, then fire the flare so the helicopter can find you." },
+  { title: "Beat the clock", img: "/img/howto/8-clock.jpg", text: "At 5 minutes left the power starts failing, at 2 the generator dies, and at 1 they are at the door. Escape before the timer hits zero." },
 ]; 
 type Settings = { audio: boolean; textScale: "standard" | "large" };
 
@@ -1153,7 +1156,7 @@ function InfoModal
   return (
     <div className="modal-wrap" role="dialog" aria-modal="true" aria-label={type === "how" ? "How to play" : "Settings"}>
       <button className="modal-scrim" onClick={onClose} aria-label="Close modal" />
-      <section className="modal">
+      <section className={`modal ${type === "how" ? "modal-how" : ""}`}>
         <div className="drawer-header">
           <div>
             <span className="kicker">{type === "how" ? "Survivor orientation" : "System controls"}</span>
@@ -1167,6 +1170,7 @@ function InfoModal
           <div className="how-grid">
             {howSteps.map((s, i) => (
               <div key={s.title}>
+                <img className="how-shot" src={s.img} alt={`Screenshot: ${s.title}`} loading="lazy" />
                 <span>{String(i + 1).padStart(2, "0")}</span>
                 <strong>{s.title}</strong>
                 <p>{s.text}</p>

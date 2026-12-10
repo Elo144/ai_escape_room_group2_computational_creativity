@@ -1953,6 +1953,34 @@ footer {
   line-height: 1.7;
 }
 
+.modal-how {
+  width: min(1040px, calc(100vw - 40px));
+}
+
+.modal-how .how-grid {
+  max-height: 62vh;
+  overflow: auto;
+}
+
+.how-grid .how-shot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  margin-bottom: 14px;
+  border: 1px solid rgba(232, 225, 208, 0.18);
+}
+
+.modal-how .how-grid span {
+  top: auto;
+  bottom: 18px;
+}
+
+.modal-how .how-grid p {
+  max-width: none;
+  font-size: 12px;
+}
+
 .modal-action {
   margin-left: auto;
 }

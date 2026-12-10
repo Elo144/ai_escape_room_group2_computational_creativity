@@ -100,6 +100,10 @@
   .clip video{width:100%;height:100%;display:block;background:#000}
   .clip .scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
   .clip .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;padding:18px 32px}
+  .clip-text{position:relative;z-index:14;width:min(560px,92vw);margin:auto}
+  .clip-text h2{margin:4px 0 12px} #ctBody p{margin:0 0 10px;line-height:1.55;font-size:16px}
+  #clipOverlay.reading{display:flex;align-items:center;justify-content:center;background:rgba(5,8,6,.94)}
+  #clipOverlay.reading .clip,#clipOverlay.reading .clip-row,#clipOverlay.reading .clip-cc{display:none}
   .clip-row{position:fixed;right:24px;bottom:24px;display:flex;gap:8px;z-index:13}
   .clip-cc{position:fixed;left:24px;bottom:28px;z-index:13;color:var(--ash-300);font-size:14px}
   #briefOverlay .card{width:min(900px,94vw);max-height:92vh;overflow:auto;padding:20px 28px}
@@ -125,6 +129,24 @@
   kbd{display:inline-block;min-width:24px;padding:1px 7px;margin:0 2px;border:1px solid var(--ash-300);border-bottom-width:3px;border-radius:4px;background:var(--void-900);color:var(--ash-100);font-family:var(--font-mono);font-size:13px;line-height:20px;text-align:center}
   .howto{border:1px solid var(--void-500);border-radius:4px;padding:10px 14px}
   .howto-row{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:6px;font-size:14px}
+  #callOverlay{z-index:15;background:rgba(5,8,6,.9)}
+  .call{width:min(520px,92vw);background:#0e1412;border:10px solid #1c211f;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 1px #333;padding:12px 12px 16px}
+  .call-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font:12px var(--font-mono);color:var(--ash-300);padding:2px 4px 8px}
+  .call-top .rec{color:#ff5a4a} .bars{display:flex;gap:2px;align-items:flex-end} .bars i{display:block;width:4px;background:var(--toxic-500)} .bars i:nth-child(1){height:4px}.bars i:nth-child(2){height:7px}.bars i:nth-child(3){height:10px}.bars i:nth-child(4){height:13px}
+  .call-screen{border-radius:8px;overflow:hidden;background:#000} #callFace{display:block;width:100%;height:auto}
+  #callFace .cf-eyes{animation:cfBlink 4.2s infinite;transform-origin:120px 80px} @keyframes cfBlink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+  #callFace.talking .cf-mouth{animation:cfTalk .22s infinite alternate;transform-origin:120px 104px} @keyframes cfTalk{from{transform:scaleY(1)}to{transform:scaleY(2.6)}}
+  #callFace.happy .cf-mouth{ry:4}
+  #callText{font-size:17px;line-height:1.5;min-height:52px;margin:12px 4px}
+  #callText.loud{font-size:40px;font-weight:700;letter-spacing:.04em;color:var(--toxic-500);text-align:center;text-shadow:0 0 18px rgba(124,255,79,.45);animation:loudPop .5s ease-out}
+  @keyframes loudPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  @media (prefers-reduced-motion: reduce){#callFace .cf-eyes,#callFace.talking .cf-mouth{animation:none}}
+  #moodWash{position:fixed;inset:0;pointer-events:none;z-index:1}
+  #moodWash.emergency{box-shadow:inset 0 0 180px 40px rgba(220,30,20,.55);animation:emergencyPulse 1.6s infinite}
+  @keyframes emergencyPulse{50%{box-shadow:inset 0 0 120px 10px rgba(220,30,20,.2)}}
+  #moodWash.flicker{animation:moodFlicker 7s infinite steps(1)}
+  @keyframes moodFlicker{0%,100%{opacity:1}41%{opacity:1}42%{opacity:.4}43%{opacity:1}44%{opacity:.55}45%{opacity:1}78%{opacity:1}79%{opacity:.5}80%{opacity:1}}
+  @media (prefers-reduced-motion: reduce){#moodWash.flicker{animation:none}}
   #moveHint{position:fixed;left:50%;top:56%;transform:translate(-50%,-50%);z-index:6;display:flex;align-items:center;gap:18px;background:rgba(11,13,12,.86);border:1px solid var(--toxic-500);box-shadow:0 0 24px rgba(124,255,79,.2);color:var(--ash-100);font-size:16px;line-height:24px;padding:14px 22px;border-radius:6px;transition:opacity .8s;pointer-events:none}
   #moveHint b{color:var(--toxic-500)} #moveHint span{color:var(--ash-300);font-size:14px}
   #moveHint .wasd{text-align:center} #moveHint .wasd kbd{min-width:34px;font-size:16px;line-height:28px;margin:2px}
@@ -167,10 +189,12 @@
 </aside>
 <!-- KAN-30 + KAN-126: short videos before the room (news intro, then a camera tour of the room) -->
 <div class="overlay hidden" id="clipOverlay" role="dialog" aria-label="Intro video">
+  <div class="card clip-text hidden" id="clipText"><span class="label" id="ctKicker">Story</span><h2 id="ctTitle"></h2><div id="ctBody"></div>
+    <div class="row"><button class="btn primary" id="ctGo">Continue</button><button class="btn secondary" id="ctWatch">▶ Watch the video</button></div></div>
   <div class="clip"><video id="clipVid" playsinline preload="auto"></video><div class="scan"></div>
     <button class="btn primary play hidden" id="clipPlay">▶ Play broadcast</button></div>
   <span class="clip-cc" id="clipCC">Captions are read aloud · turn sound off in Settings</span>
-  <div class="clip-row"><button class="btn secondary" id="clipSkip">Skip</button></div>
+  <div class="clip-row"><button class="btn secondary" id="clipRead">Read instead</button><button class="btn secondary" id="clipSkip">Skip</button></div>
 </div>
 <!-- KAN-126: mission briefing before every room (the AI builds the room in the background) -->
 <div class="overlay hidden" id="briefOverlay" role="dialog" aria-label="Mission briefing">
@@ -242,6 +266,31 @@
       <div id="itWriting"></div>
       <div class="row"><button class="btn secondary" id="itFlip">Turn over</button><button class="btn secondary" id="itDrop">Drop</button><button class="btn primary" id="itClose">Back</button></div>
     </div>
+  </div>
+</div>
+<!-- KAN-154: the survivor's video call at the end (the same face is used on the lab tablet, KAN-153) -->
+<div class="overlay hidden" id="callOverlay" role="dialog" aria-label="Incoming video call">
+  <div class="call">
+    <div class="call-top"><span class="rec">&#9679; LIVE</span><span id="callWho">Dr J. Okafor · Punta Arenas field hospital</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+    <div class="call-screen">
+      <svg id="callFace" viewBox="0 0 240 180" aria-label="Dr Okafor on the video call">
+        <defs><linearGradient id="cfBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f4f4a"/><stop offset="1" stop-color="#15241f"/></linearGradient></defs>
+        <rect width="240" height="180" fill="url(#cfBg)"/>
+        <rect x="150" y="22" width="60" height="40" rx="3" fill="#24403a"/><rect x="156" y="28" width="48" height="6" fill="#3d6b5f"/><rect x="156" y="40" width="30" height="4" fill="#3d6b5f"/>
+        <path d="M40 180 Q48 128 120 122 Q192 128 200 180 Z" fill="#3f7f6e"/>
+        <path d="M96 128 L120 152 L144 128" fill="none" stroke="#2c5c50" stroke-width="5"/>
+        <rect x="107" y="104" width="26" height="26" rx="8" fill="#7a4a30"/>
+        <path d="M100 118 Q120 132 140 118 L138 126 Q120 138 102 126 Z" fill="#a9d6e5"/>
+        <ellipse cx="120" cy="78" rx="34" ry="40" fill="#8d5a3b"/>
+        <g fill="#1d1410"><circle cx="92" cy="56" r="13"/><circle cx="106" cy="42" r="14"/><circle cx="122" cy="38" r="15"/><circle cx="138" cy="44" r="14"/><circle cx="149" cy="58" r="12"/><circle cx="88" cy="72" r="9"/><circle cx="152" cy="73" r="9"/></g>
+        <g class="cf-eyes"><ellipse cx="106" cy="80" rx="6" ry="4.5" fill="#f4efe6"/><ellipse cx="134" cy="80" rx="6" ry="4.5" fill="#f4efe6"/><circle cx="107" cy="80" r="2.8" fill="#2a1a10"/><circle cx="135" cy="80" r="2.8" fill="#2a1a10"/></g>
+        <path class="cf-brow" d="M98 70 Q106 66 113 70 M127 70 Q134 66 142 70" stroke="#1d1410" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <path d="M118 84 Q116 94 120 96" stroke="#6e4128" stroke-width="2" fill="none"/>
+        <ellipse class="cf-mouth" cx="120" cy="104" rx="9" ry="3" fill="#4a2418"/>
+      </svg>
+    </div>
+    <p id="callText" aria-live="polite"></p>
+    <div class="row"><button class="btn primary" id="callNext">Next</button></div>
   </div>
 </div>
 <div class="overlay hidden" id="endOverlay">
@@ -976,15 +1025,38 @@ const CLIPS = {
 };
 const clipSeen = k => { try { return sessionStorage.getItem('seen-' + k) === '1'; } catch (e) { return false; } };
 const markClipSeen = k => { try { sessionStorage.setItem('seen-' + k, '1'); } catch (e) { /* storage unavailable */ } };
-function say(text) {
+function say(text, { loud = false, woman = false } = {}) {
   if (!audioOn() || !window.speechSynthesis) return;
-  const u = new SpeechSynthesisUtterance(text); u.rate = 1.02; u.pitch = 0.95;
-  const voices = speechSynthesis.getVoices();
-  const v = voices.find(x => /en-GB/i.test(x.lang)) || voices.find(x => /^en/i.test(x.lang)); if (v) u.voice = v;
-  speechSynthesis.speak(u);
+  try { speechSynthesis.cancel(); } catch (e) { /* no speech */ }
+  const u = new SpeechSynthesisUtterance(text); u.rate = loud ? 0.85 : 1.02; u.pitch = loud ? 1.2 : woman ? 1.05 : 0.95; u.volume = 1;
+  const voices = speechSynthesis.getVoices(), en = voices.filter(x => /^en/i.test(x.lang));
+  // Dr Okafor speaks with a woman's voice where the computer has one
+  const v = (woman && en.find(x => /female|samantha|karen|moira|tessa|serena|kate|libby|sonia|hazel|zira/i.test(x.name))) || en.find(x => /en-GB/i.test(x.lang)) || en[0];
+  if (v) u.voice = v;
+  setTimeout(() => speechSynthesis.speak(u), 60); // a short gap so Chrome doesn't drop the line after cancel()
 }
 let clipDone = null;
-function playClip(key, done, { from = 0, to = 0 } = {}) {
+// KAN-150: a balance of video and text. The video plays first; "Read instead" switches to a short text card.
+const CLIP_TEXT = { news: ['Emergency broadcast', 'The outbreak'], 1: ['Mission briefing', 'Amazonas Research Annex'], travel: ['The journey', 'To Antarctica'], 4: ['Arrival', 'Vostok Deep Lab'] };
+const CLIP_LEN = { news: 31, 1: 17, travel: 21, 4: 13 };
+function playClip(key, done, opts = {}) {
+  const clip = CLIPS[key], { from = 0, to = 0 } = opts;
+  const lines = clip.cues.filter(c => c[0] >= from && (!to || c[0] < to)).map(c => c[1]);
+  const [kicker, title] = CLIP_TEXT[key] || ['Story', ''];
+  $('ctKicker').textContent = kicker; $('ctTitle').textContent = key === 'travel' ? (to ? 'To the roof' : 'Take-off') : title;
+  const paras = []; lines.forEach(l => { const last = paras[paras.length - 1]; if (last && (l.length < 30 || last.length < 30)) paras[paras.length - 1] = last + ' ' + l; else paras.push(l); });
+  $('ctBody').innerHTML = paras.map(l => `<p>${esc(l)}</p>`).join('');
+  $('ctWatch').textContent = '▶ Back to the video';
+  $('clipText').classList.add('hidden'); $('clipOverlay').classList.remove('reading');
+  watchClip(key, done, opts);
+}
+$('clipRead').addEventListener('click', () => {
+  $('clipVid').pause(); try { speechSynthesis.cancel(); } catch (e) { /* no speech */ }
+  $('clipOverlay').classList.add('reading'); $('clipText').classList.remove('hidden'); $('ctGo').focus();
+});
+$('ctGo').addEventListener('click', () => { $('clipText').classList.add('hidden'); $('clipOverlay').classList.remove('reading'); endClip(); });
+$('ctWatch').addEventListener('click', () => { $('clipText').classList.add('hidden'); $('clipOverlay').classList.remove('reading'); $('clipVid').play().catch(() => {}); });
+function watchClip(key, done, { from = 0, to = 0 } = {}) {
   const clip = CLIPS[key], v = $('clipVid'); let next = clip.cues.findIndex(c => c[0] >= from); if (next < 0) next = clip.cues.length;
   clipDone = () => { markClipSeen(key); done(); };
   v.src = clip.src; v.muted = !audioOn(); v.currentTime = from;
@@ -1084,7 +1156,8 @@ const free = (s, x, z, r) => s.userData.taken.every(([a, b, rr]) => Math.hypot(a
 function scatter(s, [x0, x1, z0, z1], count, mix, r = 0.06) {
   for (let n = 0, tries = 0; n < count && tries < count * 40; tries++) {
     const x = x0 + rnd() * (x1 - x0), z = z0 + rnd() * (z1 - z0); if (!free(s, x, z, r)) continue;
-    s.userData.taken.push([x, z, r]); SCENERY[pickOne(mix)](s, x, z); n++;
+    s.userData.taken.push([x, z, r]); const before = s.children.length; SCENERY[pickOne(mix)](s, x, z);
+    for (let i = before; i < s.children.length; i++) { s.children[i].userData.scenery = true; s.children[i].userData.easyHide = n % 2 === 1; } n++;
   }
 }
 
@@ -1771,7 +1844,7 @@ $('cpSet').addEventListener('click', () => {
   }
   routeSet = true; $('cpRouteMsg').textContent = ''; drawNav(['ROUTE SET', 'VOSTOK DEEP LAB', '10,912 km'], '#7cff4f'); toast('Route set'); gm('Route set: Vostok Deep Lab, Antarctica.'); cockpitText();
 });
-$('cpBack').addEventListener('click', () => { leaveCockpit(); gm('Back in the lab. Find what the plane needs, then go back out through the rope-bridge door.'); });
+$('cpBack').addEventListener('click', () => { leaveCockpit(); if (isFinite(secondsLeft)) { secondsLeft = Math.max(1, secondsLeft - 30); toast('Back to the lab: −0:30'); } gm('Back in the lab. That cost you 30 seconds. Find what the plane needs, then go back out through the rope-bridge door.'); });
 $('cpTakeoff').addEventListener('click', () => {
   if (!(fuelled && routeSet)) return; leaveCockpit(); travelDone = true; clearInterval(timerId);
   playClip('travel', () => endGame(true), { from: 7 });
@@ -2114,7 +2187,7 @@ function stopAmbient() {
 }
 
 function startGame(data, settings) {
-  game = data; playing = true; startTime = Date.now(); cabinetOpen = false; resetWalk(); resetCockpit(); penalised.clear(); lostSlots = 0; fxReset(); clearFires(); itemFxReset();
+  game = data; playing = true; startTime = Date.now(); cabinetOpen = false; resetWalk(); resetCockpit(); resetTimeAndChaos(); penalised.clear(); lostSlots = 0; fxReset(); clearFires(); itemFxReset();
   game.solved = 0; game.total = data.puzzleCount || 1; // KAN-132: several puzzles per room
     const look = LOOKS[data.stage.stage];
     let cureParts = [];
@@ -2134,18 +2207,91 @@ function startGame(data, settings) {
   baseObjective = r.objective; seen.clear(); renderTracker();
   gm(r.story_intro);
   if (settings.chaos === 'High') { alarm.intensity = 18; scene.fog.density *= 1.4; bloom.strength = 0.75; }
+  applySettingsLook(settings); // KAN-155
   $('startOverlay').classList.add('hidden'); $('briefOverlay').classList.add('hidden'); if (!$('clipOverlay').classList.contains('hidden')) endClip(); clueLog.clear(); $('hudTop').classList.remove('hidden'); $('hudBottom').classList.remove('hidden');
   totalSeconds = settings.timeLimit === 'Unlimited' ? Infinity : Number(settings.timeLimit) * 60; secondsLeft = totalSeconds;
   clearInterval(timerId); timerId = setInterval(tick, 1000); tick();
   
  
 }
+
+/* ---------- KAN-155: the start-page settings visibly change the room ---------- */
+// Mood: colour grade, brightness, fog and the light over the room. Chaos: how often the room is disturbed.
+// Difficulty: how much clutter and how many decoys there are, and how dark it is. Time limit: see KAN-151 below.
+const MOOD_LOOK = {
+  Tense: { exp: 1.0, fog: 1.0, sun: 1.0, filter: 'saturate(0.85) contrast(1.05)', wash: 'rgba(60,110,60,0.14)', vig: 0.55, flicker: false },
+  Eerie: { exp: 0.72, fog: 1.8, sun: 0.55, filter: 'saturate(0.55) contrast(1.12) hue-rotate(10deg)', wash: 'rgba(40,60,120,0.3)', vig: 0.85, flicker: true },
+  Hopeful: { exp: 1.3, fog: 0.55, sun: 1.6, filter: 'saturate(1.15) brightness(1.05)', wash: 'rgba(255,190,110,0.16)', vig: 0.22, flicker: false },
+  'Dark humour': { exp: 1.1, fog: 0.9, sun: 1.1, filter: 'saturate(1.7) contrast(1.08)', wash: 'rgba(210,60,170,0.18)', vig: 0.5, flicker: false }
+};
+const moodWash = document.createElement('div'); moodWash.id = 'moodWash'; document.body.appendChild(moodWash);
+let timeDim = 1; // KAN-151 lowers this when the generator fails
+function applyMoodLook(mood) {
+  const k = MOOD_LOOK[mood] || MOOD_LOOK.Tense;
+  renderer.toneMappingExposure = k.exp; scene.fog.density *= k.fog; sun.intensity *= k.sun;
+  renderer.domElement.style.filter = k.filter;
+  moodWash.style.background = `linear-gradient(${k.wash}, ${k.wash}), radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,${k.vig}) 100%)`;
+  moodWash.className = k.flicker ? 'flicker' : '';
+}
+function applyDifficultyLook(diff) {
+  const root = jungle.visible ? jungle : iceG.visible ? iceG : null; if (!root) return;
+  const easy = diff === 'Easy', theme = root === jungle ? 'jungle' : 'ice';
+  root.traverse(o => { if (o.userData.scenery) o.visible = !(easy && o.userData.easyHide); });
+  decoys.filter(d => d.userData.theme === theme && !d.userData.machine).forEach((d, i) => {
+    const hide = easy && i % 2 === 1, k = interactive.indexOf(d); d.visible = !hide;
+    if (hide && k >= 0) interactive.splice(k, 1); if (!hide && k < 0) interactive.push(d);
+  });
+  if (diff === 'Hard') { renderer.toneMappingExposure *= 0.85; scene.fog.density *= 1.25; }
+  buildObstacles();
+}
+let chaosTimer = null;
+const CHAOS_LINES = ['Something scrapes along the outside wall.', 'A groan drifts up from below the floor.', 'The lights stutter.', 'Somewhere close, glass breaks.'];
+function startChaosLoop(level) {
+  clearTimeout(chaosTimer); if (level === 'Low') return;
+  const [lo, hi] = level === 'High' ? [16, 30] : [40, 70];
+  const next = () => { chaosTimer = setTimeout(() => { if (playing && !cockpitOn) disturbance(level); next(); }, (lo + Math.random() * (hi - lo)) * 1000); };
+  next();
+}
+function disturbance(level) {
+  if (Math.random() < 0.5) fxStart('dark', 350 + Math.random() * 500);
+  else { sfxZombies(level === 'High' ? 3 : 1.5); if (level === 'High') { shakeMs = 1400; shakeUntil = Date.now() + 1400; } }
+  gm(CHAOS_LINES[Math.floor(Math.random() * CHAOS_LINES.length)]);
+}
+function applySettingsLook(settings) {
+  applyMoodLook(settings.mood); applyDifficultyLook(settings.difficulty); startChaosLoop(settings.chaos); renderTracker();
+}
+
+/* ---------- KAN-151: consequences of time – the room reacts as the timer runs down ---------- */
+// 5 minutes left: the power starts failing. 2 minutes: the generator dies, emergency light only.
+// 1 minute: they are at the door. 0: the fail ending. Unlimited time has none of this.
+let timeStage = 0, timeLoop = null;
+function setTimeDim(f) { timeDim = f; renderer.toneMappingExposure *= f; sun.intensity *= f; if (fxBase) { fxBase.exp *= f; fxBase.sun *= f; } }
+function timePressure() {
+  if (!isFinite(totalSeconds) || !playing) return;
+  if (timeStage < 1 && secondsLeft <= 300 && totalSeconds > 300) {
+    timeStage = 1; toast('5 minutes left'); gm('Five minutes left. The power is failing and the lights keep flickering.');
+    clearInterval(timeLoop); timeLoop = setInterval(() => { if (playing) fxStart('dark', 300 + Math.random() * 400); }, 9000);
+  }
+  if (timeStage < 2 && secondsLeft <= 120) {
+    timeStage = 2; toast('The generator failed'); gm('Two minutes! The generator dies. Emergency lights only.');
+    sfxPowerCut(1200); setTimeDim(0.4); moodWash.classList.add('emergency'); alarm.intensity = Math.max(alarm.intensity, 14); if (fxBase) fxBase.alarm = Math.max(fxBase.alarm, 14);
+  }
+  if (timeStage < 3 && secondsLeft <= 60) {
+    timeStage = 3; toast('1 minute left'); gm('One minute! They are at the door. Get out NOW.');
+    clearInterval(timeLoop); timeLoop = setInterval(() => { if (!playing) return; sfxZombies(2); shakeMs = 900; shakeUntil = Date.now() + 900; }, 6000);
+    sfxZombies(2); shakeMs = 900; shakeUntil = Date.now() + 900;
+  }
+}
+function resetTimeAndChaos() { moodWash.classList.remove('emergency'); timeStage = 0; timeDim = 1; clearInterval(timeLoop); timeLoop = null; clearTimeout(chaosTimer); chaosTimer = null; }
+
 function tick() {
   if (secondsLeft === Infinity) { $('timer').textContent = '∞'; return; }
   secondsLeft--; if (secondsLeft <= 0) { secondsLeft = 0; endGame(false); }
   $('timer').textContent = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`;
   $('timer').classList.toggle('critical', secondsLeft < 60);
-  if (!chaosShown && secondsLeft <= totalSeconds / 2) chaosEvent();
+  const chaosAt = { Low: 1 / 3, Medium: 1 / 2, High: 2 / 3 }[game?.settings?.chaos] || 1 / 2; // more chaos comes sooner
+  if (!chaosShown && secondsLeft <= totalSeconds * chaosAt) chaosEvent();
+  timePressure();
 }
 
 const reactedTo = new Set(); let reacting = false;
@@ -2252,13 +2398,47 @@ function chaosEvent() {
   alarm.intensity = 22; fluo.material.emissiveIntensity = 0; scene.fog.density *= 1.5;
   setTimeout(() => $('chaos').classList.add('hidden'), 8000);
 }
+
+/* ---------- KAN-154: the ending. The survivor calls, then congratulations ---------- */
+// Dr J. Okafor (the name on the pill bottle in Brazil) never reached the labs. She waits at the field hospital in
+// Punta Arenas, the gateway to Antarctica, where the doctors will replicate the cure. Her first line follows the mood.
+const FINALE_OPEN = {
+  Tense: 'You did it. The cure is stable. I can see it on the monitor.',
+  Eerie: 'You did it… I can see it. The cure is stable. It has gone so quiet out there.',
+  Hopeful: 'You did it! The cure is stable, I can see it right here on the monitor!',
+  'Dark humour': 'You did it! And with all ten fingers still attached, by the look of it. The cure is stable.'
+};
+const FINALE_TEXT = 'You saved humanity. The helicopter flies you to the field hospital in Punta Arenas, where the doctors are ready to replicate the cure and send it to every city.';
+let finaleShown = false, callT = null;
+function survivorCall(lines, done) {
+  let i = 0; $('callOverlay').classList.remove('hidden'); $('callFace').classList.add('happy');
+  const show = () => {
+    if (i >= lines.length) { $('callOverlay').classList.add('hidden'); $('callFace').classList.remove('talking'); clearTimeout(callT); try { speechSynthesis.cancel(); } catch (e) { /* no speech */ } done(); return; }
+    const line = typeof lines[i] === 'string' ? { text: lines[i] } : lines[i];
+    $('callText').textContent = line.text; $('callText').classList.toggle('loud', !!line.loud); say(line.text, { loud: line.loud, woman: true }); $('callFace').classList.add('talking');
+    clearTimeout(callT); callT = setTimeout(() => $('callFace').classList.remove('talking'), Math.min(6000, (line.loud ? 1600 : 900) + line.text.length * 55));
+    i++; $('callNext').textContent = i >= lines.length ? 'Continue' : 'Next'; $('callNext').focus();
+  };
+  $('callNext').onclick = show; show();
+}
+function finaleCall(done) {
+  survivorCall([
+    { text: 'CONGRATULATIONS!', loud: true }, // said out loud first, then the rest
+    FINALE_OPEN[game?.settings?.mood] || FINALE_OPEN.Tense,
+    'I never made it to the labs. I am at the field hospital in Punta Arenas, and the doctors here are ready.',
+    'Bring it to us. We will replicate it and send it to every city. You just saved humanity.'
+  ], done);
+}
+
 function endGame(won, reason) {
-      stopAmbient(); fxReset(); itemFxReset(); if (cockpitOn) leaveCockpit();
+      stopAmbient(); fxReset(); itemFxReset(); resetTimeAndChaos(); if (cockpitOn) leaveCockpit();
+  if (won && playing && game?.stage.stage === 4 && !finaleShown) { finaleShown = true; clearInterval(timerId); finaleCall(() => endGame(true, reason)); return; } // KAN-154
   if (!playing) return; playing = false; clearInterval(timerId);
   $('puzzleOverlay').classList.add('hidden');
   $('endCard').className = 'card ' + (won ? 'won' : 'lost');
-  $('endTitle').textContent = won ? 'YOU ESCAPED' : 'MISSION FAILED';
-  $('endText').textContent = reason || (won ? game.room.endings?.escaped : game.room.endings?.failed);
+  const finale = won && game.stage.stage === 4; // KAN-154: the last room ends with congratulations
+  $('endTitle').textContent = finale ? 'CONGRATULATIONS' : won ? 'YOU ESCAPED' : 'MISSION FAILED';
+  $('endText').textContent = finale ? FINALE_TEXT : reason || (won ? game.room.endings?.escaped : game.room.endings?.failed);
   const s = Math.round((Date.now() - startTime) / 1000);
   const hintsUsed = hintsTotal + hintLevel;
   $('endStats').textContent = `Time ${Math.floor(s / 60)}m ${s % 60}s · Puzzles ${game.solved}/${game.total} · Wrong answers ${wrong} · Hints used ${hintsUsed}`;
@@ -2289,7 +2469,7 @@ function endGame(won, reason) {
   if (!won || game.stage.stage === 4) {
     endAutoGo = $('resultsBtn').href + '&ending=1';
         document.querySelector('#endCard .row').style.pointerEvents = 'none'; // the buttons can't be clicked, so the ending can't be skipped by accident
-    endAuto = setTimeout(() => { location.href = endAutoGo; }, 5000);
+    endAuto = setTimeout(() => { location.href = endAutoGo; }, won ? 10000 : 5000); // time to read the congratulations
   }
 }
 

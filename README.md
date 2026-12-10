@@ -42,7 +42,7 @@ No API keys are stored in the code. The key is only read from `backend/.env`.
 
 1. Press Play and pick a stage. Brazil is open first; finishing it unlocks Antarctica.
 2. Choose the difficulty (Easy has 1 lock, Medium 2, Hard 3), time limit, chaos level and the Game Master's mood.
-3. Look around the 3D room and click objects to read their clues.
+3. Walk with W A S D or the arrow keys, drag to look around, and click objects to read their clues. Click an item in your inventory to look at it close up.
 4. Work out the code and enter it on the cure cabinet. Ask the Game Master or open a hint if you get stuck (each hint costs a minute).
 5. Escape before the timer runs out to collect the cure part and move on.
 
@@ -106,3 +106,30 @@ I built the Brazil stage and the way a game moves from the start screen to the e
 ### What I would improve
 - Let the game's memory of the player's mistakes change later puzzles, not just the text.
 - Test with more players and compare their ratings with the evaluator's scores.
+
+## The 3D rooms, story and visuals (Angela)
+
+I built the 3D world: both rooms, the journey between them, the story, and how the settings change what you see.
+
+### What I built
+- **The Brazil and Antarctica 3D rooms:** a rainforest treehouse lab and a frozen research station. Each has its own version of the five clue objects, the cure cabinet or cryo vault, and a painted backdrop outside the window.
+- **A cluttered lab to search:** about 160 pieces of scenery and 12 decoy places in Brazil (100 and 10 in Antarctica), so the real clues are hidden among them. 39 small items can be picked up, but the bag only holds 10.
+- **Close-up view of items:** click an item in the inventory to turn it in 3D and read the writing on the front and back. Real items carry the AI's clue text from the object they came from.
+- **Walking:** W A S D or the arrow keys, with furniture and walls blocking the way, and the controls shown on screen.
+- **The bush plane:** a cockpit between the two rooms. You pour in the jet fuel and type in the coordinates, or go back to the lab, which costs 30 seconds.
+- **The ending:** the cure synthesiser in Antarctica, then a video call from Dr Okafor, a survivor waiting at a field hospital. She says "Congratulations!" out loud before the congratulations card.
+- **Story:** the news intro, the mission briefings and the Story tab. Four short videos (news, briefing, flight, arrival) play with spoken captions, and "Read instead" shows the same story as text.
+- **Settings change the room:** mood changes the colour and light (Tense, Eerie, Hopeful, Dark humour), chaos changes how often the room is disturbed, and Easy has half the clutter and decoys.
+- **Consequences of time:** at 5 minutes left the lights flicker, at 2 the generator dies and the room goes dark red, and at 1 zombies are banging at the door.
+- **How to play screenshots:** 8 screenshots of the current game in the How to play pop-up.
+- **Antarctica puzzles:** the cryo vault code variants for each difficulty, in `backend/stageContent.js`.
+
+### Where the code is
+- `public/room.html`: the rooms, scenery and items, close-up view, walking, cockpit, synthesiser, settings look, time consequences, video call and videos.
+- `backend/stageContent.js`: the Antarctica puzzle variants.
+- `public/video/`: the four story videos, made from our own 3D scenes. `public/img/howto/`: the How to play screenshots.
+
+### What I would improve
+- Put Dr Okafor on a tablet in the lab during the game, giving hints, not only at the end.
+- Add animated zombies outside the window instead of only sounds and shaking.
+- Test walking and the 3D view on slower laptops.
