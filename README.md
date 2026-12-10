@@ -83,3 +83,26 @@ What we found:
 - There are 15,600 possible game setups before the AI writes anything. 18 test rooms gave 40 different puzzles and 104 different clues.
 - Zombie labs are a common escape room theme, but our jungle and Antarctica settings appear in none of 5,212 real escape room businesses.
 - ChatGPT, asked twice, gave the same puzzle and the same answer both times.
+
+## The game flow, Brazil stage and results (Alice)
+
+I built the Brazil stage and the way a game moves from the start screen to the ending.
+
+### What I built
+- **Start screen and tutorial:** the rooftop start screen and the How to play pop-up.
+- **Brazil stage (Verdant Protocol):** a treehouse research station where the player searches the room, reads the incident report, cracks the override code and takes Cure part 1.
+- **Inventory with a purpose for every item:** each pickup is either needed or does something to the room. Unneeded items cause an effect instead of a time penalty: darkness, alarm, fog, blur, camera shake, a lost bag slot, fire, a teleport or a cold storm. Easy mode only uses fire, lost slot, blur and map effects, and Hard stacks effects.
+- **Consequences in Antarctica:** the decoy Diesel canister ends the game, three wrong coordinates lock the cockpit, and wrong stabiliser vials use up limited chances.
+- **Items carry between rooms:** cure parts, the maintenance key and the flare come with the player to Antarctica. The plane uses up the jet fuel and flight coordinates.
+- **Endings and results:** a helicopter ending for success, a Mission Failed ending, and one results page showing both rounds together. After a game over the ending scene plays by itself.
+- **Settings and sound:** atmospheric audio, text size, and sound effects for the power cut, alarm, static, wind and shaking, plus an automated voice.
+- **Evaluator display and player rating:** the evaluator's scores are shown in the game, and players rate each puzzle for fairness and fun so we can compare the ratings with the AI evaluator.
+
+### Where the code is
+- `public/room.html`: the 3D room, inventory, effects, sounds and the end card.
+- `src/App.tsx`: the start screen, settings, results page and ending flow.
+- `src/StartScreen.tsx`, `src/EndingScene.tsx`, `src/sound.ts`: start screen, ending scenes and sound.
+
+### What I would improve
+- Let the game's memory of the player's mistakes change later puzzles, not just the text.
+- Test with more players and compare their ratings with the evaluator's scores.
