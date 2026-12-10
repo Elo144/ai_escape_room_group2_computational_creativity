@@ -848,9 +848,10 @@ let game = null, secondsLeft = Infinity, timerId = null, hintLevel = 0, hintsTot
 const gm = t => { $('gmText').textContent = t; };
 let baseObjective = ''; const seen = new Set();
 function renderTracker() {
+  const keep = game?.stage.stage === 1 ? ' · Keep for Antarctica: ' + (inventory.includes('Half-full flare') ? '✓ ' : '○ ') + 'Flare' : '';
   const need = (game ? NEEDED[game.stage.stage] || [] : []).map(n => (inventory.includes(n) ? '✓ ' : '○ ') + n.replace(' canister', '')).join(' · ');
   const synthNeeds = game?.stage.stage === 4 ? ' · Synthesiser: ' + [[CURE_PART[1], 'Enzyme'], [CURE_PART[4], 'Stabiliser'], [null, 'Key'], ['Half-full flare', 'Flare']].map(([n, l]) => ((n ? inventory.includes(n) : inventory.includes('Maintenance key') || inventory.includes('Spare maintenance key')) ? '✓ ' : '○ ') + l).join(' · ') : '';
-  $('objective').textContent = `${baseObjective} · Searched ${seen.size}/${interactive.filter(g => !g.userData.pickup && !g.userData.isPuzzle && !g.userData.machine).length}${need ? ' · For the plane: ' + need : ''}${synthNeeds}`;
+  $('objective').textContent = `${baseObjective} · Searched ${seen.size}/${interactive.filter(g => !g.userData.pickup && !g.userData.isPuzzle && !g.userData.machine).length}${need ? ' · For the plane: ' + need : ''}${synthNeeds}${keep}`;
 }
 /* ---------- Inventory (stages that define start / finds in LOOKS) ---------- */
 const INV_SLOTS = 10; let inventory = [], lostSlots = 0; const MAX_LOST_SLOTS = 3, slotLimit = () => INV_SLOTS - lostSlots;
@@ -895,7 +896,7 @@ const STORY = {
     kicker: 'Stage 1 of 2 · Mission briefing', title: 'VERDANT PROTOCOL', place: 'Amazonas Research Annex · Brazil',
     who: 'A field researcher who survived the outbreak. You have no weapons and no team, only a radio and a half-full flare. You never fight the infected: you stay ahead of them.',
     why: 'The cure research was split in two to keep it safe. The first half, a fungal enzyme, is sealed in the cure cabinet of this treehouse field station high in the Amazon canopy. At 03:17 every containment lock in the station engaged at once, and nobody has answered the radio since.',
-    goal: 'Find the override code, open the sealed cure cabinet and take <b>Cure part 1: Fungal enzyme</b>. The bush plane on the roof is your way to Antarctica: you also need <b>jet fuel</b> and the <b>flight coordinates</b> before the timer runs out.',
+    goal: 'Find the override code, open the sealed cure cabinet and take <b>Cure part 1: Fungal enzyme</b>. The bush plane on the roof is your way to Antarctica: you also need <b>jet fuel</b> and the <b>flight coordinates</b> before the timer runs out. Keep your <b>half-full flare</b>: you will need it to signal the helicopter in Antarctica.',
     items: ['Half-full flare', 'Incident report', 'Jet fuel canister', 'Flight coordinates', 'Maintenance key', 'Cure part: Fungal enzyme'],
     carry: 'You carry a half-full flare.',
     next: 'Climb to the roof and fly the bush plane to the Vostok Deep Lab, Antarctica, where the cure machine combines both cure parts.'
@@ -2136,6 +2137,7 @@ function startGame(data, settings) {
   $('startOverlay').classList.add('hidden'); $('briefOverlay').classList.add('hidden'); if (!$('clipOverlay').classList.contains('hidden')) endClip(); clueLog.clear(); $('hudTop').classList.remove('hidden'); $('hudBottom').classList.remove('hidden');
   totalSeconds = settings.timeLimit === 'Unlimited' ? Infinity : Number(settings.timeLimit) * 60; secondsLeft = totalSeconds;
   clearInterval(timerId); timerId = setInterval(tick, 1000); tick();
+  
  
 }
 function tick() {
@@ -2261,7 +2263,12 @@ function endGame(won, reason) {
   const hintsUsed = hintsTotal + hintLevel;
   $('endStats').textContent = `Time ${Math.floor(s / 60)}m ${s % 60}s · Puzzles ${game.solved}/${game.total} · Wrong answers ${wrong} · Hints used ${hintsUsed}`;
     lastRun = { outcome: won ? 'escaped' : 'failed', seconds: s };
-    const gs = game.settings, parts = inventory.filter(n => n.startsWith('Cure part')).length;
+        const gs = game.settings, parts = inventory.filter(n => n.startsWith('Cure part')).length;
+    try { // keep each round's result so the final results page can show both
+      const runs = game.stage.stage === 1 ? {} : JSON.parse(localStorage.getItem('runs') || '{}');
+      runs[game.stage.stage] = { outcome: won ? 'escaped' : 'failed', seconds: s, hints: hintsUsed, wrong, solved: game.solved, total: game.total, parts, reason: reason || '' };
+      localStorage.setItem('runs', JSON.stringify(runs));
+    } catch (e) { /* storage unavailable */ }
     $('resultsBtn').href = `/?results=1&outcome=${won ? 'escaped' : 'failed'}&stage=${game.stage.stage}&seconds=${s}&hints=${hintsUsed}&wrong=${wrong}&parts=${parts}&solved=${game.solved}&total=${game.total}&difficulty=${encodeURIComponent(gs.difficulty)}&time=${encodeURIComponent(gs.timeLimit)}&chaos=${encodeURIComponent(gs.chaos)}&mood=${encodeURIComponent(gs.mood || 'Tense')}`;
     if (won) {
       try { const d = JSON.parse(localStorage.getItem('completedStages') || '[]'); if (!d.includes(game.stage.stage)) { d.push(game.stage.stage); localStorage.setItem('completedStages', JSON.stringify(d)); } } catch (e) {}
@@ -2274,21 +2281,28 @@ function endGame(won, reason) {
         if (next) {
       const s = game.settings;
       $('nextStageBtn').href = `/room.html?stage=${next}&difficulty=${encodeURIComponent(s.difficulty)}&time=${encodeURIComponent(s.timeLimit)}&chaos=${encodeURIComponent(s.chaos)}&mood=${encodeURIComponent(s.mood || 'Tense')}`;
-      $('nextStageBtn').classList.remove('hidden');
+            $('nextStageBtn').classList.remove('hidden'); $('resultsBtn').classList.add('hidden');
     }
   }
-  $('endOverlay').classList.remove('hidden');
+    $('endOverlay').classList.remove('hidden');
+  // failed (any stage) or won Antarctica: the ending scene plays by itself. Winning Brazil goes on to Antarctica instead.
+  if (!won || game.stage.stage === 4) {
+    endAutoGo = $('resultsBtn').href + '&ending=1';
+        document.querySelector('#endCard .row').style.pointerEvents = 'none'; // the buttons can't be clicked, so the ending can't be skipped by accident
+    endAuto = setTimeout(() => { location.href = endAutoGo; }, 5000);
+  }
 }
 
 /* ---------- Player rating after each puzzle (KAN-119) ---------- */
 let lastRun = { outcome: '', seconds: 0 };
+let endAuto = null, endAutoGo = ''; // auto-play the ending scene after the end card
 const ratings = {};
 document.querySelectorAll('.stars5').forEach(el => {
   for (let i = 1; i <= 5; i++) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'star'; b.textContent = i;
     b.addEventListener('click', () => {
-      ratings[el.dataset.k] = i;
+                  ratings[el.dataset.k] = i; clearTimeout(endAuto); document.querySelector('#endCard .row').style.pointerEvents = '';
       [...el.children].forEach((c, j) => c.classList.toggle('on', j < i));
       $('rateSend').disabled = !(ratings.fair && ratings.fun);
     });
@@ -2299,7 +2313,8 @@ $('rateSend').addEventListener('click', async () => {
   $('rateSend').disabled = true;
   try {
     await api('rating', { id: game.id, fair: ratings.fair, fun: ratings.fun, outcome: lastRun.outcome, hints: hintsTotal + hintLevel, seconds: lastRun.seconds });
-    $('rateMsg').textContent = 'Thanks, saved.';
+        $('rateMsg').textContent = 'Thanks, saved.';
+    if (endAutoGo) setTimeout(() => { location.href = endAutoGo; }, 1500);
   } catch (err) { $('rateMsg').textContent = 'Could not save: ' + err.message; $('rateSend').disabled = false; }
 });
 

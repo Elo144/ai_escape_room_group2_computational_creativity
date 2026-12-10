@@ -984,8 +984,9 @@ function ResultsScreen({
   onPlayAgain,
   onChangeSettings,
   onBack,
-  onContinue,
+     onContinue,
   nextHref,
+  rounds,
 }: {
   result: Exclude<Result, null>;
   stage?: number;
@@ -999,7 +1000,8 @@ function ResultsScreen({
   onChangeSettings: () => void;
   onBack?: () => void;
   onContinue?: () => void;
-  nextHref: string;
+    nextHref: string;
+  rounds?: Record<number, Round>;
 }) {
    useEffect(() => {
     if (result !== "escaped") return;
@@ -1064,6 +1066,14 @@ function ResultsScreen({
             <div><span>Wrong attempts</span><strong>{wrongAttempts}</strong></div>
             {curePartsFound !== undefined && <div><span>Cure parts</span><strong>{curePartsFound} / 2</strong></div>}
           </div>
+                    {rounds && [1, 4].filter((n) => rounds[n]).map((n) => (
+            <div className="ending-summary" key={n}>
+              <span>{n === 1 ? "BRAZIL" : "ANTARCTICA"} · {rounds[n].outcome === "escaped" ? "ESCAPED" : "FAILED"}</span>
+              <p>
+                {Math.floor(rounds[n].seconds / 60)}m {rounds[n].seconds % 60}s · {rounds[n].solved}/{rounds[n].total} puzzles · {rounds[n].hints} hints · {rounds[n].wrong} wrong answers
+              </p>
+            </div>
+          ))}
           <div className="ending-summary">
             <span>AI-WRITTEN ENDING</span>
             <p>{summary}</p>
@@ -1249,6 +1259,18 @@ function readRunStats(): RunStats | null {
   };
 }
 
+type Round = { outcome: "escaped" | "failed"; seconds: number; hints: number; wrong: number; solved: number; total: number; parts: number };
+
+// each round is saved by the 3D game when it ends, so the results page can show both together
+function readRounds(): Record<number, Round> {
+  try {
+    const saved = JSON.parse(localStorage.getItem("runs") || "{}");
+    return saved && typeof saved === "object" ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
 function roomLink(r: RunStats, stage: number) {
   return `/room.html?stage=${stage}&difficulty=${encodeURIComponent(r.difficulty)}&time=${encodeURIComponent(r.time)}&chaos=${encodeURIComponent(r.chaos)}&mood=${encodeURIComponent(r.mood)}`;
 }
@@ -1256,8 +1278,11 @@ function roomLink(r: RunStats, stage: number) {
 
 
 export default function App() {
-  const [run] = useState<RunStats | null>(readRunStats);
-  const [screen, setScreen] = useState<Screen>(() => (run ? "results" : startAlreadySeen() ? "landing" : "start"));
+    const [run] = useState<RunStats | null>(readRunStats);
+  const rounds = readRounds();
+  const both = !!rounds[1] && !!rounds[4];
+  const sum = (k: "seconds" | "hints" | "wrong" | "solved" | "total") => rounds[1][k] + rounds[4][k];
+  const [screen, setScreen] = useState<Screen>(() => (run ? (new URLSearchParams(window.location.search).get("ending") === "1" ? "ending" : "results") : startAlreadySeen() ? "landing" : "start"));
     useEffect(() => {
     if (screen === "start") playScene("start");
     else if (screen === "ending" && run) playScene(run.outcome === "escaped" ? "won" : "lost");
@@ -1289,12 +1314,13 @@ export default function App() {
         <ResultsScreen
           result={run.outcome}
           stage={run.stage}
-          elapsedSeconds={run.seconds}
-          hintsUsed={run.hints}
-          wrongAttempts={run.wrong}
-          curePartsFound={run.parts}
-          puzzlesSolved={run.solved}
-          puzzlesTotal={run.total}
+                   elapsedSeconds={both ? sum("seconds") : run.seconds}
+          hintsUsed={both ? sum("hints") : run.hints}
+          wrongAttempts={both ? sum("wrong") : run.wrong}
+          curePartsFound={both ? Math.min(2, rounds[4].parts) : run.parts}
+          puzzlesSolved={both ? sum("solved") : run.solved}
+          puzzlesTotal={both ? sum("total") : run.total}
+          rounds={both ? rounds : undefined}
           onPlayAgain={() => { window.location.href = roomLink(run, run.stage); }}
           onChangeSettings={() => { window.history.replaceState(null, "", "/"); setStage(run.stage); setScreen("configure"); }}
           onBack={() => { window.history.replaceState(null, "", "/"); markStartSeen(); setScreen("landing"); }}
