@@ -100,6 +100,10 @@
   .clip video{width:100%;height:100%;display:block;background:#000}
   .clip .scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
   .clip .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;padding:18px 32px}
+  .clip-text{position:relative;z-index:14;width:min(560px,92vw);margin:auto}
+  .clip-text h2{margin:4px 0 12px} #ctBody p{margin:0 0 10px;line-height:1.55;font-size:16px}
+  #clipOverlay.reading{display:flex;align-items:center;justify-content:center;background:rgba(5,8,6,.94)}
+  #clipOverlay.reading .clip,#clipOverlay.reading .clip-row,#clipOverlay.reading .clip-cc{display:none}
   .clip-row{position:fixed;right:24px;bottom:24px;display:flex;gap:8px;z-index:13}
   .clip-cc{position:fixed;left:24px;bottom:28px;z-index:13;color:var(--ash-300);font-size:14px}
   #briefOverlay .card{width:min(900px,94vw);max-height:92vh;overflow:auto;padding:20px 28px}
@@ -173,10 +177,12 @@
 </aside>
 <!-- KAN-30 + KAN-126: short videos before the room (news intro, then a camera tour of the room) -->
 <div class="overlay hidden" id="clipOverlay" role="dialog" aria-label="Intro video">
+  <div class="card clip-text hidden" id="clipText"><span class="label" id="ctKicker">Story</span><h2 id="ctTitle"></h2><div id="ctBody"></div>
+    <div class="row"><button class="btn primary" id="ctGo">Continue</button><button class="btn secondary" id="ctWatch">▶ Watch the video</button></div></div>
   <div class="clip"><video id="clipVid" playsinline preload="auto"></video><div class="scan"></div>
     <button class="btn primary play hidden" id="clipPlay">▶ Play broadcast</button></div>
   <span class="clip-cc" id="clipCC">Captions are read aloud · turn sound off in Settings</span>
-  <div class="clip-row"><button class="btn secondary" id="clipSkip">Skip</button></div>
+  <div class="clip-row"><button class="btn secondary" id="clipRead">Read instead</button><button class="btn secondary" id="clipSkip">Skip</button></div>
 </div>
 <!-- KAN-126: mission briefing before every room (the AI builds the room in the background) -->
 <div class="overlay hidden" id="briefOverlay" role="dialog" aria-label="Mission briefing">
@@ -990,7 +996,27 @@ function say(text) {
   speechSynthesis.speak(u);
 }
 let clipDone = null;
-function playClip(key, done, { from = 0, to = 0 } = {}) {
+// KAN-150: a balance of video and text. The video plays first; "Read instead" switches to a short text card.
+const CLIP_TEXT = { news: ['Emergency broadcast', 'The outbreak'], 1: ['Mission briefing', 'Amazonas Research Annex'], travel: ['The journey', 'To Antarctica'], 4: ['Arrival', 'Vostok Deep Lab'] };
+const CLIP_LEN = { news: 31, 1: 17, travel: 21, 4: 13 };
+function playClip(key, done, opts = {}) {
+  const clip = CLIPS[key], { from = 0, to = 0 } = opts;
+  const lines = clip.cues.filter(c => c[0] >= from && (!to || c[0] < to)).map(c => c[1]);
+  const [kicker, title] = CLIP_TEXT[key] || ['Story', ''];
+  $('ctKicker').textContent = kicker; $('ctTitle').textContent = key === 'travel' ? (to ? 'To the roof' : 'Take-off') : title;
+  const paras = []; lines.forEach(l => { const last = paras[paras.length - 1]; if (last && (l.length < 30 || last.length < 30)) paras[paras.length - 1] = last + ' ' + l; else paras.push(l); });
+  $('ctBody').innerHTML = paras.map(l => `<p>${esc(l)}</p>`).join('');
+  $('ctWatch').textContent = '▶ Back to the video';
+  $('clipText').classList.add('hidden'); $('clipOverlay').classList.remove('reading');
+  watchClip(key, done, opts);
+}
+$('clipRead').addEventListener('click', () => {
+  $('clipVid').pause(); try { speechSynthesis.cancel(); } catch (e) { /* no speech */ }
+  $('clipOverlay').classList.add('reading'); $('clipText').classList.remove('hidden'); $('ctGo').focus();
+});
+$('ctGo').addEventListener('click', () => { $('clipText').classList.add('hidden'); $('clipOverlay').classList.remove('reading'); endClip(); });
+$('ctWatch').addEventListener('click', () => { $('clipText').classList.add('hidden'); $('clipOverlay').classList.remove('reading'); $('clipVid').play().catch(() => {}); });
+function watchClip(key, done, { from = 0, to = 0 } = {}) {
   const clip = CLIPS[key], v = $('clipVid'); let next = clip.cues.findIndex(c => c[0] >= from); if (next < 0) next = clip.cues.length;
   clipDone = () => { markClipSeen(key); done(); };
   v.src = clip.src; v.muted = !audioOn(); v.currentTime = from;
