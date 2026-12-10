@@ -2137,6 +2137,7 @@ function startGame(data, settings) {
   $('startOverlay').classList.add('hidden'); $('briefOverlay').classList.add('hidden'); if (!$('clipOverlay').classList.contains('hidden')) endClip(); clueLog.clear(); $('hudTop').classList.remove('hidden'); $('hudBottom').classList.remove('hidden');
   totalSeconds = settings.timeLimit === 'Unlimited' ? Infinity : Number(settings.timeLimit) * 60; secondsLeft = totalSeconds;
   clearInterval(timerId); timerId = setInterval(tick, 1000); tick();
+  
  
 }
 function tick() {
@@ -2283,18 +2284,25 @@ function endGame(won, reason) {
             $('nextStageBtn').classList.remove('hidden'); $('resultsBtn').classList.add('hidden');
     }
   }
-  $('endOverlay').classList.remove('hidden');
+    $('endOverlay').classList.remove('hidden');
+  // failed (any stage) or won Antarctica: the ending scene plays by itself. Winning Brazil goes on to Antarctica instead.
+  if (!won || game.stage.stage === 4) {
+    endAutoGo = $('resultsBtn').href + '&ending=1';
+        document.querySelector('#endCard .row').style.pointerEvents = 'none'; // the buttons can't be clicked, so the ending can't be skipped by accident
+    endAuto = setTimeout(() => { location.href = endAutoGo; }, 5000);
+  }
 }
 
 /* ---------- Player rating after each puzzle (KAN-119) ---------- */
 let lastRun = { outcome: '', seconds: 0 };
+let endAuto = null, endAutoGo = ''; // auto-play the ending scene after the end card
 const ratings = {};
 document.querySelectorAll('.stars5').forEach(el => {
   for (let i = 1; i <= 5; i++) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'star'; b.textContent = i;
     b.addEventListener('click', () => {
-      ratings[el.dataset.k] = i;
+                  ratings[el.dataset.k] = i; clearTimeout(endAuto); document.querySelector('#endCard .row').style.pointerEvents = '';
       [...el.children].forEach((c, j) => c.classList.toggle('on', j < i));
       $('rateSend').disabled = !(ratings.fair && ratings.fun);
     });
@@ -2305,7 +2313,8 @@ $('rateSend').addEventListener('click', async () => {
   $('rateSend').disabled = true;
   try {
     await api('rating', { id: game.id, fair: ratings.fair, fun: ratings.fun, outcome: lastRun.outcome, hints: hintsTotal + hintLevel, seconds: lastRun.seconds });
-    $('rateMsg').textContent = 'Thanks, saved.';
+        $('rateMsg').textContent = 'Thanks, saved.';
+    if (endAutoGo) setTimeout(() => { location.href = endAutoGo; }, 1500);
   } catch (err) { $('rateMsg').textContent = 'Could not save: ' + err.message; $('rateSend').disabled = false; }
 });
 

@@ -1282,7 +1282,7 @@ export default function App() {
   const rounds = readRounds();
   const both = !!rounds[1] && !!rounds[4];
   const sum = (k: "seconds" | "hints" | "wrong" | "solved" | "total") => rounds[1][k] + rounds[4][k];
-  const [screen, setScreen] = useState<Screen>(() => (run ? "results" : startAlreadySeen() ? "landing" : "start"));
+  const [screen, setScreen] = useState<Screen>(() => (run ? (new URLSearchParams(window.location.search).get("ending") === "1" ? "ending" : "results") : startAlreadySeen() ? "landing" : "start"));
     useEffect(() => {
     if (screen === "start") playScene("start");
     else if (screen === "ending" && run) playScene(run.outcome === "escaped" ? "won" : "lost");
