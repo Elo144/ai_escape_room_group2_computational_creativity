@@ -2,6 +2,7 @@ import { FormEvent, ReactNode, useEffect, useState } from "react";
 import StartScreen from "./StartScreen";
 import EndingScene from "./EndingScene";
 import { playScene, stopScene } from "./sound";
+import Wincelebration from "./wincelebration";
 // FormEvent doesn't exist in the react folder?
 
 type Screen = "start" | "landing" | "configure" | "game" | "results" | "ending";
@@ -1076,6 +1077,7 @@ function ResultsScreen({
           ))}
           <div className="ending-summary">
             <span>AI-WRITTEN ENDING</span>
+            <Wincelebration />
             <p>{summary}</p>
           </div>
           <div className="result-rating">

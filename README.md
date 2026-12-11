@@ -84,6 +84,17 @@ What we found:
 - Zombie labs are a common escape room theme, but our jungle and Antarctica settings appear in none of 5,212 real escape room businesses.
 - ChatGPT, asked twice, gave the same puzzle and the same answer both times.
 
+## The chatbot utilisation (Eloise)
+
+I contributed to several aspects of the escape room game, including the storytelling, chatbot, React website and confetti celebration. 
+Indeed, I worked on the chatbot. The prompt allows it to answer player's questions, and provide general advices during the game, in the escape room. I also contributed to the confetti celebration, which appears at the end of the room when players successfully complete it, making the experience more interactive. The game's struture is based on a React application, which a generated in this format. So, the frontend is code with TypeScript XML and the backend uses javascritpt.
+
+Another important part of my contribution was the development of the React application as a website. The project is organised into a frontend and a backend, with the code hosted on GitHub. The frontend is developed using React and TypeScript (TSX), while the backend uses JavaScript.
+
+Firstly, we worked on the storytelling as a team. So, I helped to develop the narrative and atmosphere of the escape room to make the experience more engaging for players.
+
+To test my implementation and make sure that the game room is working correctly, I used terminal commands to run and check both parts of the application: npm commands for the backend, and pnpm commands for the frontend.
+
 ## The game flow, Brazil stage and results (Alice)
 
 I built the Brazil stage and the way a game moves from the start screen to the ending.
