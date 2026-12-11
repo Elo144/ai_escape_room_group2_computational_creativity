@@ -1,0 +1,101 @@
+{
+  "prompt": "Make me an escape room set in an abandoned jungle research lab in Brazil, during a zombie outbreak. Include the room description, objects, one puzzle, the clues and the answer.",
+  "room": {
+    "title": "The Last Experiment",
+    "story_intro": "You wake up inside an abandoned biological research laboratory somewhere deep in the Brazilian Amazon. Something is scratching at the laboratory doors.",
+    "room_description": "The air is thick with humidity, mould and the smell of something rotten. Vines have crept through broken windows, wrapping around overturned desks and shattered equipment. Emergency lights flicker red. The research team has disappeared. Blood stains the walls, computer monitors are smashed, and several glass containment chambers have been broken open. A heavy security door has a keypad: ENTER 4-DIGIT ACCESS CODE. A computer warning reads: \"The cure must survive. The truth is hidden in the order of our experiments.\"",
+    "objective": "Escape the research lab before the infected break through the doors.",
+    "objects": [
+      {
+        "name": "Researcher's desk",
+        "description": "An overturned desk containing scattered experiment reports, a broken pen and a handwritten note."
+      },
+      {
+        "name": "Laboratory computer",
+        "description": "An old computer displaying incomplete research records and a warning about the infected."
+      },
+      {
+        "name": "Four specimen jars",
+        "description": "Four labelled jars containing different coloured liquids: red, blue, green and yellow."
+      },
+      {
+        "name": "Filing cabinet",
+        "description": "Contains old experiment files, photographs of infected test subjects and a partially torn research log."
+      },
+      {
+        "name": "Security exit door",
+        "description": "A locked metal door with a four-digit keypad. The only way out."
+      }
+    ]
+  },
+  "puzzle": {
+    "type": "code",
+    "difficulty": "Medium",
+    "puzzle_text": "The Four Experiments: discover the four-digit code for the security door by investigating four research experiments.",
+    "clue_locations": [
+      "Researcher's desk",
+      "Filing cabinet",
+      "Laboratory computer",
+      "Four specimen jars"
+    ],
+    "clues": [
+      {
+        "object": "Researcher's desk",
+        "text": "Dr. Almeida's final note: \"Four experiments. Four samples. Four failures. The cure was almost within our reach. Remember: the order matters. Follow the numbers assigned to the experiments, not the colours of the samples.\""
+      },
+      {
+        "object": "Filing cabinet",
+        "text": "Experiment 1 – Blood Analysis – red sample. Experiment 2 – Neural Testing – blue sample. Experiment 3 – Antidote Trials – green sample. Experiment 4 – Cellular Mutation – yellow sample."
+      },
+      {
+        "object": "Laboratory computer",
+        "text": "Laboratory security protocol: \"The access code is based on the experiment sequence. Each specimen jar contains a number. Match the specimen to its experiment report, then enter the numbers in experiment order.\""
+      },
+      {
+        "object": "Four specimen jars",
+        "text": "Waterproof labels inside the jars: red 7, blue 2, green 9, yellow 4."
+      }
+    ],
+    "answer": "7294",
+    "answer_format": "4 digits",
+    "solution_steps": [
+      "Read the experiment order in the filing cabinet",
+      "Read each jar's number",
+      "Enter the numbers in experiment order: 7, 2, 9, 4"
+    ]
+  },
+  "scores": {
+    "logical": 4,
+    "solvable": 2,
+    "difficulty": 3,
+    "on_theme": 5
+  },
+  "total": 14,
+  "evaluatorPass": false,
+  "reason": "The clue mapping the experiment numbers to sample colours was omitted from the filing cabinet's description in the room data, making the order unsolvable.",
+  "clueCheck": {
+    "pass": true,
+    "placed": 4,
+    "reason": "Every clue's text is written on an object the player can click.",
+    "fix": ""
+  },
+  "visualCheck": {
+    "pass": true,
+    "reason": "Every clue is on an object the player can see and click."
+  },
+  "creativity": {
+    "scores": {
+      "novelty": 1,
+      "value": 3,
+      "surprise": 1
+    },
+    "reasons": {
+      "novelty": "The puzzle heavily recycles the exact colour-number mappings and identical four-digit solution from the previous puzzle with minimal variation.",
+      "value": "Although the puzzle is fair, functional, and fits the abandoned laboratory setting well, excessive clue redundancy and reusing an identical answer reduce player engagement.",
+      "surprise": "The deduction is entirely straightforward and predictable, walking the player through direct matches without any unexpected twist or emergent realization."
+    },
+    "overall": 1.7,
+    "comparison": "no baseline",
+    "comparison_reason": "No baseline item was provided for comparative evaluation."
+  }
+}
