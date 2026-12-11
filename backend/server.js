@@ -238,6 +238,8 @@ app.post("/api/room", async (req, res) => {
     sessions.set(id, { room: finalRoom, puzzles, current: 0, puzzle, settings, evaluation, stage, wrong: [], history: [] });
     log.file = save("room", log);
     console.log(`  saved outputs/${log.file}`);
+    // For testing and recording the demo: set SHOW_ANSWERS=1 in backend/.env to print each lock's answer in the terminal (never sent to the player).
+    if (process.env.SHOW_ANSWERS === "1") console.log(`  answers: ${puzzles.map((p, i) => `lock ${i + 1} = ${p.puzzle.answer}`).join(", ")}`);
     res.json({ id, stage: STAGES[stage], room: finalRoom, puzzle: publicPuzzle(puzzle), evaluation, puzzleCount: puzzles.length, settings });
   } catch (err) {
     console.error("Generation failed:", err.message);

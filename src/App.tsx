@@ -2,6 +2,7 @@ import { FormEvent, ReactNode, useEffect, useState } from "react";
 import StartScreen from "./StartScreen";
 import EndingScene from "./EndingScene";
 import { playScene, stopScene } from "./sound";
+import Wincelebration from "./wincelebration";
 // FormEvent doesn't exist in the react folder?
 
 type Screen = "start" | "landing" | "configure" | "game" | "results" | "ending";
@@ -984,8 +985,9 @@ function ResultsScreen({
   onPlayAgain,
   onChangeSettings,
   onBack,
-  onContinue,
+     onContinue,
   nextHref,
+  rounds,
 }: {
   result: Exclude<Result, null>;
   stage?: number;
@@ -999,7 +1001,8 @@ function ResultsScreen({
   onChangeSettings: () => void;
   onBack?: () => void;
   onContinue?: () => void;
-  nextHref: string;
+    nextHref: string;
+  rounds?: Record<number, Round>;
 }) {
    useEffect(() => {
     if (result !== "escaped") return;
@@ -1064,8 +1067,17 @@ function ResultsScreen({
             <div><span>Wrong attempts</span><strong>{wrongAttempts}</strong></div>
             {curePartsFound !== undefined && <div><span>Cure parts</span><strong>{curePartsFound} / 2</strong></div>}
           </div>
+                    {rounds && [1, 4].filter((n) => rounds[n]).map((n) => (
+            <div className="ending-summary" key={n}>
+              <span>{n === 1 ? "BRAZIL" : "ANTARCTICA"} · {rounds[n].outcome === "escaped" ? "ESCAPED" : "FAILED"}</span>
+              <p>
+                {Math.floor(rounds[n].seconds / 60)}m {rounds[n].seconds % 60}s · {rounds[n].solved}/{rounds[n].total} puzzles · {rounds[n].hints} hints · {rounds[n].wrong} wrong answers
+              </p>
+            </div>
+          ))}
           <div className="ending-summary">
             <span>AI-WRITTEN ENDING</span>
+            <Wincelebration />
             <p>{summary}</p>
           </div>
           <div className="result-rating">
@@ -1096,13 +1108,16 @@ function ResultsScreen({
   );
 }
 
+// KAN-152: How to play, with a screenshot of each step (public/img/howto)
 const howSteps = [
-   { title: "Pick your stage", text: "Choose an unlocked stage and set difficulty, time, chaos and mood. Then press Enter the facility to play in 3D." },
-  { title: "Look around and search", text: "Drag to look around, hover to see names and click objects to inspect them. Items go into your inventory." },
-  { title: "Read the clues", text: "Watch your objective and the countdown. Inspected objects hold clues, and the Game Master reacts to what you find." },
-  { title: "Crack the code", text: "Open the cure cabinet to read its puzzle, then enter your answer. Wrong guesses are remembered." },
-  { title: "Ask for help", text: "Chat with the Game Master or open a hint. Each of the three hint levels costs a minute." },
-  { title: "Escape before time runs out", text: "Solve the puzzle before the timer hits zero. Escaping unlocks the next stage." },
+  { title: "Choose your settings", img: "/img/howto/1-settings.jpg", text: "Pick a stage, then set difficulty, time, chaos and mood. Each one changes the room: mood changes the light and colour, chaos how often the room is disturbed, and Easy has less clutter." },
+  { title: "Walk and look around", img: "/img/howto/2-walk.jpg", text: "Use W A S D or the arrow keys to walk and drag the mouse to look around. Walk up close to see small things." },
+  { title: "Search the room", img: "/img/howto/3-search.jpg", text: "Click objects to search them and small items to pick them up. Many are decoys, and your bag only holds 10 items." },
+  { title: "Look closer at items", img: "/img/howto/4-closeup.jpg", text: "Click an item in your inventory to turn it in 3D and read what is written on it. Press Turn over to read the back. Some clues are only on items." },
+  { title: "Crack the code", img: "/img/howto/5-code.jpg", text: "Click the cure cabinet (Brazil) or the cryo vault (Antarctica) and enter the code. Stuck? Ask the AI or open a hint, but each hint costs a minute." },
+  { title: "Fly the plane", img: "/img/howto/6-plane.jpg", text: "Pour in the jet fuel and type the coordinates into the navigation computer. Missing something? Go back to the lab, but it costs 30 seconds. The wrong fuel ends the mission." },
+  { title: "Make the cure", img: "/img/howto/7-cure.jpg", text: "In Antarctica, open the synthesiser's panel with the maintenance key, load both cure parts, then fire the flare so the helicopter can find you." },
+  { title: "Beat the clock", img: "/img/howto/8-clock.jpg", text: "At 5 minutes left the power starts failing, at 2 the generator dies, and at 1 they are at the door. Escape before the timer hits zero." },
 ]; 
 type Settings = { audio: boolean; textScale: "standard" | "large" };
 
@@ -1143,7 +1158,7 @@ function InfoModal
   return (
     <div className="modal-wrap" role="dialog" aria-modal="true" aria-label={type === "how" ? "How to play" : "Settings"}>
       <button className="modal-scrim" onClick={onClose} aria-label="Close modal" />
-      <section className="modal">
+      <section className={`modal ${type === "how" ? "modal-how" : ""}`}>
         <div className="drawer-header">
           <div>
             <span className="kicker">{type === "how" ? "Survivor orientation" : "System controls"}</span>
@@ -1157,6 +1172,7 @@ function InfoModal
           <div className="how-grid">
             {howSteps.map((s, i) => (
               <div key={s.title}>
+                <img className="how-shot" src={s.img} alt={`Screenshot: ${s.title}`} loading="lazy" />
                 <span>{String(i + 1).padStart(2, "0")}</span>
                 <strong>{s.title}</strong>
                 <p>{s.text}</p>
@@ -1249,6 +1265,18 @@ function readRunStats(): RunStats | null {
   };
 }
 
+type Round = { outcome: "escaped" | "failed"; seconds: number; hints: number; wrong: number; solved: number; total: number; parts: number };
+
+// each round is saved by the 3D game when it ends, so the results page can show both together
+function readRounds(): Record<number, Round> {
+  try {
+    const saved = JSON.parse(localStorage.getItem("runs") || "{}");
+    return saved && typeof saved === "object" ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
 function roomLink(r: RunStats, stage: number) {
   return `/room.html?stage=${stage}&difficulty=${encodeURIComponent(r.difficulty)}&time=${encodeURIComponent(r.time)}&chaos=${encodeURIComponent(r.chaos)}&mood=${encodeURIComponent(r.mood)}`;
 }
@@ -1256,8 +1284,11 @@ function roomLink(r: RunStats, stage: number) {
 
 
 export default function App() {
-  const [run] = useState<RunStats | null>(readRunStats);
-  const [screen, setScreen] = useState<Screen>(() => (run ? "results" : startAlreadySeen() ? "landing" : "start"));
+    const [run] = useState<RunStats | null>(readRunStats);
+  const rounds = readRounds();
+  const both = !!rounds[1] && !!rounds[4];
+  const sum = (k: "seconds" | "hints" | "wrong" | "solved" | "total") => rounds[1][k] + rounds[4][k];
+  const [screen, setScreen] = useState<Screen>(() => (run ? (new URLSearchParams(window.location.search).get("ending") === "1" ? "ending" : "results") : startAlreadySeen() ? "landing" : "start"));
     useEffect(() => {
     if (screen === "start") playScene("start");
     else if (screen === "ending" && run) playScene(run.outcome === "escaped" ? "won" : "lost");
@@ -1289,12 +1320,13 @@ export default function App() {
         <ResultsScreen
           result={run.outcome}
           stage={run.stage}
-          elapsedSeconds={run.seconds}
-          hintsUsed={run.hints}
-          wrongAttempts={run.wrong}
-          curePartsFound={run.parts}
-          puzzlesSolved={run.solved}
-          puzzlesTotal={run.total}
+                   elapsedSeconds={both ? sum("seconds") : run.seconds}
+          hintsUsed={both ? sum("hints") : run.hints}
+          wrongAttempts={both ? sum("wrong") : run.wrong}
+          curePartsFound={both ? Math.min(2, rounds[4].parts) : run.parts}
+          puzzlesSolved={both ? sum("solved") : run.solved}
+          puzzlesTotal={both ? sum("total") : run.total}
+          rounds={both ? rounds : undefined}
           onPlayAgain={() => { window.location.href = roomLink(run, run.stage); }}
           onChangeSettings={() => { window.history.replaceState(null, "", "/"); setStage(run.stage); setScreen("configure"); }}
           onBack={() => { window.history.replaceState(null, "", "/"); markStartSeen(); setScreen("landing"); }}

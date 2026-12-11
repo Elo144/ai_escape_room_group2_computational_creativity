@@ -1,0 +1,746 @@
+{
+  "sources": {
+    "survey": "Low, L.-F. and Elumir, E. (2017) 2017 Escape Room Enthusiast Survey, v1.1, 250 respondents. https://thecodex.ca/wp-content/uploads/2017/09/2017EscapeRoomEnthusiastSurveyV1.1.pdf. Puzzle types are Nicholson's (2015) categories from 'Peeking Behind the Locked Door: A Survey of Escape Room Facilities'.",
+    "venues": "paulpierre/escape_rooms (GitHub): every escape-room venue listed on TripAdvisor worldwide, July 2019. 5,212 unique venue names. https://github.com/paulpierre/escape_rooms"
+  },
+  "ours": [
+    {
+      "file": "room_2026-11-22T23-15-01-745Z.json",
+      "place": "New York, USA",
+      "type": "logic",
+      "answer": "blue-sector",
+      "types": [
+        "Research using information sources",
+        "Abstract logic (e.g. sudoku)",
+        "Noticing something obvious in the room",
+        "Logic puzzles"
+      ]
+    },
+    {
+      "file": "room_2026-12-02T11-35-32-770Z.json",
+      "place": "Brazil",
+      "type": "code",
+      "answer": "ENT-9",
+      "types": [
+        "Research using information sources",
+        "Noticing something obvious in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-02T11-39-35-166Z.json",
+      "place": "Brazil",
+      "type": "code",
+      "answer": "MYC-14",
+      "types": [
+        "Research using information sources",
+        "Symbol substitution with a key",
+        "Noticing something obvious in the room",
+        "Searching for physical objects hidden in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-02T11-47-46-152Z.json",
+      "place": "Brazil",
+      "type": "code",
+      "answer": "MYC-14",
+      "types": [
+        "Research using information sources",
+        "Symbol substitution with a key",
+        "Noticing something obvious in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-05T01-51-36-734Z.json",
+      "place": "Brazil",
+      "type": "code",
+      "answer": "SPO-27",
+      "types": [
+        "Research using information sources",
+        "Symbol substitution with a key",
+        "Noticing something obvious in the room",
+        "Searching for physical objects hidden in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-05T01-54-26-749Z.json",
+      "place": "Antarctica",
+      "type": "cipher",
+      "answer": "ICE",
+      "types": [
+        "Research using information sources",
+        "Ciphers without a key (e.g. letter substitution)",
+        "Pattern identification",
+        "Symbol substitution with a key",
+        "Algebra and other mathematics",
+        "Noticing something obvious in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-05T13-42-57-943Z.json",
+      "place": "Brazil",
+      "type": "code",
+      "answer": "TOX-31",
+      "types": [
+        "Research using information sources",
+        "Symbol substitution with a key",
+        "Searching for physical objects hidden in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-05T13-42-57-943Z.json",
+      "place": "Brazil",
+      "type": "sequence",
+      "answer": "TOX-31",
+      "types": [
+        "Research using information sources",
+        "Pattern identification",
+        "Symbol substitution with a key",
+        "Searching for physical objects hidden in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-05T13-42-57-943Z.json",
+      "place": "Brazil",
+      "type": "sequence",
+      "answer": "TOX-31",
+      "types": [
+        "Research using information sources",
+        "Symbol substitution with a key",
+        "Searching for physical objects hidden in the room",
+        "Pattern identification"
+      ]
+    },
+    {
+      "file": "room_2026-12-05T13-42-57-943Z.json",
+      "place": "Brazil",
+      "type": "cipher",
+      "answer": "PAT-74",
+      "types": [
+        "Research using information sources",
+        "Symbol substitution with a key",
+        "Searching for physical objects hidden in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-05T13-42-57-943Z.json",
+      "place": "Brazil",
+      "type": "sequence",
+      "answer": "PAT-74",
+      "types": [
+        "Research using information sources",
+        "Pattern identification",
+        "Symbol substitution with a key",
+        "Searching for physical objects hidden in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-05T13-42-57-943Z.json",
+      "place": "Brazil",
+      "type": "observation",
+      "answer": "PAT-74",
+      "types": [
+        "Research using information sources",
+        "Symbol substitution with a key",
+        "Logic puzzles",
+        "Noticing something obvious in the room",
+        "Searching for physical objects hidden in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-05T13-42-57-943Z.json",
+      "place": "Brazil",
+      "type": "cipher",
+      "answer": "TOX-31",
+      "types": [
+        "Research using information sources",
+        "Pattern identification",
+        "Symbol substitution with a key",
+        "Noticing something obvious in the room",
+        "Searching for physical objects hidden in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-05T13-49-58-907Z.json",
+      "place": "Brazil",
+      "type": "code",
+      "answer": "MYC-14",
+      "types": [
+        "Research using information sources",
+        "Symbol substitution with a key",
+        "Noticing something obvious in the room",
+        "Searching for physical objects hidden in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-05T13-49-58-907Z.json",
+      "place": "Brazil",
+      "type": "logic",
+      "answer": "ARA-73",
+      "types": [
+        "Research using information sources",
+        "Noticing something obvious in the room",
+        "Searching for physical objects hidden in the room",
+        "Logic puzzles"
+      ]
+    },
+    {
+      "file": "room_2026-12-05T13-49-58-907Z.json",
+      "place": "Brazil",
+      "type": "cipher",
+      "answer": "SIL-73",
+      "types": [
+        "Research using information sources",
+        "Pattern identification",
+        "Noticing something obvious in the room",
+        "Searching for physical objects hidden in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-05T13-49-58-907Z.json",
+      "place": "Brazil",
+      "type": "riddle",
+      "answer": "SIL-73",
+      "types": [
+        "Research using information sources",
+        "Riddles",
+        "Algebra and other mathematics"
+      ]
+    },
+    {
+      "file": "room_2026-12-05T13-49-58-907Z.json",
+      "place": "Brazil",
+      "type": "cipher",
+      "answer": "CAN-95",
+      "types": [
+        "Research using information sources",
+        "Ciphers without a key (e.g. letter substitution)",
+        "Noticing something obvious in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-05T20-52-47-474Z.json",
+      "place": "Brazil",
+      "type": "code",
+      "answer": "PAT-6",
+      "types": [
+        "Research using information sources",
+        "Symbol substitution with a key",
+        "Noticing something obvious in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-05T20-52-47-474Z.json",
+      "place": "Brazil",
+      "type": "riddle",
+      "answer": "VOLT-9-TIDE",
+      "types": [
+        "Symbol substitution with a key",
+        "Noticing something obvious in the room",
+        "Riddles"
+      ]
+    },
+    {
+      "file": "room_2026-12-05T20-59-38-292Z.json",
+      "place": "Antarctica",
+      "type": "code",
+      "answer": "80-29",
+      "types": [
+        "Temperature",
+        "Research using information sources",
+        "Counting",
+        "Algebra and other mathematics",
+        "Noticing something obvious in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-05T20-59-38-292Z.json",
+      "place": "Antarctica",
+      "type": "code",
+      "answer": "80-29",
+      "types": [
+        "Temperature",
+        "Research using information sources",
+        "Counting",
+        "Algebra and other mathematics",
+        "Noticing something obvious in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-05T20-59-38-292Z.json",
+      "place": "Antarctica",
+      "type": "sequence",
+      "answer": "1-4-7",
+      "types": [
+        "Research using information sources",
+        "Searching for objects in images",
+        "Pattern identification",
+        "Noticing something obvious in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-09T13-43-49-428Z.json",
+      "place": "Antarctica",
+      "type": "code",
+      "answer": "85-36",
+      "types": [
+        "Temperature",
+        "Research using information sources",
+        "Counting",
+        "Algebra and other mathematics"
+      ]
+    },
+    {
+      "file": "room_2026-12-09T13-43-49-428Z.json",
+      "place": "Antarctica",
+      "type": "sequence",
+      "answer": "40-20-10",
+      "types": [
+        "Research using information sources",
+        "Pattern identification"
+      ]
+    },
+    {
+      "file": "room_2026-12-09T13-43-49-428Z.json",
+      "place": "Antarctica",
+      "type": "logic",
+      "answer": "249",
+      "types": [
+        "Research using information sources",
+        "Pattern identification",
+        "Logic puzzles",
+        "Noticing something obvious in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-09T13-43-49-428Z.json",
+      "place": "Antarctica",
+      "type": "observation",
+      "answer": "42-9-7",
+      "types": [
+        "Abstract logic (e.g. sudoku)",
+        "Pattern identification",
+        "Noticing something obvious in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-09T13-47-03-496Z.json",
+      "place": "Brazil",
+      "type": "code",
+      "answer": "TOX-31",
+      "types": [
+        "Research using information sources",
+        "Symbol substitution with a key",
+        "Noticing something obvious in the room",
+        "Searching for physical objects hidden in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-09T13-47-03-496Z.json",
+      "place": "Brazil",
+      "type": "sequence",
+      "answer": "L-R-F-K",
+      "types": [
+        "Pattern identification",
+        "Symbol substitution with a key",
+        "Noticing something obvious in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-09T13-47-03-496Z.json",
+      "place": "Brazil",
+      "type": "logic",
+      "answer": "4629",
+      "types": [
+        "Research using information sources",
+        "Symbol substitution with a key",
+        "Counting",
+        "Algebra and other mathematics",
+        "Logic puzzles"
+      ]
+    },
+    {
+      "file": "room_2026-12-09T13-47-03-496Z.json",
+      "place": "Brazil",
+      "type": "cipher",
+      "answer": "BAD",
+      "types": [
+        "Ciphers without a key (e.g. letter substitution)",
+        "Pattern identification",
+        "Counting",
+        "Noticing something obvious in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-09T13-47-03-496Z.json",
+      "place": "Brazil",
+      "type": "cipher",
+      "answer": "BDB",
+      "types": [
+        "Research using information sources",
+        "Ciphers without a key (e.g. letter substitution)",
+        "Counting",
+        "Noticing something obvious in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-09T13-50-36-005Z.json",
+      "place": "Brazil",
+      "type": "code",
+      "answer": "GEN-2",
+      "types": [
+        "Research using information sources",
+        "Symbol substitution with a key",
+        "Logic puzzles",
+        "Algebra and other mathematics",
+        "Noticing something obvious in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-09T13-51-28-198Z.json",
+      "place": "Brazil",
+      "type": "code",
+      "answer": "BIO-7",
+      "types": [
+        "Research using information sources",
+        "Symbol substitution with a key",
+        "Algebra and other mathematics",
+        "Noticing something obvious in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-09T13-52-34-400Z.json",
+      "place": "Brazil",
+      "type": "code",
+      "answer": "VIR-3",
+      "types": [
+        "Research using information sources",
+        "Symbol substitution with a key",
+        "Noticing something obvious in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-09T13-53-20-060Z.json",
+      "place": "Antarctica",
+      "type": "code",
+      "answer": "70-23",
+      "types": [
+        "Temperature",
+        "Research using information sources",
+        "Counting",
+        "Algebra and other mathematics",
+        "Noticing something obvious in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-09T13-54-59-882Z.json",
+      "place": "Antarctica",
+      "type": "code",
+      "answer": "80-17",
+      "types": [
+        "Temperature",
+        "Research using information sources",
+        "Counting",
+        "Algebra and other mathematics",
+        "Noticing something obvious in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-09T13-58-44-106Z.json",
+      "place": "Antarctica",
+      "type": "code",
+      "answer": "70-14",
+      "types": [
+        "Temperature",
+        "Research using information sources",
+        "Counting",
+        "Algebra and other mathematics"
+      ]
+    },
+    {
+      "file": "room_2026-12-09T13-58-44-106Z.json",
+      "place": "Antarctica",
+      "type": "sequence",
+      "answer": "3412",
+      "types": [
+        "Temperature",
+        "Research using information sources",
+        "Pattern identification",
+        "Noticing something obvious in the room"
+      ]
+    },
+    {
+      "file": "room_2026-12-09T13-58-44-106Z.json",
+      "place": "Antarctica",
+      "type": "sequence",
+      "answer": "6285",
+      "types": [
+        "Research using information sources",
+        "Pattern identification",
+        "Symbol substitution with a key"
+      ]
+    }
+  ],
+  "typeRows": [
+    {
+      "type": "Taste",
+      "realRank": 1,
+      "ours": 0,
+      "oursPct": 0,
+      "physicalOnly": true
+    },
+    {
+      "type": "Temperature",
+      "realRank": 2,
+      "ours": 7,
+      "oursPct": 18,
+      "physicalOnly": false
+    },
+    {
+      "type": "Physical engagement with actors",
+      "realRank": 3,
+      "ours": 0,
+      "oursPct": 0,
+      "physicalOnly": true
+    },
+    {
+      "type": "Social engagement with actors",
+      "realRank": 4,
+      "ours": 0,
+      "oursPct": 0,
+      "physicalOnly": true
+    },
+    {
+      "type": "Strategic thinking (e.g. chess)",
+      "realRank": 5,
+      "ours": 0,
+      "oursPct": 0,
+      "physicalOnly": false
+    },
+    {
+      "type": "Research using information sources",
+      "realRank": 6,
+      "ours": 36,
+      "oursPct": 90,
+      "physicalOnly": false
+    },
+    {
+      "type": "Rope or chains",
+      "realRank": 7,
+      "ours": 0,
+      "oursPct": 0,
+      "physicalOnly": true
+    },
+    {
+      "type": "Smell",
+      "realRank": 8,
+      "ours": 0,
+      "oursPct": 0,
+      "physicalOnly": true
+    },
+    {
+      "type": "Physical agility (e.g. laser maze)",
+      "realRank": 9,
+      "ours": 0,
+      "oursPct": 0,
+      "physicalOnly": true
+    },
+    {
+      "type": "Knowledge of facts not provided in the room",
+      "realRank": 10,
+      "ours": 0,
+      "oursPct": 0,
+      "physicalOnly": false
+    },
+    {
+      "type": "Traditional word puzzles (e.g. crossword)",
+      "realRank": 11,
+      "ours": 0,
+      "oursPct": 0,
+      "physicalOnly": false
+    },
+    {
+      "type": "Liquids",
+      "realRank": 12,
+      "ours": 0,
+      "oursPct": 0,
+      "physicalOnly": true
+    },
+    {
+      "type": "Hand-eye coordination",
+      "realRank": 13,
+      "ours": 0,
+      "oursPct": 0,
+      "physicalOnly": true
+    },
+    {
+      "type": "Touch",
+      "realRank": 14,
+      "ours": 0,
+      "oursPct": 0,
+      "physicalOnly": true
+    },
+    {
+      "type": "Searching for objects in images",
+      "realRank": 15,
+      "ours": 1,
+      "oursPct": 3,
+      "physicalOnly": false
+    },
+    {
+      "type": "Abstract logic (e.g. sudoku)",
+      "realRank": 16,
+      "ours": 2,
+      "oursPct": 5,
+      "physicalOnly": false
+    },
+    {
+      "type": "Ciphers without a key (e.g. letter substitution)",
+      "realRank": 17,
+      "ours": 4,
+      "oursPct": 10,
+      "physicalOnly": false
+    },
+    {
+      "type": "Using something in an unusual way (aha thinking)",
+      "realRank": 18,
+      "ours": 0,
+      "oursPct": 0,
+      "physicalOnly": false
+    },
+    {
+      "type": "Maze",
+      "realRank": 19,
+      "ours": 0,
+      "oursPct": 0,
+      "physicalOnly": false
+    },
+    {
+      "type": "Mirrors",
+      "realRank": 20,
+      "ours": 0,
+      "oursPct": 0,
+      "physicalOnly": false
+    },
+    {
+      "type": "Pattern identification",
+      "realRank": 21,
+      "ours": 14,
+      "oursPct": 35,
+      "physicalOnly": false
+    },
+    {
+      "type": "Hearing",
+      "realRank": 22,
+      "ours": 0,
+      "oursPct": 0,
+      "physicalOnly": false
+    },
+    {
+      "type": "Symbol substitution with a key",
+      "realRank": 23,
+      "ours": 21,
+      "oursPct": 53,
+      "physicalOnly": false
+    },
+    {
+      "type": "Team communication",
+      "realRank": 24,
+      "ours": 0,
+      "oursPct": 0,
+      "physicalOnly": true
+    },
+    {
+      "type": "Shape manipulation",
+      "realRank": 25,
+      "ours": 0,
+      "oursPct": 0,
+      "physicalOnly": true
+    },
+    {
+      "type": "Riddles",
+      "realRank": 26,
+      "ours": 2,
+      "oursPct": 5,
+      "physicalOnly": false
+    },
+    {
+      "type": "Logic puzzles",
+      "realRank": 27,
+      "ours": 6,
+      "oursPct": 15,
+      "physicalOnly": false
+    },
+    {
+      "type": "Counting",
+      "realRank": 28,
+      "ours": 9,
+      "oursPct": 23,
+      "physicalOnly": false
+    },
+    {
+      "type": "Algebra and other mathematics",
+      "realRank": 29,
+      "ours": 11,
+      "oursPct": 28,
+      "physicalOnly": false
+    },
+    {
+      "type": "Noticing something obvious in the room",
+      "realRank": 30,
+      "ours": 29,
+      "oursPct": 73,
+      "physicalOnly": false
+    },
+    {
+      "type": "Searching for physical objects hidden in the room",
+      "realRank": 31,
+      "ours": 13,
+      "oursPct": 33,
+      "physicalOnly": false
+    },
+    {
+      "type": "Assembly of a physical object",
+      "realRank": 32,
+      "ours": 0,
+      "oursPct": 0,
+      "physicalOnly": true
+    },
+    {
+      "type": "Light (e.g. black light)",
+      "realRank": 33,
+      "ours": 0,
+      "oursPct": 0,
+      "physicalOnly": false
+    }
+  ],
+  "combos": [
+    "Abstract logic (e.g. sudoku) + Logic puzzles + Noticing something obvious in the room + Research using information sources",
+    "Noticing something obvious in the room + Research using information sources",
+    "Noticing something obvious in the room + Research using information sources + Searching for physical objects hidden in the room + Symbol substitution with a key",
+    "Noticing something obvious in the room + Research using information sources + Symbol substitution with a key",
+    "Algebra and other mathematics + Ciphers without a key (e.g. letter substitution) + Noticing something obvious in the room + Pattern identification + Research using information sources + Symbol substitution with a key",
+    "Research using information sources + Searching for physical objects hidden in the room + Symbol substitution with a key",
+    "Pattern identification + Research using information sources + Searching for physical objects hidden in the room + Symbol substitution with a key",
+    "Logic puzzles + Noticing something obvious in the room + Research using information sources + Searching for physical objects hidden in the room + Symbol substitution with a key",
+    "Noticing something obvious in the room + Pattern identification + Research using information sources + Searching for physical objects hidden in the room + Symbol substitution with a key",
+    "Logic puzzles + Noticing something obvious in the room + Research using information sources + Searching for physical objects hidden in the room",
+    "Noticing something obvious in the room + Pattern identification + Research using information sources + Searching for physical objects hidden in the room",
+    "Algebra and other mathematics + Research using information sources + Riddles",
+    "Ciphers without a key (e.g. letter substitution) + Noticing something obvious in the room + Research using information sources",
+    "Noticing something obvious in the room + Riddles + Symbol substitution with a key",
+    "Algebra and other mathematics + Counting + Noticing something obvious in the room + Research using information sources + Temperature",
+    "Noticing something obvious in the room + Pattern identification + Research using information sources + Searching for objects in images",
+    "Algebra and other mathematics + Counting + Research using information sources + Temperature",
+    "Pattern identification + Research using information sources",
+    "Logic puzzles + Noticing something obvious in the room + Pattern identification + Research using information sources",
+    "Abstract logic (e.g. sudoku) + Noticing something obvious in the room + Pattern identification",
+    "Noticing something obvious in the room + Pattern identification + Symbol substitution with a key",
+    "Algebra and other mathematics + Counting + Logic puzzles + Research using information sources + Symbol substitution with a key",
+    "Ciphers without a key (e.g. letter substitution) + Counting + Noticing something obvious in the room + Pattern identification",
+    "Ciphers without a key (e.g. letter substitution) + Counting + Noticing something obvious in the room + Research using information sources",
+    "Algebra and other mathematics + Logic puzzles + Noticing something obvious in the room + Research using information sources + Symbol substitution with a key",
+    "Algebra and other mathematics + Noticing something obvious in the room + Research using information sources + Symbol substitution with a key",
+    "Noticing something obvious in the room + Pattern identification + Research using information sources + Temperature",
+    "Pattern identification + Research using information sources + Symbol substitution with a key"
+  ]
+}
